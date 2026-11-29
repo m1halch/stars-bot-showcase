@@ -1,8 +1,44 @@
 {
-  "count": 447,
-  "avgRating": 4.83,
-  "clients": 62,
+  "count": 450,
+  "avgRating": 4.84,
+  "clients": 60,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "29.11",
+      "name": "@wr***ie",
+      "bought": {
+        "ton": 7.3,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "29.11",
+      "name": "@TN***PY",
+      "bought": {
+        "ton": 1.8,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "29.11",
+      "name": "@h***",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1162,42 +1198,6 @@
       "name": "@ma***ZE",
       "bought": {
         "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "20.11",
-      "name": "@ce***ET",
-      "bought": {
-        "ton": 1.1,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Всё чотко и быстро",
-      "date": "19.11",
-      "name": "@ch***zz",
-      "bought": {
-        "ton": 0,
-        "stars": 100,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "19.11",
-      "name": "@TN***PY",
-      "bought": {
-        "ton": 1.6,
         "stars": 0,
         "premium": 0,
         "gifts": 0
