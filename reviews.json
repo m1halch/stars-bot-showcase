@@ -1,16 +1,160 @@
 {
-  "count": 462,
-  "avgRating": 4.84,
-  "clients": 61,
+  "count": 475,
+  "avgRating": 4.83,
+  "clients": 65,
   "reviews": [
     {
       "rating": 5,
       "comment": null,
-      "date": "30.11",
-      "name": "@Pa***16",
+      "date": "01.12",
+      "name": "@Xu***aH",
+      "bought": {
+        "ton": 4.1,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.12",
+      "name": "@vm***ek",
+      "bought": {
+        "ton": 2.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.12",
+      "name": "@sn***bx",
+      "bought": {
+        "ton": 0,
+        "stars": 160,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.12",
+      "name": "@vm***ek",
+      "bought": {
+        "ton": 1.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 4,
+      "comment": null,
+      "date": "01.12",
+      "name": "@Se***an",
       "bought": {
         "ton": 0,
         "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": "Все быстро и качественно",
+      "date": "01.12",
+      "name": "@sp***11",
+      "bought": {
+        "ton": 9.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.12",
+      "name": "@tr***eg",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.12",
+      "name": "@ra***ka",
+      "bought": {
+        "ton": 1.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.12",
+      "name": "@La***ni",
+      "bought": {
+        "ton": 6.2,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": "Быстро пришли!\nлучший сервер",
+      "date": "01.12",
+      "name": "@Im***1a",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.12",
+      "name": "@qo***ht",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": "все быстро советую курс отличный",
+      "date": "30.11",
+      "name": "@l***",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": "Все четка пасиба",
+      "date": "30.11",
+      "name": null,
+      "bought": {
+        "ton": 20.3,
+        "stars": 0,
         "premium": 0,
         "gifts": 0
       }
@@ -187,7 +331,7 @@
       "rating": 5,
       "comment": null,
       "date": "29.11",
-      "name": "@vv***ll",
+      "name": "@l***",
       "bought": {
         "ton": 2.2,
         "stars": 0,
@@ -907,7 +1051,7 @@
       "rating": 5,
       "comment": "кайф все быстро",
       "date": "22.11",
-      "name": "@vv***ll",
+      "name": "@l***",
       "bought": {
         "ton": 1.7,
         "stars": 0,
@@ -1039,7 +1183,7 @@
       "rating": 5,
       "comment": null,
       "date": "21.11",
-      "name": "@vv***ll",
+      "name": "@l***",
       "bought": {
         "ton": 1.5,
         "stars": 0,
@@ -1054,150 +1198,6 @@
       "name": "@tg***44",
       "bought": {
         "ton": 4.3,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "лучший шоп",
-      "date": "21.11",
-      "name": "@tg***44",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@me***kq",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@TN***PY",
-      "bought": {
-        "ton": 4.5,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@St***th",
-      "bought": {
-        "ton": 3.3,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "чотка",
-      "date": "21.11",
-      "name": "@i1***11",
-      "bought": {
-        "ton": 0,
-        "stars": 135,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@St***th",
-      "bought": {
-        "ton": 2.1,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@fo***ef",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@fo***ef",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@Xu***aH",
-      "bought": {
-        "ton": 6.4,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@fo***ef",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@Vi***ka",
-      "bought": {
-        "ton": 0,
-        "stars": 72,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.11",
-      "name": "@m1***vi",
-      "bought": {
-        "ton": 1.0,
         "stars": 0,
         "premium": 0,
         "gifts": 0
