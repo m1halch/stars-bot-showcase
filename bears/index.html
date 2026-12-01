@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Мистер Тон против медведей — демо</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Onest:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#140a3c}
+body{font-family:Onest,system-ui,sans-serif;color:#fff;touch-action:manipulation}
+#stage{position:fixed;inset:0;overflow:hidden;background:#1b1050 url(arena.jpg) center top/cover no-repeat}
+#stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,5,40,.55),transparent 18%,transparent 68%,rgba(10,5,40,.88))}
+#world{position:absolute;inset:0}
+.shake{animation:shake .28s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+.top{position:absolute;z-index:10;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;justify-content:space-between;padding:0 14px}
+.pill{background:rgba(10,5,40,.6);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:8px 13px;font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a6,#ffcf33 55%,#d99a00);box-shadow:0 0 0 2px #7a5200 inset;display:inline-block}
+.lvl{font-family:Unbounded;font-size:12px;color:#ffd633}
+#coinsPill.pop{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.15)}}
+.bars{position:absolute;z-index:10;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 64px);display:flex;justify-content:space-between;gap:16px}
+.bar{flex:1}
+.bar .n{font-family:Unbounded;font-size:12px;text-shadow:0 2px 0 #140a3c;white-space:nowrap}
+.bar.r{text-align:right}
+.bar .s{font-size:11px;color:#ffb3ad;font-weight:700;margin-top:2px}
+.hp{margin-top:6px;height:14px;border-radius:8px;background:#140a3c;border:2px solid #0c0628;overflow:hidden;position:relative}
+.hp i{position:absolute;top:0;bottom:0;transition:width .18s}
+.hp.g i{left:0;width:100%;background:linear-gradient(#7dffb0,#1fbf6a)}
+.hp.red i{right:0;background:linear-gradient(#ff6a5a,#e0312a)}
+.hp b{position:absolute;inset:0;text-align:center;font-size:9px;line-height:10px}
+.fighter{position:absolute;will-change:transform}
+#mt{left:-9%;bottom:22%;height:33%;z-index:4}
+#mt img{height:100%;filter:drop-shadow(0 16px 12px rgba(0,0,0,.55));animation:breathe 2.2s ease-in-out infinite;transform-origin:50% 100%}
+#bear{right:-17%;bottom:21%;height:45%;z-index:3}
+#bear img{height:100%;filter:drop-shadow(0 18px 14px rgba(0,0,0,.55));animation:breathe 2.6s ease-in-out infinite .4s;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scaleY(1.025) scaleX(.99)}}
+.shadow{position:absolute;z-index:2;height:26px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%)}
+.flash img{filter:brightness(2.4) saturate(.3) drop-shadow(0 18px 14px rgba(0,0,0,.55))!important}
+.dmg{position:absolute;z-index:12;font-family:Unbounded;pointer-events:none;text-shadow:0 3px 0 #140a3c,0 0 14px rgba(255,80,60,.9);animation:fly .9s ease-out forwards}
+@keyframes fly{0%{transform:translateY(0) scale(.6);opacity:0}15%{transform:translateY(-10px) scale(1.15);opacity:1}100%{transform:translateY(-90px) scale(1);opacity:0}}
+.crit{position:absolute;z-index:13;font-family:Unbounded;font-size:15px;color:#2a1d02;background:#ffd633;padding:4px 10px;border-radius:8px;box-shadow:0 3px 0 #b37a00;pointer-events:none;animation:critA .9s ease-out forwards}
+@keyframes critA{0%{transform:rotate(-8deg) scale(.3);opacity:0}20%{transform:rotate(-8deg) scale(1.2);opacity:1}70%{opacity:1}100%{transform:rotate(-8deg) translateY(-30px);opacity:0}}
+.boom{position:absolute;z-index:11;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#fff 0 14%,#fff2a0 26%,rgba(255,170,0,.55) 42%,rgba(255,120,0,0) 64%);animation:boom .35s ease-out forwards}
+@keyframes boom{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.4);opacity:0}}
+.spark{position:absolute;z-index:11;width:7px;height:7px;border-radius:50%;background:#fff6c0;box-shadow:0 0 8px #ffd633;pointer-events:none}
+.flycoin{position:absolute;z-index:14;width:16px;height:16px;pointer-events:none}
+.tap{position:absolute;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 108px);background:rgba(10,5,40,.65);border:1px solid rgba(255,255,255,.18);
+ border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;white-space:nowrap;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(-50%) translateY(-4px)}}
+.nav{position:absolute;z-index:10;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nav div{background:rgba(10,5,40,.75);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:8px 0 7px;text-align:center;font-size:12px;font-weight:700;opacity:.55}
+.nav div span{display:block;font-size:20px;margin-bottom:1px}
+.nav .on{background:#ffd633;color:#2a1d02;opacity:1}
+#overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,5,40,.72);text-align:center;padding:24px}
+#overlay[hidden]{display:none}
+#overlay h1{font-family:Unbounded;font-size:30px;color:#ffd633;text-shadow:0 4px 0 #7a5200}
+#overlay p{font-size:16px;color:#e6e0ff;font-weight:500}
+#overlay .t{font-family:Unbounded;font-size:42px}
+.btn{border:0;border-radius:18px;padding:14px 22px;font-family:Unbounded;font-size:15px;cursor:pointer}
+.btn.y{background:linear-gradient(#ffe066,#ffbf1f);color:#2a1d02;box-shadow:0 5px 0 #b37a00}
+.btn.g{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.ko{animation:ko 1s ease-in forwards}
+@keyframes ko{20%{transform:translateX(10px) rotate(-6deg)}100%{transform:translate(160%,-40%) rotate(40deg);opacity:0}}
+.enter{animation:enter .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes enter{0%{transform:translateX(120%)}100%{transform:none}}
+.demo{position:absolute;z-index:10;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);font-size:10px;color:rgba(255,255,255,.45)}
+</style></head>
+<body>
+<div id="stage"><div id="world">
+ <div class="top"><div class="pill" id="coinsPill"><span class="coin" id="coinIcon"></span><span id="coins">0</span></div><div class="pill"><span class="lvl" id="lvl">УР. 1</span></div><div class="pill">⭐ <span id="stars">3</span></div></div>
+ <div class="bars">
+  <div class="bar"><div class="n">МИСТЕР ТОН</div><div class="hp g"><i></i></div></div>
+  <div class="bar r"><div class="n" id="bname">МЕДВЕДЬ-ШОРТИСТ</div><div class="s" id="bwave">волна 1 · 🐻📉</div><div class="hp red"><i id="bhp"></i><b id="bhpt"></b></div></div>
+ </div>
+ <div class="shadow" style="left:-2%;bottom:21%;width:40%"></div>
+ <div class="shadow" style="right:-6%;bottom:20.5%;width:46%"></div>
+ <div class="fighter" id="bear"><img src="bear_shortseller.webp" alt="медведь" draggable="false"></div>
+ <div class="fighter" id="mt"><img src="misterton_fight.webp" alt="Мистер Тон" draggable="false"></div>
+ <div class="tap" id="tapHint">👆 тапай по медведю</div>
+ <div class="demo">демо · прогресс не сохраняется</div>
+ <div class="nav"><div class="on"><span>🥊</span>Бой</div><div><span>💪</span>Прокачка</div><div><span>⚔️</span>Дуэль</div><div><span>🏆</span>Топ</div></div>
+</div>
+<div id="overlay" hidden></div>
+</div>
+<script>
+const tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#140a3c'); tg.setBackgroundColor('#140a3c'); } catch (e) {} }
+const haptic = (k) => { try { tg && tg.HapticFeedback && (k === 'heavy' ? tg.HapticFeedback.impactOccurred('heavy') : k === 'ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred('light')); } catch (e) {} };
+const $ = (id) => document.getElementById(id);
+const NAMES = ['МЕДВЕДЬ-ШОРТИСТ', 'МЕДВЕДЬ-ЛИКВИДАТОР', 'МЕДВЕДЬ-КИТ', 'БОСС «КРАХ РЫНКА»'];
+let wave = 1, coins = 0, stars = 3, maxHp = 0, hp = 0, busy = false, dead = false;
+const fmt = (n) => n.toLocaleString('ru-RU');
+function spawn() {
+  maxHp = Math.round(600 * Math.pow(1.35, wave - 1)); hp = maxHp; dead = false;
+  $('bname').textContent = NAMES[(wave - 1) % NAMES.length];
+  $('bwave').textContent = `волна ${wave} · 🐻📉`;
+  $('lvl').textContent = `УР. ${wave}`;
+  const b = $('bear'); b.classList.remove('ko'); b.style.opacity = 1; void b.offsetWidth; b.classList.add('enter');
+  setTimeout(() => b.classList.remove('enter'), 650);
+  drawHp();
+}
+function drawHp() { $('bhp').style.width = (hp / maxHp * 100) + '%'; $('bhpt').textContent = `${fmt(Math.max(0, hp))} / ${fmt(maxHp)}`; }
+function hitPoint() { const r = $('bear').getBoundingClientRect(); return { x: r.left + r.width * (0.38 + Math.random() * 0.2), y: r.top + r.height * (0.2 + Math.random() * 0.25) }; }
+function fx(cls, x, y, html) { const e = document.createElement('div'); e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; if (html) e.innerHTML = html; $('world').appendChild(e); setTimeout(() => e.remove(), 1000); return e; }
+function sparks(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const s = fx('spark', x, y); const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 60;
+    s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.2)`, opacity: 0 }], { duration: 420 + Math.random() * 200, easing: 'cubic-bezier(.1,.7,.3,1)' });
+  }
+}
+function flyCoins(x, y, n) {
+  const t = $('coinIcon').getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const c = fx('coin flycoin', x, y); const mx = (Math.random() - .5) * 120, my = -40 - Math.random() * 60;
+    c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${mx}px,${my}px)`, offset: .35 }, { transform: `translate(${t.left - x}px,${t.top - y}px) scale(.8)` }],
+      { duration: 700 + i * 60, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { c.remove(); coins += 1; $('coins').textContent = fmt(coins); const p = $('coinsPill'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); };
+  }
+}
+function attack() {
+  if (busy || dead) return; busy = true;
+  $('tapHint').style.display = 'none';
+  const mt = $('mt'), bear = $('bear');
+  mt.animate([{ transform: 'none' }, { transform: 'translateX(38%) translateY(-6%) rotate(6deg)', offset: .45 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  setTimeout(() => {
+    const crit = Math.random() < 0.2;
+    const dmg = Math.round((80 + Math.random() * 60) * (crit ? 2 : 1) * Math.pow(1.18, wave - 1));
+    hp -= dmg; drawHp();
+    const p = hitPoint();
+    fx('boom', p.x, p.y); sparks(p.x, p.y, crit ? 14 : 7);
+    fx('dmg', p.x + 20, p.y - 30, '−' + fmt(dmg)).style.fontSize = crit ? '38px' : '26px';
+    if (crit) { fx('crit', p.x - 30, p.y - 80, 'КРИТ ×2!'); const w = $('world'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
+    bear.classList.add('flash'); setTimeout(() => bear.classList.remove('flash'), 90);
+    bear.animate([{ transform: 'none' }, { transform: `translateX(${crit ? 9 : 5}%) rotate(${crit ? 5 : 2}deg)` }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    haptic(crit ? 'heavy' : 'light');
+    if (Math.random() < 0.5 || crit) flyCoins(p.x, p.y, crit ? 4 : 1);
+    if (hp <= 0) win();
+  }, 110);
+  setTimeout(() => { busy = false; }, 170);
+}
+function win() {
+  dead = true; haptic('ok');
+  const b = $('bear'); b.classList.add('ko');
+  const r = b.getBoundingClientRect(); flyCoins(r.left + r.width / 2, r.top + r.height / 3, 10);
+  const prize = 50 * wave; coins += prize - 10;
+  setTimeout(() => rest(prize), 1100);
+}
+function rest(prize) {
+  const o = $('overlay'); let t = 10;
+  o.innerHTML = `<h1>ПОБЕДА!</h1><p>+${prize} монет · медведь улетел 🐻💨</p><p>Мистер Тон отдыхает</p><div class="t" id="cd">0:10</div>
+    <button class="btn y" id="skip">⚡ Пропустить за 1⭐</button><p style="font-size:12px;opacity:.6">в игре отдых 5 минут · здесь 10 секунд для демо</p>`;
+  o.hidden = false;
+  const tick = setInterval(() => { t--; $('cd').textContent = '0:' + String(Math.max(t, 0)).padStart(2, '0'); if (t <= 0) next(); }, 1000);
+  function next() { clearInterval(tick); o.hidden = true; wave++; spawn(); }
+  $('skip').onclick = () => { if (stars > 0) { stars--; $('stars').textContent = stars; } haptic('ok'); next(); };
+}
+$('bear').addEventListener('pointerdown', (e) => { e.preventDefault(); attack(); });
+$('world').addEventListener('pointerdown', (e) => { if (e.target.closest('.nav')) return; if (!e.target.closest('#bear')) attack(); });
+spawn(); $('coins').textContent = '0';
+</script>
+</body></html>
