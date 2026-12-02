@@ -1,8 +1,44 @@
 {
-  "count": 493,
+  "count": 496,
   "avgRating": 4.84,
   "clients": 64,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "02.12",
+      "name": "@ma***ZE",
+      "bought": {
+        "ton": 2.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "02.12",
+      "name": "@ra***1k",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "02.12",
+      "name": "@ma***ZE",
+      "bought": {
+        "ton": 7.2,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1163,42 +1199,6 @@
       "bought": {
         "ton": 2.8,
         "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "23.11",
-      "name": "@q1***34",
-      "bought": {
-        "ton": 2.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "михалыч делай цены дешевле",
-      "date": "23.11",
-      "name": "@ty***om",
-      "bought": {
-        "ton": 3.1,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "23.11",
-      "name": "@mi***iy",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
         "premium": 0,
         "gifts": 0
       }
