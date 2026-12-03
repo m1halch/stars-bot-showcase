@@ -1,8 +1,56 @@
 {
-  "count": 507,
-  "avgRating": 4.84,
+  "count": 511,
+  "avgRating": 4.85,
   "clients": 67,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "03.12",
+      "name": "@ge***ed",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "03.12",
+      "name": "@ge***ed",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "03.12",
+      "name": "@ko***oy",
+      "bought": {
+        "ton": 0,
+        "stars": 60,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "03.12",
+      "name": "@vm***ek",
+      "bought": {
+        "ton": 2.1,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1150,54 +1198,6 @@
       "name": "@ty***om",
       "bought": {
         "ton": 4.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "25.11",
-      "name": "@TN***PY",
-      "bought": {
-        "ton": 3.3,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "24.11",
-      "name": "@wr***ie",
-      "bought": {
-        "ton": 2.1,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "24.11",
-      "name": "@fi***ps",
-      "bought": {
-        "ton": 8.6,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "24.11",
-      "name": "@fi***ps",
-      "bought": {
-        "ton": 3.3,
         "stars": 0,
         "premium": 0,
         "gifts": 0
