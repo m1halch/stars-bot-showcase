@@ -1,8 +1,56 @@
 {
-  "count": 518,
+  "count": 522,
   "avgRating": 4.85,
-  "clients": 69,
+  "clients": 70,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "04.12",
+      "name": "@ma***n4",
+      "bought": {
+        "ton": 2.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "04.12",
+      "name": "@h***",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "04.12",
+      "name": "@em***lt",
+      "bought": {
+        "ton": 1.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "04.12",
+      "name": "@wh***rr",
+      "bought": {
+        "ton": 4.6,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "все супер быстро, спасибо огромное!!!",
@@ -1150,54 +1198,6 @@
       "name": "@ja***al",
       "bought": {
         "ton": 5.3,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "26.11",
-      "name": "@Ce***Ko",
-      "bought": {
-        "ton": 0,
-        "stars": 100,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "26.11",
-      "name": "@Ch***ag",
-      "bought": {
-        "ton": 3.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Очень быстро все приходит.\nСоветую  всем",
-      "date": "26.11",
-      "name": "@Im***1a",
-      "bought": {
-        "ton": 0,
-        "stars": 100,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 4,
-      "comment": null,
-      "date": "26.11",
-      "name": "@m1***vi",
-      "bought": {
-        "ton": 1.1,
         "stars": 0,
         "premium": 0,
         "gifts": 0
