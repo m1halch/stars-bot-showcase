@@ -1,8 +1,20 @@
 {
-  "count": 517,
+  "count": 518,
   "avgRating": 4.85,
-  "clients": 68,
+  "clients": 69,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": "все супер быстро, спасибо огромное!!!",
+      "date": "04.12",
+      "name": "@ma***ts",
+      "bought": {
+        "ton": 10.3,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "Купил тоны все топчик",
@@ -1186,18 +1198,6 @@
       "name": "@m1***vi",
       "bought": {
         "ton": 1.1,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Круто чётко понимаешь 😁",
-      "date": "26.11",
-      "name": "@St***th",
-      "bought": {
-        "ton": 21.3,
         "stars": 0,
         "premium": 0,
         "gifts": 0
