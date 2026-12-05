@@ -3003,6 +3003,8 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         alert('Сейчас проводим технические работы, новые заявки временно не принимаем. Загляни чуть позже 🙂');
       } else if (code === 'not_enough_reserve') {
         const max = e.data && typeof e.data.max_ton === 'number' ? e.data.max_ton : null;
+        const bigFrom = e.data && typeof e.data.big_from_uah === 'number' ? e.data.big_from_uah : null;
+        if (bigFrom) { alert(`Небольшие заявки на сегодня разобрали 🙏 Сейчас можно взять от ${bigFrom} грн — оформи на сумму побольше.`); fetchCostRate(); return; }
         alert(max != null && max >= MIN_TON
           ? `Сейчас можем отдать до ${max.toFixed(2)} TON за раз — уменьши сумму или загляни чуть позже.`
           : 'TON временно закончились — пополняем, загляни чуть позже.');
