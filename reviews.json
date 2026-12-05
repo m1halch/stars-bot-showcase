@@ -1,8 +1,20 @@
 {
-  "count": 545,
+  "count": 546,
   "avgRating": 4.85,
   "clients": 75,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": "Молодцы",
+      "date": "05.12",
+      "name": "@me***66",
+      "bought": {
+        "ton": 6.6,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1186,18 +1198,6 @@
       "name": "@Ch***_X",
       "bought": {
         "ton": 2.4,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "27.11",
-      "name": "@Ch***_X",
-      "bought": {
-        "ton": 4.0,
         "stars": 0,
         "premium": 0,
         "gifts": 0
