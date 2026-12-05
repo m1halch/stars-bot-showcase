@@ -2125,7 +2125,12 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
   // 10-30: нижняя граница цены (bot/exchanger/inventory.py), приходит из /api/exchange/rate.
   let minPriceUah = 56.5;
   let privatComp = null;
-  function sellRateNow() { return Math.max(costUahPerTon * (1 + MARGIN), minPriceUah); }
+  // 12-06: мелкие заявки (до SMALL_BELOW грн) — наценка MARGIN, крупные — MARGIN_BIG (сервер: handlers.margin_for)
+  let MARGIN_BIG = null, SMALL_BELOW = 0;
+  function sellRateNow(uah) {
+    const m = (MARGIN_BIG != null && uah != null && uah >= SMALL_BELOW) ? MARGIN_BIG : MARGIN;
+    return Math.max(costUahPerTon * (1 + m), minPriceUah);
+  }
 
   let costUahPerTon = null;
   // Сколько TON сейчас реально можно купить (свободный остаток горячего
@@ -2151,6 +2156,8 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         const data = await apiCall('/api/exchange/rate', { init_data: tg.initData });
         costUahPerTon = data.cost_uah_per_ton;
         if (typeof data.margin === 'number') MARGIN = data.margin;
+        MARGIN_BIG = (typeof data.margin_big === 'number') ? data.margin_big : null;
+        SMALL_BELOW = (typeof data.small_below_uah === 'number') ? data.small_below_uah : 0;
         if (typeof data.min_price_uah === 'number') minPriceUah = data.min_price_uah;
         privatComp = data.privat_comp || null;
         maxTonAvailable = (typeof data.max_ton_available === 'number') ? data.max_ton_available : null;
@@ -2333,7 +2340,9 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     const sellRate = sellRateNow();
     // 10-31: к сумме заявки добавляются копейки-номер (до +0,99) — говорим об этом
     // заранее, иначе «≈ 57» → «56,75» выглядит как другой курс.
-    el.textContent = `Курс: 1 TON ≈ ${sellRate.toFixed(2)} грн · точная сумма с копейками — после «Оплатить»`;
+    const bigLine = (MARGIN_BIG != null && SMALL_BELOW > 0 && MARGIN_BIG < MARGIN)
+      ? ` · от ${Math.round(SMALL_BELOW)} грн — ${sellRateNow(Infinity).toFixed(2)}` : '';
+    el.textContent = `Курс: 1 TON ≈ ${sellRate.toFixed(2)} грн${bigLine} · точная сумма с копейками — после «Оплатить»`;
   }
 
   function isValidTonAddress(v) {
@@ -2381,7 +2390,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       const uah = typed;
       let ton = 0;
       if (costUahPerTon != null && uah > 0) {
-        const sellRate = sellRateNow();
+        const sellRate = sellRateNow(uah);
         // Округление ВНИЗ до 2 знаков, как и на сервере (см.
         // bot/exchanger/handlers.py::uah_to_ton) — иначе превью снова
         // разъедется с реальной суммой заявки на копейки TON.
@@ -2394,7 +2403,8 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       const tonWanted = typed;
       let uahNeeded = 0;
       if (costUahPerTon != null && tonWanted > 0) {
-        const sellRate = sellRateNow();
+        const bigUah = Math.ceil(tonWanted * sellRateNow(Infinity) * 100) / 100;
+        const sellRate = sellRateNow(bigUah >= SMALL_BELOW ? Infinity : 0);
         // Округление ВВЕРХ (в отличие от режима "грн") — иначе клиент,
         // попросивший ровно N TON, из-за floor() на сервере получил бы
         // МЕНЬШЕ N после платежа. Небольшой запас в нашу пользу тут
@@ -2450,14 +2460,14 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       ? `От 1 TON · сейчас доступно до ${maxTonAvailable.toFixed(2)} TON`
       : 'От 1 TON до 50 000 грн за раз';
     const overReserve = maxTonAvailable != null && typed > 0 && (inputMode === 'uah'
-      ? Math.floor((typed / (sellRateNow())) * 100) / 100 > maxTonAvailable
+      ? Math.floor((typed / (sellRateNow(typed))) * 100) / 100 > maxTonAvailable
       : typed > maxTonAvailable);
     if (overReserve) {
       submitBtn.disabled = true;
       submitBtn.textContent = `Сейчас доступно до ${maxTonAvailable.toFixed(2)} TON`;
       return;
     }
-    const tonTyped = inputMode === 'uah' ? Math.floor((typed / (sellRateNow())) * 100) / 100 : typed;
+    const tonTyped = inputMode === 'uah' ? Math.floor((typed / (sellRateNow(typed))) * 100) / 100 : typed;
     if (instantTon != null && preorderMin && tonTyped > instantTon) {
       limitsEl.textContent = `⏳ Больше ${instantTon.toFixed(1)} TON — под заказ: закупим под тебя, TON придут в течение ${preorderMin} мин после оплаты`;
     }
