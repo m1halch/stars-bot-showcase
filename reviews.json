@@ -1,8 +1,68 @@
 {
-  "count": 565,
+  "count": 570,
   "avgRating": 4.81,
   "clients": 74,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "06.12",
+      "name": "@Ga***ix",
+      "bought": {
+        "ton": 12.9,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "06.12",
+      "name": "@Ch***_X",
+      "bought": {
+        "ton": 10.2,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "06.12",
+      "name": "@me***66",
+      "bought": {
+        "ton": 25.7,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "06.12",
+      "name": "@me***66",
+      "bought": {
+        "ton": 10.3,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "06.12",
+      "name": "@me***66",
+      "bought": {
+        "ton": 7.2,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1138,66 +1198,6 @@
       "name": "@ma***ZE",
       "bought": {
         "ton": 3.5,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "29.11",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "29.11",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 2.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "29.11",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "29.11",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "29.11",
-      "name": "@TN***PY",
-      "bought": {
-        "ton": 2.3,
         "stars": 0,
         "premium": 0,
         "gifts": 0
