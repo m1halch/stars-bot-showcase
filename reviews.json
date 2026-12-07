@@ -1,8 +1,20 @@
 {
-  "count": 577,
-  "avgRating": 4.81,
+  "count": 579,
+  "avgRating": 4.82,
   "clients": 73,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "07.12",
+      "name": "@b4***44",
+      "bought": {
+        "ton": 4.9,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "Дуров долбоеб",
@@ -1186,18 +1198,6 @@
       "name": "@ra***ka",
       "bought": {
         "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "01.12",
-      "name": "@La***ni",
-      "bought": {
-        "ton": 6.2,
         "stars": 0,
         "premium": 0,
         "gifts": 0
