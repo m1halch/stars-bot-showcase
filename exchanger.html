@@ -1144,15 +1144,11 @@ body[data-tab="giveaway"] button.primary:not(:disabled) { color: #2a1d02; }
 .repeat-btn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(124,111,238,.35); background: rgba(124,111,238,.10); color: #e7e3ff; font: 600 13px/1.3 var(--font-body, inherit); text-align: left; cursor: pointer; }
 #formSection.soldout .repeat-btn { display: none; }
 .repeat-btn span { color: var(--muted); font-weight: 500; }
-.buy-proof { margin: 4px 2px 10px; font-size: 12.5px; line-height: 1.45; color: var(--muted); text-align: center; }
+.buy-proof { margin: 2px 2px 10px; font-size: 12.5px; line-height: 1.45; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .35s ease; }
 .buy-proof b { color: #f3f1fa; font-weight: 600; }
 .buy-proof .bp-stars { color: #f5c451; letter-spacing: 1px; }
 .upsell { display: block; width: 100%; margin-top: 10px; padding: 9px 11px; text-align: left; border-radius: 12px; border: 1px dashed rgba(124,111,238,.55); background: rgba(124,111,238,.12); color: #e7e3ff; font: 500 12.5px/1.4 var(--font-body, inherit); cursor: pointer; }
 .upsell b { color: #fff; }
-.recent-feed { display: flex; align-items: center; gap: 9px; width: 100%; margin: -4px 0 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.04); font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
-.recent-feed b { color: #f3f1fa; font-weight: 600; }
-.recent-feed .rf-dot { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 3px rgba(61,220,132,.18); flex-shrink: 0; }
-.recent-feed #recentText { transition: opacity .35s ease; overflow: hidden; text-overflow: ellipsis; }
 .trust { display: flex; gap: 8px; width: 100%; margin: 0 0 12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .trust .trust-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 11px 6px;
   border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
@@ -1343,11 +1339,6 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     <span class="trust-item" id="trustReviews" hidden><b><svg class="star-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92L12 2.8z"/></svg><i id="trustScore">5.0</i></b><span id="trustCount"></span></span>
     <span class="trust-item" id="trustTon" hidden><b id="trustTonN"></b><span id="trustTonL">TON отправлено</span></span>
     <span class="trust-item" id="trustOrders" hidden><b id="trustOrdersN"></b><span id="trustOrdersL">обменов</span></span>
-  </button>
-  <div class="recent-feed" id="recentFeed" hidden><span class="rf-dot"></span><span id="recentText"></span></div>
-  <button type="button" class="gw-banner ch-banner" id="chBanner">
-    <img src="channel-avatar.jpg" width="44" height="44" alt="">
-    <div><b>TonExpress news 📢</b><span>курс, розыгрыши, новости</span></div><i>›</i>
   </button>
 
     <div class="limits" id="limits">От 1 TON до 50 000 грн за раз</div>
@@ -1625,6 +1616,10 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
   <section class="tab-panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends" hidden>
     <h1 class="panel-title">Приглашай друзей</h1>
     <p class="panel-lead">Получай бонус с каждого обмена друга — навсегда. Бонус копится на балансе и приходит дополнительным TON на твоём следующем обмене.</p>
+    <button type="button" class="gw-banner ch-banner" id="chBanner">
+      <img src="channel-avatar.jpg" width="44" height="44" alt="">
+      <div><b>TonExpress news 📢</b><span>курс, розыгрыши, новости</span></div><i>›</i>
+    </button>
 
     <div class="notice ref-newbie" id="refNewbie" hidden>
       <svg viewBox="0 0 24 24" fill="none"><path d="M4 11h16v9H4zM2.5 7.5h19V11h-19zM12 7.5V20M12 7.5c-1.5-3-5-3.5-5-1.2S9.6 7.5 12 7.5zm0 0c1.5-3 5-3.5 5-1.2s-2.6 1.2-5 1.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
@@ -2347,19 +2342,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     return r.stars ? `Купили <b>${r.stars} ⭐</b> · ${when}` : `Купили <b>${String(r.ton).replace('.', ',')} TON</b> · ${when}`;
   }
   function renderRecent() {
-    const box = document.getElementById('recentFeed'), txt = document.getElementById('recentText');
-    recentBuys = recentBuys.filter((r) => r.ago <= 120);   // старше 2 ч — скорее «тут никого», чем доверие
-    if (STARS_APP || !recentBuys.length) { box.hidden = true; return; }
-    box.hidden = false;
-    recentIdx = 0; txt.innerHTML = recentLine(recentBuys[0]);
-    if (recentTimer || recentBuys.length < 2) return;
-    recentTimer = setInterval(() => {
-      if (!recentBuys.length) return;
-      recentIdx = (recentIdx + 1) % recentBuys.length;
-      if (REDUCED_MOTION) { txt.innerHTML = recentLine(recentBuys[recentIdx]); return; }
-      txt.style.opacity = 0;
-      setTimeout(() => { txt.innerHTML = recentLine(recentBuys[recentIdx]); txt.style.opacity = 1; }, 350);
-    }, 4000);
+    recentBuys = recentBuys.filter((r) => r.ago <= 120).slice(0, 3);   // старше 2 ч — скорее «тут никого», чем доверие
   }
   // 12-07: чип «250 · курс лучше», «повторить прошлый заказ», «⚡ скорость» и свежий отзыв у кнопки
   let speedSec = null, lastOrder = null;
@@ -2376,17 +2359,31 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     btn.innerHTML = `🔁 Как в прошлый раз: ${lastOrder.uah.toLocaleString('ru-RU')} ₴ <span>→ ${w.slice(0, 4)}…${w.slice(-4)}</span>`;
     btn.hidden = false;
   }
+  // одна строка доверия над кнопкой, сама меняется: ⚡ скорость → 🟢 кто купил → ★ отзыв
+  let proofLines = [], proofIdx = 0;
   function renderBuyProof() {
     const el = document.getElementById('buyProof');
     const parts = [];
     if (speedSec != null) parts.push(`⚡ Последний заказ: TON пришли за <b>${speedSec < 90 ? speedSec + ' сек' : Math.round(speedSec / 60) + ' мин'}</b>`);
-    const rv = reviewsData && reviewsData.reviews.find((r) => r.rating === 5 && r.comment && r.comment.length <= 70);
+    recentBuys.forEach((r) => parts.push('🟢 ' + recentLine(r)));
+    const rv = reviewsData && reviewsData.reviews.find((r) => r.rating === 5 && r.comment && r.comment.length <= 60);
     if (rv) {
       const today = new Date(), dd = String(today.getDate()).padStart(2, '0') + '.' + String(today.getMonth() + 1).padStart(2, '0');
       parts.push(`<span class="bp-stars">★★★★★</span> «${rv.comment.replace(/[<>&]/g, '')}» — ${rv.date === dd ? 'сегодня' : rv.date}`);
     }
-    el.innerHTML = parts.join('<br>');
+    proofLines = parts;
+    if (proofIdx >= parts.length) proofIdx = 0;
+    el.innerHTML = parts[proofIdx] || '';
     el.hidden = STARS_APP || !parts.length;
+    if (!recentTimer && parts.length > 1) {
+      recentTimer = setInterval(() => {
+        if (proofLines.length < 2) return;
+        proofIdx = (proofIdx + 1) % proofLines.length;
+        if (REDUCED_MOTION) { el.innerHTML = proofLines[proofIdx]; return; }
+        el.style.opacity = 0;
+        setTimeout(() => { el.innerHTML = proofLines[proofIdx]; el.style.opacity = 1; }, 350);
+      }, 4000);
+    }
   }
   document.getElementById('repeatBtn').addEventListener('click', () => {
     if (!lastOrder) return;
