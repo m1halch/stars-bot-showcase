@@ -718,6 +718,10 @@
   }
   .success-title { margin-top: 14px; }
   .success-text { margin-top: 8px; }
+  .success-share { margin-top: 16px; padding: 14px; border-radius: 16px; background: rgba(124,111,238,.10); border: 1px solid rgba(124,111,238,.30); text-align: left; }
+  .success-share b { display: block; color: #f3f1fa; font-size: 15px; margin-bottom: 4px; }
+  .success-share span { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-bottom: 12px; }
+  body[data-app="stars"] .success-share { display: none; }
 
   button.primary { transition: transform .12s ease; }
   button.primary:active:not(:disabled) { transform: scale(.98); }
@@ -1564,7 +1568,12 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       </div>
       <div class="result-value success-title">Готово!</div>
       <div class="hint success-text" id="successText"></div>
-      <button class="primary" id="closeAppBtn" style="margin-top:14px;">Закрыть</button>
+      <div class="success-share" id="successShare">
+        <b>🎁 Понравилось? Скинь другу</b>
+        <span>Другу — +1% TON к первому обмену. Тебе — 20 грн за его первую покупку от 500 ₴ и 0,4% с каждого его обмена.</span>
+        <button type="button" class="primary" id="successShareBtn">📤 Поделиться ссылкой</button>
+      </div>
+      <button class="ghost-btn" id="closeAppBtn" style="margin-top:10px;">Закрыть</button>
     </div>
   </div>
 
@@ -1953,6 +1962,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     ['Успей оплатить за', 'Встигни сплатити за'], ['Заявка создана', 'Заявку створено'], ['Оплата получена', 'Оплату отримано'], ['TON отправлен', 'TON надіслано'], ['Звёзды зачислены', 'Зірки зараховано'],
     ['Мой адрес', 'Моя адреса'], ['Перерыв, скоро вернусь', 'Перерва, скоро повернусь'], ['Связь шалит, попробуй ещё раз', 'Зв’язок підводить, спробуй ще раз'], ['Не вопрос, жду перевод', 'Не питання, чекаю на переказ'], ['Оплату вижу, уже отправляю', 'Оплату бачу, вже надсилаю'], ['Проверяю вручную, не переживай', 'Перевіряю вручну, не хвилюйся'], ['Время вышло, создай новую заявку', 'Час вийшов, створи нову заявку'],
     ['Ждём оплату…', 'Чекаємо на оплату…'], ['После перевода обычно 1–3 минуты — банк показывает его не сразу, ничего нажимать не нужно.', 'Після переказу зазвичай 1–3 хвилини — банк показує його не одразу, нічого натискати не потрібно.'], ['↺ Создать новую заявку', '↺ Створити нову заявку'], ['Отменить заявку', 'Скасувати заявку'], ['Отменяем…', 'Скасовуємо…'], ['Точно отменить заявку?', 'Точно скасувати заявку?'],
+    ['🎁 Понравилось? Скинь другу', '🎁 Сподобалось? Скинь другу'], ['Другу — +1% TON к первому обмену. Тебе — 20 грн за его первую покупку от 500 ₴ и 0,4% с каждого его обмена.', 'Другу — +1% TON до першого обміну. Тобі — 20 грн за його першу покупку від 500 ₴ і 0,4% з кожного його обміну.'], ['📤 Поделиться ссылкой', '📤 Поділитися посиланням'],
     ['Готово!', 'Готово!'], ['Закрыть', 'Закрити'],
     ['Звёзды', 'Зірки'], ['Покупка звёзд за гривны — на свой аккаунт или в подарок другу. Звёзды зачисляются автоматически через Fragment.', 'Купівля зірок за гривні — на свій акаунт або в подарунок другу. Зірки зараховуються автоматично через Fragment.'],
     ['Сколько звёзд', 'Скільки зірок'], ['Кому зачислить', 'Кому зарахувати'], ['Себе', 'Собі'],
@@ -3588,6 +3598,11 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     }
     document.getElementById('soldoutNotifyBtn').disabled = false;
     recompute();
+  });
+  // 12-07: просьба поделиться — в момент радости (экран «Готово!»), а не только во вкладке «Друзья»
+  document.getElementById('successShareBtn').addEventListener('click', async () => {
+    if (!refInfo) await loadRefInfo();
+    if (refInfo) document.getElementById('refShareBtn').click();
   });
   document.getElementById('refShareBtn').addEventListener('click', async () => {
     if (!refInfo) return;
