@@ -1139,6 +1139,12 @@ body[data-tab="giveaway"] button.primary:not(:disabled) { color: #2a1d02; }
 .ex-card .card-hero .result-value { color: #b3a8ff; font-size: 32px; }
 .ex-card .card-hero label .ton-mark { display: none; }
 .card-wallet { border-top: 1px solid var(--border); border-radius: 0; margin-top: 4px; }
+.upsell { display: block; width: 100%; margin-top: 10px; padding: 9px 11px; text-align: left; border-radius: 12px; border: 1px dashed rgba(124,111,238,.55); background: rgba(124,111,238,.12); color: #e7e3ff; font: 500 12.5px/1.4 var(--font-body, inherit); cursor: pointer; }
+.upsell b { color: #fff; }
+.recent-feed { display: flex; align-items: center; gap: 9px; width: 100%; margin: -4px 0 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.04); font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.recent-feed b { color: #f3f1fa; font-weight: 600; }
+.recent-feed .rf-dot { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 3px rgba(61,220,132,.18); flex-shrink: 0; }
+.recent-feed #recentText { transition: opacity .35s ease; overflow: hidden; text-overflow: ellipsis; }
 .trust { display: flex; gap: 8px; width: 100%; margin: 0 0 12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .trust .trust-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 11px 6px;
   border-radius: 16px; background: var(--card); border: 1px solid var(--border); }
@@ -1307,6 +1313,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       <div class="res-row"><div><div class="result-value" id="result">0,00 TON</div><div class="res-sub" id="resSub">придёт на кошелёк автоматически</div></div>
         <span class="res-ico"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 8l8-5 8 5-8 13z" fill="#fff" opacity=".9"/><path d="M4 8h16L12 21z" fill="#fff"/></svg></span></div>
       <div class="rate-line" id="rateLine">Введите сумму, чтобы увидеть курс</div>
+      <button type="button" class="upsell" id="upsellHint" hidden></button>
     </div>
     <div class="card card-input card-wallet">
       <label for="wallet">Ваш TON-адрес</label>
@@ -1328,6 +1335,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     <span class="trust-item" id="trustTon" hidden><b id="trustTonN"></b><span id="trustTonL">TON отправлено</span></span>
     <span class="trust-item" id="trustOrders" hidden><b id="trustOrdersN"></b><span id="trustOrdersL">обменов</span></span>
   </button>
+  <div class="recent-feed" id="recentFeed" hidden><span class="rf-dot"></span><span id="recentText"></span></div>
   <button type="button" class="gw-banner ch-banner" id="chBanner">
     <img src="channel-avatar.jpg" width="44" height="44" alt="">
     <div><b>TonExpress news 📢</b><span>курс, розыгрыши, новости</span></div><i>›</i>
@@ -2001,6 +2009,8 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     ['У тебя уже есть несколько активных заявок — сначала оплати или отмени одну из них.', 'У тебе вже є кілька активних заявок — спершу сплати або скасуй одну з них.'],
     ['Слишком много попыток подряд — подожди немного и попробуй снова.', 'Забагато спроб поспіль — зачекай трохи та спробуй знову.'], ['Не получилось создать заявку — проверь интернет и попробуй ещё раз.', 'Не вдалося створити заявку — перевір інтернет і спробуй ще раз.'],
     ['Для новых клиентов лимит 2000 грн в первые сутки. Сейчас можно до', 'Для нових клієнтів ліміт 2000 грн у першу добу. Зараз можна до'], ['Не можем принять эту заявку. Напиши в поддержку: /support', 'Не можемо прийняти цю заявку. Напиши в підтримку: /support'],
+    ['Купили', 'Купили'], ['мин назад', 'хв тому'], ['ч назад', 'год тому'], ['Добавь', 'Додай'], ['курс станет', 'курс стане'], ['вместо', 'замість'], ['получишь', 'отримаєш'],
+    ['Сегодняшние TON разобрали 🔥', 'Сьогоднішні TON розібрали 🔥'], ['Новая партия — в', 'Нова партія — о'], ['Нажми кнопку — напишу тебе первым, как только откроемся.', 'Натисни кнопку — напишу тобі першим, щойно відкриємося.'],
     ['Минимум', 'Мінімум'], ['Максимум', 'Максимум'], ['Fragment не нашёл', 'Fragment не знайшов'], ['— проверь username. Звёзды можно отправить только на личный аккаунт, не на канал или бота.', '— перевір username. Зірки можна надіслати лише на особистий акаунт, не на канал чи бота.'],
     ['Fragment сейчас не отвечает — попробуй через пару минут.', 'Fragment зараз не відповідає — спробуй за кілька хвилин.'], ['Покупка звёзд временно на паузе — загляни чуть позже.', 'Купівля зірок тимчасово на паузі — зазирни трохи пізніше.'], ['Сейчас не можем оформить столько звёзд — попробуй меньше или загляни чуть позже.', 'Зараз не можемо оформити стільки зірок — спробуй менше або зазирни трохи пізніше.'],
     ['У тебя нет публичного @username — задай его в настройках Telegram или укажи другого получателя.', 'У тебе немає публічного @username — задай його в налаштуваннях Telegram або вкажи іншого отримувача.'],
@@ -2186,6 +2196,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
           document.getElementById('trustOrdersN').textContent = fmt(data.stats.orders);
           document.getElementById('trustTon').hidden = document.getElementById('trustOrders').hidden = false;
         }
+        if (Array.isArray(data.recent)) { recentBuys = data.recent; renderRecent(); }
         if (typeof data.stock_sub === 'boolean') stockSub = data.stock_sub;
         reopenAt = data.reopen_at ? new Date(data.reopen_at) : null;
         if (data.sell_poll && !spDone) document.getElementById('sellPollCard').hidden = false;
@@ -2315,6 +2326,49 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     return 'Загружаем курс…';
   }
 
+  // 12-07 «психология»: лента «только что купили» (без ников) и подсказка «добавь до порога — курс лучше»
+  let recentBuys = [], recentIdx = 0, recentTimer = null;
+  function recentLine(r) {
+    const when = r.ago < 60 ? `${r.ago} мин назад` : `${Math.floor(r.ago / 60)} ч назад`;
+    return r.stars ? `Купили <b>${r.stars} ⭐</b> · ${when}` : `Купили <b>${String(r.ton).replace('.', ',')} TON</b> · ${when}`;
+  }
+  function renderRecent() {
+    const box = document.getElementById('recentFeed'), txt = document.getElementById('recentText');
+    recentBuys = recentBuys.filter((r) => r.ago <= 120);   // старше 2 ч — скорее «тут никого», чем доверие
+    if (STARS_APP || !recentBuys.length) { box.hidden = true; return; }
+    box.hidden = false;
+    recentIdx = 0; txt.innerHTML = recentLine(recentBuys[0]);
+    if (recentTimer || recentBuys.length < 2) return;
+    recentTimer = setInterval(() => {
+      if (!recentBuys.length) return;
+      recentIdx = (recentIdx + 1) % recentBuys.length;
+      if (REDUCED_MOTION) { txt.innerHTML = recentLine(recentBuys[recentIdx]); return; }
+      txt.style.opacity = 0;
+      setTimeout(() => { txt.innerHTML = recentLine(recentBuys[recentIdx]); txt.style.opacity = 1; }, 350);
+    }, 4000);
+  }
+  function renderUpsell() {
+    const el = document.getElementById('upsellHint');
+    el.hidden = true;
+    if (STARS_APP || costUahPerTon == null || MARGIN_BIG == null || !(SMALL_BELOW > 0) || !(MARGIN_BIG < MARGIN)) return;
+    const cur = finalUahToSubmit;
+    if (!(cur >= SMALL_BELOW * 0.6 && cur < SMALL_BELOW)) return;
+    const big = sellRateNow(Infinity), small = sellRateNow(0);
+    if (!(big < small)) return;
+    const tonBig = Math.floor(SMALL_BELOW / big * 100) / 100;
+    if (maxTonAvailable != null && tonBig > maxTonAvailable) return;
+    const add = Math.ceil(SMALL_BELOW - cur);
+    el.innerHTML = `💡 Добавь <b>${add} грн</b> — курс станет <b>${big.toFixed(2).replace('.', ',')}</b> вместо ${small.toFixed(2).replace('.', ',')}: получишь <b>${tonBig.toFixed(2).replace('.', ',')} TON</b>`;
+    el.hidden = false;
+  }
+  document.getElementById('upsellHint').addEventListener('click', () => {
+    const inp = document.getElementById('uah');
+    if (inputMode === 'uah') inp.value = String(Math.ceil(SMALL_BELOW));
+    else inp.value = (Math.ceil(SMALL_BELOW / sellRateNow(Infinity) * 100) / 100).toFixed(2);
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    recompute();
+  });
+
   function renderRateLine(refAmount) {
     const el = document.getElementById('rateLine');
     if (!(refAmount > 0)) {
@@ -2369,8 +2423,14 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         const hhmm = reopenAt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
         const mins = Math.max(1, Math.round((reopenAt - Date.now()) / 60000));
         const left = mins >= 60 ? `${Math.floor(mins / 60)} ч ${mins % 60} мин` : `${mins} мин`;
-        tEl.textContent = `Следующая порция TON — в ${hhmm}`;
-        xEl.textContent = `TON продаём порциями в течение дня, чтобы хватило всем — и тем, кто заходит вечером. Откроемся через ${left}. Нажми кнопку — напомню.`;
+        const nextDay = reopenAt.getDate() !== new Date().getDate();
+        if (nextDay) {   // 12-07: вечером — «сегодняшний запас разобрали», а не «порция»
+          tEl.textContent = 'Сегодняшние TON разобрали 🔥';
+          xEl.textContent = `Новая партия — в ${hhmm} (через ${left}). Нажми кнопку — напишу тебе первым, как только откроемся.`;
+        } else {
+          tEl.textContent = `Следующая порция TON — в ${hhmm}`;
+          xEl.textContent = `TON продаём порциями в течение дня, чтобы хватило всем — и тем, кто заходит вечером. Откроемся через ${left}. Нажми кнопку — напомню.`;
+        }
       } else {
         tEl.textContent = 'TON разобрали 🔥';
         xEl.textContent = 'Новая партия скоро. Нажми кнопку — и я напишу тебе первым, как только TON появятся.';
@@ -2420,6 +2480,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       finalUahToSubmit = uahNeeded;
     }
     renderRateLine(typed);
+    renderUpsell();
 
     const privatOk = !!privatComp && costUahPerTon != null && finalUahToSubmit >= privatComp.min_uah;
     document.getElementById('privatRow').style.display = privatOk ? '' : 'none';
