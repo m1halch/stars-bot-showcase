@@ -2025,6 +2025,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     ['Слишком много попыток подряд — подожди немного и попробуй снова.', 'Забагато спроб поспіль — зачекай трохи та спробуй знову.'], ['Не получилось создать заявку — проверь интернет и попробуй ещё раз.', 'Не вдалося створити заявку — перевір інтернет і спробуй ще раз.'],
     ['Для новых клиентов лимит 2000 грн в первые сутки. Сейчас можно до', 'Для нових клієнтів ліміт 2000 грн у першу добу. Зараз можна до'], ['Не можем принять эту заявку. Напиши в поддержку: /support', 'Не можемо прийняти цю заявку. Напиши в підтримку: /support'],
     ['курс лучше', 'курс кращий'], ['Как в прошлый раз:', 'Як минулого разу:'], ['Последний заказ: TON пришли за', 'Останнє замовлення: TON прийшли за'], ['сек', 'сек'], ['сегодня', 'сьогодні'],
+    ['на карту', 'на картку'], ['ниже — TON отправим, как только подтвердим оплату (обычно до 15 минут).', 'нижче — TON надішлемо, щойно підтвердимо оплату (зазвичай до 15 хвилин).'], ['💳 Переводом на карту', '💳 Переказом на картку'],
     ['Купили', 'Купили'], ['мин назад', 'хв тому'], ['ч назад', 'год тому'], ['Добавь', 'Додай'], ['курс станет', 'курс стане'], ['вместо', 'замість'], ['получишь', 'отримаєш'],
     ['Сегодняшние TON разобрали 🔥', 'Сьогоднішні TON розібрали 🔥'], ['Новая партия — в', 'Нова партія — о'], ['Нажми кнопку — напишу тебе первым, как только откроемся.', 'Натисни кнопку — напишу тобі першим, щойно відкриємося.'],
     ['Минимум', 'Мінімум'], ['Максимум', 'Максимум'], ['Fragment не нашёл', 'Fragment не знайшов'], ['— проверь username. Звёзды можно отправить только на личный аккаунт, не на канал или бота.', '— перевір username. Зірки можна надіслати лише на особистий акаунт, не на канал чи бота.'],
@@ -2959,11 +2960,12 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     document.getElementById('openJarBtn').style.display = isPumb ? 'none' : '';
     const wc = document.querySelector('#waitingSection .waiting-copy');
     if (wc && !wc.dataset.orig) wc.dataset.orig = wc.innerHTML;
+    const bankName = (order.pay_bank_name || 'ПУМБ').replace(/[<>&]/g, '');   // 12-08: ПУМБ / А-Банк
     if (wc) wc.innerHTML = isPumb
-      ? 'Переведи <b>ровно эту сумму</b> на карту ПУМБ ниже — TON отправим, как только подтвердим оплату (обычно до 15 минут).'
+      ? `Переведи <b>ровно эту сумму</b> на карту <b>${bankName}</b> ниже — TON отправим, как только подтвердим оплату (обычно до 15 минут).`
       : wc.dataset.orig;
     const cpt = document.querySelector('#cardPayBlock .card-pay-title');
-    if (cpt) cpt.textContent = isPumb ? '💳 Переводом на карту ПУМБ' : '💳 или переводом на карту monobank';
+    if (cpt) cpt.textContent = isPumb ? `💳 Переводом на карту ${bankName}` : '💳 или переводом на карту monobank';
     const cardBlock = document.getElementById('cardPayBlock');
     if (order.card_number) {
       const formatted = String(order.card_number).replace(/(\d{4})(?=\d)/g, '$1 ');
@@ -3070,6 +3072,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
           jar_link: data.jar_link,
           card_number: data.card_number,
           pay_bank: data.pay_bank,
+          pay_bank_name: data.pay_bank_name,
           expires_in_seconds: data.expires_in_seconds,
           credit_used_uah: data.credit_used_uah,
           product: data.product,
