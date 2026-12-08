@@ -1,8 +1,32 @@
 {
-  "count": 596,
+  "count": 599,
   "avgRating": 4.81,
-  "clients": 74,
+  "clients": 75,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "08.12",
+      "name": "@em***lt",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "08.12",
+      "name": "@Ka***N1",
+      "bought": {
+        "ton": 2.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "Быстрее чем у тимачча",
@@ -1174,30 +1198,6 @@
       "name": "@TN***PY",
       "bought": {
         "ton": 3.7,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "02.12",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Быстро",
-      "date": "02.12",
-      "name": "@vm***ek",
-      "bought": {
-        "ton": 1.0,
         "stars": 0,
         "premium": 0,
         "gifts": 0
