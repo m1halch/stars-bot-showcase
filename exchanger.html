@@ -4141,6 +4141,8 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       + (pa ? row(pa.name, `${admFmt(pa.on_hand)} ₴ на руках <span>· лимит ${admFmt(pa.limit_left)}</span>`) : '')
       + row('Твой лимит', `~${admFmt(ol.left)} ₴`)
       + row('Звёзды', `${pr.stars_open ? 'продаются' : 'закрыты'} <span>· ${admFmt(pr.stars, 2)} ₴</span>`)
+      + (d.b2b ? row('🤝 API', `+${admFmt(d.b2b.fee_day, 3)} TON за сутки <span>· 30 дн: +${admFmt(d.b2b.fee_month, 2)} TON · у партнёров ${admFmt(d.b2b.reserved, 1)} TON${d.b2b.enabled ? '' : ' · ПАУЗА'}</span>`, 'pos')
+          + d.b2b.partners.map((p) => row(`· ${p.name.replace(/[<>&]/g, '')}`, `${admFmt(p.balance, 2)} TON <span>· сутки: ${p.orders_day} зак. / ${admFmt(p.ton_day, 1)} TON${p.review ? ` · ⚠️ проверить ${p.review}` : ''}</span>`, p.review ? 'warn' : '')).join('') : '')
       + (d.giveaway ? row('Розыгрыш', d.giveaway.sent > 0 ? `${d.giveaway.participants} участн.` : 'не запущен') : '')
       + (d.sell_poll ? row('Опрос «продал бы TON»', `да ${d.sell_poll.answers.often} · иногда ${d.sell_poll.answers.sometimes} · нет ${d.sell_poll.answers.no}`
           + ` <span>· до 10: ${d.sell_poll.amounts.lt10}, 10–50: ${d.sell_poll.amounts['10_50']}, 50+: ${d.sell_poll.amounts['50plus']}</span>`) : '');
