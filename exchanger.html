@@ -1154,6 +1154,24 @@ body[data-tab="giveaway"] button.primary:not(:disabled) { color: #2a1d02; }
 /* 12-08 чистка: пока сумма не введена — без блока «получаете» (там только 0,00) */
 #formSection.no-amount .card-hero { display: none; }
 #formSection.no-amount .ex-card .card-wallet { margin-top: 8px; }
+/* 12-09 анимации: «дышащая» кнопка, перекат цифр, линия шагов, конфетти */
+@keyframes cta-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,111,238,.0); } 50% { box-shadow: 0 0 0 6px rgba(124,111,238,.16); } }
+button.primary.ready:not(:disabled) { animation: cta-breathe 2.4s ease-in-out infinite; }
+.roll { display: inline-block; }
+.roll.bump { animation: roll-bump .22s cubic-bezier(.34,1.56,.64,1); }
+@keyframes roll-bump { 0% { transform: translateY(.14em); opacity: .55; } 100% { transform: none; opacity: 1; } }
+.step:not(:last-child)::after { transition: background .45s ease; }
+.step-dot { transition: border-color .25s ease, background .25s ease, transform .25s cubic-bezier(.34,1.56,.64,1); }
+.step.just-done .step-dot { transform: scale(1.18); }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+#confetti i { position: absolute; top: -12px; width: 7px; height: 11px; border-radius: 2px; opacity: .95;
+  animation: conf-fall var(--cd, 1.6s) cubic-bezier(.25,.6,.4,1) forwards; }
+@keyframes conf-fall { to { transform: translateY(104vh) rotate(var(--cr, 360deg)); opacity: .1; } }
+@media (prefers-reduced-motion: reduce) {
+  button.primary.ready:not(:disabled) { animation: none; }
+  .roll.bump { animation: none; }
+  #confetti { display: none; }
+}
 .hero-chips .hc-buy { padding: 6px 8px; border-radius: 10px; border: 0; cursor: pointer; white-space: nowrap;
   background: rgba(61,220,151,.20); color: #b9f5d6; font: 700 12px/1 var(--font-body); }
 .upsell { display: block; width: 100%; margin-top: 10px; padding: 9px 11px; text-align: left; border-radius: 12px; border: 1px dashed rgba(124,111,238,.55); background: rgba(124,111,238,.12); color: #e7e3ff; font: 500 12.5px/1.4 var(--font-body, inherit); cursor: pointer; }
@@ -2263,6 +2281,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
   // Разовый «салют» ромбиками, когда TON реально ушёл клиенту. Только живое
   // подтверждение из опроса статуса — при повторном открытии заявки не играет.
   function celebrate() {
+    confetti();   // 12-09: к искоркам — короткий дождик конфетти
     const box = document.getElementById('successHero');
     if (!box || REDUCED_MOTION || !box.animate) return;
     const colors = ['#ffffff', '#f5c451', '#b9b4ff'];
@@ -2282,6 +2301,32 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         ],
         { duration: 650 + Math.random() * 350, delay: 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' }
       ).onfinish = () => el.remove();
+    }
+  }
+
+  // 12-09: цифры «перекатываются» вместо резкой подмены
+  function setRolling(el, text) {
+    if (!el) return;
+    if (el.dataset.val === text) return;
+    el.dataset.val = text;
+    if (REDUCED_MOTION) { el.textContent = text; return; }
+    el.innerHTML = `<span class="roll bump">${text.replace(/[<>&]/g, '')}</span>`;
+  }
+
+  function confetti(n = 26) {
+    if (REDUCED_MOTION) return;
+    let box = document.getElementById('confetti');
+    if (!box) { box = document.createElement('div'); box.id = 'confetti'; document.body.appendChild(box); }
+    const colors = ['#7c6fee', '#3ddc97', '#f5c451', '#ffffff', '#5fb3ff'];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('i');
+      c.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty('--cd', (1.1 + Math.random() * 0.9).toFixed(2) + 's');
+      c.style.setProperty('--cr', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      c.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's';
+      box.appendChild(c);
+      setTimeout(() => c.remove(), 2600);
     }
   }
 
@@ -2312,7 +2357,11 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       }
       lastRateText = rateText;
       // 11-27 редизайн: крупное число + подпись
-      text.innerHTML = `<b class="rp-num">${sell.toFixed(2).replace('.', ',')}</b><small class="rp-unit">₴ за 1 TON</small>`;
+      const numTxt = sell.toFixed(2).replace('.', ',');
+      if (text.dataset.num !== numTxt) {
+        text.dataset.num = numTxt;
+        text.innerHTML = `<b class="rp-num"><span class="roll${REDUCED_MOTION ? '' : ' bump'}">${numTxt}</span></b><small class="rp-unit">₴ за 1 TON</small>`;
+      }
       const br = document.getElementById('heroBuyRate');   // 12-09: курс выкупа — чтобы знали, что можно продать
       if (br) {
         const show = buyRate && !STARS_APP && document.body.dataset.side !== 'sell';
@@ -2531,7 +2580,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         // разъедется с реальной суммой заявки на копейки TON.
         ton = Math.floor((uah / sellRate) * 100) / 100;
       }
-      resultEl.textContent = `${ton.toFixed(2).replace('.', ',')} TON`;
+      setRolling(resultEl, `${ton.toFixed(2).replace('.', ',')} TON`);
       amountOk = uah >= minUahNow() && uah <= MAX_UAH && !(maxTonAvailable != null && ton > maxTonAvailable);
       finalUahToSubmit = uah;
     } else {
@@ -2549,7 +2598,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       // 10-31: без копеек — точная сумма (с уникальными копейками) появляется
       // только после создания заявки; клиенты платили превью 61,42 вместо 61,99.
       // Итоговая сумма = floor + 0.01..0.99 ≥ превью, т.е. никогда не больше ceil.
-      resultEl.textContent = `≈ ${Math.ceil(uahNeeded)} грн`;
+      setRolling(resultEl, `≈ ${Math.ceil(uahNeeded)} грн`);
       amountOk = tonWanted >= MIN_TON && uahNeeded > 0 && uahNeeded <= MAX_UAH
         && !(maxTonAvailable != null && tonWanted > maxTonAvailable);
       finalUahToSubmit = uahNeeded;
@@ -2575,6 +2624,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     const agreed = document.getElementById('agreeBox').checked;
     const ready = amountOk && isValidTonAddress(walletRaw) && agreed;
     submitBtn.disabled = !ready;
+    submitBtn.classList.toggle('ready', ready);   // 12-09: кнопка «дышит», когда можно нажимать
     const limitHint = inputMode === 'uah' ? `От ${minUahNow().toFixed(2)} до ${MAX_UAH} грн` : `От ${MIN_TON} TON`;
     const activeChipsSel = inputMode === 'uah' ? '#amountChips .chip' : '#amountChipsTon .chip';
     document.querySelectorAll(activeChipsSel).forEach((chip) => {
@@ -2833,8 +2883,13 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     }
     for (const key of ['paid', 'sent']) {
       const el = document.querySelector(`.step[data-step="${key}"]`);
+      const wasDone = el.classList.contains('done');
       el.classList.remove('done', 'current', 'error');
       if (stepState[key]) el.classList.add(stepState[key]);
+      if (!wasDone && stepState[key] === 'done' && !REDUCED_MOTION) {   // 12-09: подскок точки, когда шаг пройден
+        el.classList.add('just-done');
+        setTimeout(() => el.classList.remove('just-done'), 260);
+      }
     }
   }
 
@@ -3763,8 +3818,13 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
 
   function setSellStep(key, state) {
     const el = document.querySelector(`.step[data-step="${key}"]`);
+    const wasDone = el.classList.contains('done');
     el.classList.remove('done', 'current', 'error');
     if (state) el.classList.add(state);
+    if (!wasDone && state === 'done' && !REDUCED_MOTION) {
+      el.classList.add('just-done');
+      setTimeout(() => el.classList.remove('just-done'), 260);
+    }
   }
   function renderSellStatus(order) {
     const st = order.status;
