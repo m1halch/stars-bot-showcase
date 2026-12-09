@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16141c">
+<title>Телеграм-боты и мини-приложения · Михалыч</title>
+<meta name="description" content="Делаю Telegram-ботов и мини-приложения: магазины, приём оплат, автовыдача, админка. Примеры работ и цены.">
+<meta property="og:title" content="Телеграм-боты и мини-приложения под ключ">
+<meta property="og:description" content="Боты-магазины, мини-приложения, автоматическая выдача и приём оплат. Примеры работ.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #16141c;
+    --card: #1e1c26;
+    --border: #2b2836;
+    --text: #f3f1fa;
+    --muted: #8b93a7;
+    --accent: #7c6fee;
+    --ok: #3ddc97;
+    --font-display: 'Unbounded', system-ui, sans-serif;
+    --font-body: 'Manrope', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 500 16px/1.6 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  a { color: inherit; }
+
+  /* hero */
+  .hero { padding: 64px 0 44px; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 700px; height: 500px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(124,111,238,.30), transparent 72%);
+  }
+  .hero > * { position: relative; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 99px;
+    background: rgba(61,220,151,.12); color: #9ff0c6; font-size: 13px; font-weight: 700;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  h1 {
+    font: 800 clamp(30px, 6.4vw, 50px)/1.1 var(--font-display);
+    letter-spacing: -.02em; margin: 18px 0 14px;
+  }
+  h1 span { color: var(--accent); }
+  .lead { font-size: clamp(16px, 2.4vw, 19px); color: var(--muted); max-width: 620px; margin: 0; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px; padding: 14px 22px; border-radius: 14px;
+    text-decoration: none; font-weight: 800; font-size: 15px; transition: transform .12s ease, filter .15s ease;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-main { background: var(--accent); color: #100c26; }
+  .btn-main:hover { filter: brightness(1.08); }
+  .btn-ghost { border: 1px solid var(--border); color: var(--text); }
+
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 36px; }
+  .fact { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 14px; text-align: center; }
+  .fact b { display: block; font: 800 22px/1 var(--font-display); }
+  .fact span { font-size: 12.5px; color: var(--muted); }
+
+  h2 { font: 800 clamp(22px, 4vw, 30px)/1.2 var(--font-display); letter-spacing: -.015em; margin: 0 0 8px; }
+  .sec { padding: 46px 0; border-top: 1px solid var(--border); }
+  .sec-lead { color: var(--muted); margin: 0 0 26px; }
+
+  /* works */
+  .work { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center;
+          background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 22px; margin-bottom: 18px; }
+  .work img { width: 100%; border-radius: 16px; display: block; border: 1px solid var(--border); }
+  .work h3 { font: 800 20px/1.25 var(--font-display); margin: 0 0 6px; }
+  .work p { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tag { padding: 6px 10px; border-radius: 9px; background: rgba(124,111,238,.14); color: #c9c2ff; font-size: 12.5px; font-weight: 700; }
+  .tag.green { background: rgba(61,220,151,.14); color: #9ff0c6; }
+
+  /* can-do */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .cell { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+  .cell b { display: block; font-size: 16px; margin-bottom: 6px; }
+  .cell span { color: var(--muted); font-size: 14.5px; }
+
+  /* price */
+  .price { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+           padding: 17px 0; border-bottom: 1px solid var(--border); }
+  .price:last-child { border-bottom: 0; }
+  .price div b { display: block; font-size: 16.5px; }
+  .price div span { color: var(--muted); font-size: 14px; }
+  .price i { font-style: normal; font: 800 17px/1 var(--font-display); color: var(--ok); white-space: nowrap; }
+  .note { margin-top: 18px; color: var(--muted); font-size: 14px; }
+
+  .steps { counter-reset: s; display: grid; gap: 12px; }
+  .step { position: relative; padding-left: 46px; }
+  .step::before {
+    counter-increment: s; content: counter(s);
+    position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(124,111,238,.16); color: #c9c2ff; display: flex; align-items: center; justify-content: center;
+    font: 800 14px var(--font-display);
+  }
+  .step b { display: block; }
+  .step span { color: var(--muted); font-size: 14.5px; }
+
+  footer { padding: 46px 0 70px; border-top: 1px solid var(--border); text-align: center; }
+  footer .btn { margin-top: 18px; }
+  .foot-note { color: var(--muted); font-size: 13px; margin-top: 22px; }
+
+  @media (max-width: 680px) {
+    .work { grid-template-columns: 1fr; }
+    .work img { max-width: 280px; margin: 0 auto; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts .fact:last-child { grid-column: span 2; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Свободен для заказов</span>
+    <h1>Телеграм-боты и <span>мини-приложения</span> под ключ</h1>
+    <p class="lead">Делаю ботов, которые работают сами: принимают оплату, выдают товар, ведут клиентов и показывают владельцу статистику. Без «напишите мне в поддержку» на каждый заказ.</p>
+    <div class="cta-row">
+      <a class="btn btn-main" href="https://t.me/m1halch">Написать в Telegram</a>
+      <a class="btn btn-ghost" href="https://t.me/tonexpressbot">Посмотреть бота вживую</a>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>1 400+</b><span>заказов обработано</span></div>
+      <div class="fact"><b>24/7</b><span>работает без меня</span></div>
+      <div class="fact"><b>4.8★</b><span>оценка клиентов</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Работы</h2>
+    <p class="sec-lead">Всё ниже сделано и работает прямо сейчас.</p>
+
+    <div class="work">
+      <img src="work-exchanger.png" alt="Мини-приложение обменника">
+      <div>
+        <h3>TonExpress — обменник с мини-приложением</h3>
+        <p>Клиент выбирает сумму, платит на карту, товар приходит сам за минуту. Бот сверяет оплату с выпиской банка, отправляет покупку, пишет чек и просит отзыв. Владельцу — админка с прибылью и остатками.</p>
+        <div class="tags">
+          <span class="tag">мини-приложение</span>
+          <span class="tag">приём оплат</span>
+          <span class="tag">автовыдача</span>
+          <span class="tag">админка</span>
+          <span class="tag green">1 400+ заказов</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="work">
+      <img src="work-success.png" alt="Экран успешной покупки">
+      <div>
+        <h3>Магазин цифровых товаров</h3>
+        <p>Каталог, корзина, оплата, моментальная выдача и уведомления. Отдельный бот под звёзды Telegram: клиент указывает ник — товар приходит на аккаунт автоматически.</p>
+        <div class="tags">
+          <span class="tag">каталог</span>
+          <span class="tag">оплата картой</span>
+          <span class="tag">рефералка</span>
+          <span class="tag">отзывы</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="work">
+      <img src="work-game.png" alt="Игра в мини-приложении">
+      <div>
+        <h3>Игры и механики удержания</h3>
+        <p>Игра прямо в Telegram: уровни, прокачка, таблица лидеров, награды за рекорд. Нужна, чтобы люди возвращались в бота, а не заходили один раз.</p>
+        <div class="tags">
+          <span class="tag">игра в мини-аппе</span>
+          <span class="tag">таблица лидеров</span>
+          <span class="tag">розыгрыши</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="work" style="grid-template-columns: 1fr;">
+      <div>
+        <h3>API для других магазинов</h3>
+        <p>Партнёрские боты подключаются к моему сервису и выдают товар автоматически: баланс, заказы, уведомления о выполнении, личный кабинет. Готовая документация и примеры кода для разработчика.</p>
+        <div class="tags">
+          <span class="tag">HTTP API</span>
+          <span class="tag">webhook</span>
+          <span class="tag">документация</span>
+          <span class="tag green">работает с партнёрами</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Что умею</h2>
+    <p class="sec-lead">Собираю под задачу — от простого бота до магазина с автоматикой.</p>
+    <div class="grid">
+      <div class="cell"><b>Боты-магазины</b><span>Каталог, заказы, оплата, выдача, история покупок.</span></div>
+      <div class="cell"><b>Мини-приложения</b><span>Свой дизайн внутри Telegram: быстро, удобно, на телефоне.</span></div>
+      <div class="cell"><b>Приём оплат</b><span>Карта, банк, криптовалюта. Проверка оплаты автоматом или кнопкой.</span></div>
+      <div class="cell"><b>Автовыдача</b><span>Товар уходит клиенту сам, без участия владельца.</span></div>
+      <div class="cell"><b>Админка и отчёты</b><span>Прибыль, заказы, остатки — в одном окне, прямо в Telegram.</span></div>
+      <div class="cell"><b>Интеграции</b><span>Подключение к чужим сервисам и API, выгрузки, уведомления.</span></div>
+      <div class="cell"><b>Рассылки и рефералка</b><span>Приглашай друга, бонусы, промокоды, напоминания.</span></div>
+      <div class="cell"><b>Поддержка на ИИ</b><span>Бот сам отвечает на частые вопросы по реальным данным заказа.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Цены</h2>
+    <p class="sec-lead">Ориентир. Точную цену называю после того, как пойму задачу.</p>
+    <div class="price"><div><b>Простой бот</b><span>Меню, заявки, уведомления владельцу</span></div><i>от 2 000 ₴</i></div>
+    <div class="price"><div><b>Бот-магазин</b><span>Каталог, оплата, автовыдача, админка</span></div><i>от 5 000 ₴</i></div>
+    <div class="price"><div><b>Мини-приложение</b><span>Свой дизайн, анимации, двуязычность</span></div><i>от 8 000 ₴</i></div>
+    <div class="price"><div><b>Доработка чужого бота</b><span>Новые функции, исправления, интеграции</span></div><i>от 500 ₴</i></div>
+    <div class="price"><div><b>Поддержка</b><span>Хостинг, обновления, мелкие правки</span></div><i>от 500 ₴/мес</i></div>
+    <p class="note">Оплата: половина вперёд, половина после сдачи. Первая неделя правок — бесплатно.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Как работаем</h2>
+    <p class="sec-lead">Обычно от идеи до рабочего бота — несколько дней.</p>
+    <div class="steps">
+      <div class="step"><b>Рассказываешь задачу</b><span>Что продаёшь, как принимаешь оплату, что должно быть автоматом.</span></div>
+      <div class="step"><b>Называю цену и срок</b><span>Без «посчитаем потом»: фиксируем до начала работы.</span></div>
+      <div class="step"><b>Показываю по ходу</b><span>Скриншоты и рабочие версии, а не «готово через месяц».</span></div>
+      <div class="step"><b>Запускаем</b><span>Настраиваю на твоём сервере, объясняю простыми словами, как пользоваться.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2>Напиши, обсудим</h2>
+    <p class="sec-lead" style="margin-bottom:0">Отвечаю быстро. Расскажи задачу — скажу, сколько это стоит и сколько займёт.</p>
+    <a class="btn btn-main" href="https://t.me/m1halch">Написать в Telegram</a>
+    <p class="foot-note">Живой пример работы: <a href="https://t.me/tonexpressbot">@tonexpressbot</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
