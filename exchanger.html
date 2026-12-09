@@ -1154,6 +1154,8 @@ body[data-tab="giveaway"] button.primary:not(:disabled) { color: #2a1d02; }
 /* 12-08 чистка: пока сумма не введена — без блока «получаете» (там только 0,00) */
 #formSection.no-amount .card-hero { display: none; }
 #formSection.no-amount .ex-card .card-wallet { margin-top: 8px; }
+.hero-chips .hc-buy { padding: 6px 8px; border-radius: 10px; border: 0; cursor: pointer; white-space: nowrap;
+  background: rgba(61,220,151,.20); color: #b9f5d6; font: 700 12px/1 var(--font-body); }
 .upsell { display: block; width: 100%; margin-top: 10px; padding: 9px 11px; text-align: left; border-radius: 12px; border: 1px dashed rgba(124,111,238,.55); background: rgba(124,111,238,.12); color: #e7e3ff; font: 500 12.5px/1.4 var(--font-body, inherit); cursor: pointer; }
 .upsell b { color: #fff; }
 .trust { display: flex; gap: 8px; width: 100%; margin: 0 0 12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
@@ -1241,7 +1243,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         <span id="ratePillText">Курс…</span>
       </div>
       <div class="rc-change" id="rcChange" hidden></div>
-      <div class="hero-chips" id="heroChips"><span id="heroStock" hidden></span><span class="hc-fast">⚡ ~1 мин</span></div>
+      <div class="hero-chips" id="heroChips"><span id="heroStock" hidden></span><span class="hc-fast">⚡ ~1 мин</span><button type="button" class="hc-buy" id="heroBuyRate" hidden></button></div>
     </div>
     <svg class="rc-spark" id="spark" viewBox="0 0 300 54" preserveAspectRatio="none" hidden><path id="sparkA" fill="rgba(255,255,255,.10)" d=""/><polyline id="sparkL" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" points=""/></svg>
     <button type="button" class="mascot" id="heroMascot" aria-label="Мистер Тон">
@@ -2029,7 +2031,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     ['Для новых клиентов лимит 2000 грн в первые сутки. Сейчас можно до', 'Для нових клієнтів ліміт 2000 грн у першу добу. Зараз можна до'], ['Не можем принять эту заявку. Напиши в поддержку: /support', 'Не можемо прийняти цю заявку. Напиши в підтримку: /support'],
     ['курс лучше', 'курс кращий'], ['Как в прошлый раз:', 'Як минулого разу:'], ['Последний заказ: TON пришли за', 'Останнє замовлення: TON прийшли за'], ['сек', 'сек'], ['сегодня', 'сьогодні'],
     ['на карту', 'на картку'], ['ниже — TON отправим, как только подтвердим оплату (обычно до 15 минут).', 'нижче — TON надішлемо, щойно підтвердимо оплату (зазвичай до 15 хвилин).'], ['💳 Переводом на карту', '💳 Переказом на картку'],
-    ['Купили', 'Купили'], ['мин назад', 'хв тому'], ['ч назад', 'год тому'], ['Добавь', 'Додай'], ['курс станет', 'курс стане'], ['вместо', 'замість'], ['получишь', 'отримаєш'],
+    ['Выкупаем по', 'Викуповуємо по'], ['Купили', 'Купили'], ['мин назад', 'хв тому'], ['ч назад', 'год тому'], ['Добавь', 'Додай'], ['курс станет', 'курс стане'], ['вместо', 'замість'], ['получишь', 'отримаєш'],
     ['Сегодняшние TON разобрали 🔥', 'Сьогоднішні TON розібрали 🔥'], ['Новая партия — в', 'Нова партія — о'], ['Нажми кнопку — напишу тебе первым, как только откроемся.', 'Натисни кнопку — напишу тобі першим, щойно відкриємося.'],
     ['Введите сумму', 'Введіть суму'], ['Минимум', 'Мінімум'], ['Максимум', 'Максимум'], ['Fragment не нашёл', 'Fragment не знайшов'], ['— проверь username. Звёзды можно отправить только на личный аккаунт, не на канал или бота.', '— перевір username. Зірки можна надіслати лише на особистий акаунт, не на канал чи бота.'],
     ['Fragment сейчас не отвечает — попробуй через пару минут.', 'Fragment зараз не відповідає — спробуй за кілька хвилин.'], ['Покупка звёзд временно на паузе — загляни чуть позже.', 'Купівля зірок тимчасово на паузі — зазирни трохи пізніше.'], ['Сейчас не можем оформить столько звёзд — попробуй меньше или загляни чуть позже.', 'Зараз не можемо оформити стільки зірок — спробуй менше або зазирни трохи пізніше.'],
@@ -2220,6 +2222,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         speedSec = (typeof data.speed_sec === 'number') ? data.speed_sec : null;
         lastOrder = data.last_order || null;
         renderChipBest(); renderRepeat(); renderBuyProof();
+        buyRate = (typeof data.buyback_rate === 'number') ? data.buyback_rate : null;   // 12-09: «Покупаем …» в шапке
         if (typeof data.stock_sub === 'boolean') stockSub = data.stock_sub;
         reopenAt = data.reopen_at ? new Date(data.reopen_at) : null;
         if (data.sell_poll && !spDone) document.getElementById('sellPollCard').hidden = false;
@@ -2310,6 +2313,12 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       lastRateText = rateText;
       // 11-27 редизайн: крупное число + подпись
       text.innerHTML = `<b class="rp-num">${sell.toFixed(2).replace('.', ',')}</b><small class="rp-unit">₴ за 1 TON</small>`;
+      const br = document.getElementById('heroBuyRate');   // 12-09: курс выкупа — чтобы знали, что можно продать
+      if (br) {
+        const show = buyRate && !STARS_APP && document.body.dataset.side !== 'sell';
+        br.hidden = !show;
+        if (show) br.textContent = `💸 Выкупаем по ${buyRate.toFixed(2).replace('.', ',')}`;
+      }
       const st = document.getElementById('heroStock');
       if (st) {
         const av = typeof stockTon === 'number' ? stockTon : maxTonAvailable;
@@ -2350,7 +2359,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
   }
 
   // 12-07 «психология»: лента «только что купили» (без ников) и подсказка «добавь до порога — курс лучше»
-  let recentBuys = [], recentIdx = 0, recentTimer = null;
+  let recentBuys = [], recentIdx = 0, recentTimer = null, buyRate = null;
   function recentLine(r) {
     const when = r.ago < 60 ? `${r.ago} мин назад` : `${Math.floor(r.ago / 60)} ч назад`;
     return r.stars ? `Купили <b>${r.stars} ⭐</b> · ${when}` : `Купили <b>${String(r.ton).replace('.', ',')} TON</b> · ${when}`;
@@ -2422,6 +2431,10 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     el.innerHTML = `💡 Добавь <b>${add} грн</b> — курс станет <b>${big.toFixed(2).replace('.', ',')}</b> вместо ${small.toFixed(2).replace('.', ',')}: получишь <b>${tonBig.toFixed(2).replace('.', ',')} TON</b>`;
     el.hidden = false;
   }
+  document.getElementById('heroBuyRate').addEventListener('click', () => {   // 12-09: тап по «Выкупаем» → экран «Продать»
+    const b = document.querySelector('.side-btn[data-side="sell"]');
+    if (b) b.click();
+  });
   document.getElementById('upsellHint').addEventListener('click', () => {
     const inp = document.getElementById('uah');
     if (inputMode === 'uah') inp.value = String(Math.ceil(SMALL_BELOW));
