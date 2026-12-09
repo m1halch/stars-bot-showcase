@@ -896,7 +896,7 @@ body[data-mood="sad"]:not([data-section="waitingSection"]) .hero-say { display: 
 body[data-mood="sleep"] .hero .logo-tag, body[data-mood="sad"] .hero .logo-tag { display: none; }
 
 /* Настроения маскота: золотой на «Звёздах», спит на паузе, грустит без курса/по истёкшей заявке */
-.mascot .mood-gold, .mascot .mood-sleep, .mascot .mood-sad { opacity: 0; }
+.mascot .mood-gold, .mascot .mood-sleep, .mascot .mood-sad, .mascot .mood-yay { opacity: 0; }
 body[data-tab="stars"] .topbar .mood-base { opacity: 0; }
 body[data-tab="stars"] .topbar .mood-gold { opacity: 1; }
 body[data-mood="sleep"] .topbar .mood-sleep,
@@ -1154,6 +1154,16 @@ body[data-tab="giveaway"] button.primary:not(:disabled) { color: #2a1d02; }
 /* 12-08 чистка: пока сумма не введена — без блока «получаете» (там только 0,00) */
 #formSection.no-amount .card-hero { display: none; }
 #formSection.no-amount .ex-card .card-wallet { margin-top: 8px; }
+/* 12-09 полировка: скелет курса, мягкая смена экранов, маскот радуется */
+.rate-pill[data-state="loading"] #ratePillText { min-width: 150px; height: 26px; border-radius: 8px;
+  background: linear-gradient(90deg, rgba(255,255,255,.10), rgba(255,255,255,.22), rgba(255,255,255,.10));
+  background-size: 200% 100%; animation: shimmer 1.2s ease-in-out infinite; color: transparent; }
+.rate-pill[data-state="loading"] #ratePillText * { visibility: hidden; }
+body[data-mood="yay"] .topbar .mood-yay { opacity: 1; }
+body[data-mood="yay"] .topbar .mood-base, body[data-mood="yay"] .topbar .mood-gold,
+body[data-mood="yay"] .topbar .mascot-shades { opacity: 0; }
+.section { animation: fade-in .32s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) { .rate-pill[data-state="loading"] #ratePillText { animation: none; } }
 /* 12-09 анимации: «дышащая» кнопка, перекат цифр, линия шагов, конфетти */
 @keyframes cta-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,111,238,.0); } 50% { box-shadow: 0 0 0 6px rgba(124,111,238,.16); } }
 button.primary.ready:not(:disabled) { animation: cta-breathe 2.4s ease-in-out infinite; }
@@ -1270,6 +1280,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       <img class="mascot-shades" src="mister-ton-shades.png" width="360" height="468" alt="">
       <img class="mood-sleep" src="mister-ton-sleep.png" width="360" height="468" alt="">
       <img class="mood-sad" src="mister-ton-sad.png" width="360" height="468" alt="">
+      <img class="mood-yay" src="mister-ton-yay.png" width="360" height="468" alt="">
     </button>
   </header>
 
@@ -2134,6 +2145,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
   const pasteBtn = document.getElementById('pasteBtn');
   pasteBtn.style.display = '';
   pasteBtn.addEventListener('click', () => {
+    try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch (e) {}   // 12-09
     if (tg && typeof tg.readTextFromClipboard === 'function') {
       tg.readTextFromClipboard((text) => {
         if (text) {
@@ -2281,7 +2293,9 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
   // Разовый «салют» ромбиками, когда TON реально ушёл клиенту. Только живое
   // подтверждение из опроса статуса — при повторном открытии заявки не играет.
   function celebrate() {
-    confetti();   // 12-09: к искоркам — короткий дождик конфетти
+    confetti();
+    document.body.dataset.mood = 'yay';   // 12-09: Мистер Тон радуется покупке
+    setTimeout(() => { if (document.body.dataset.mood === 'yay') document.body.dataset.mood = ''; }, 6000);   // 12-09: к искоркам — короткий дождик конфетти
     const box = document.getElementById('successHero');
     if (!box || REDUCED_MOTION || !box.animate) return;
     const colors = ['#ffffff', '#f5c451', '#b9b4ff'];
@@ -2785,6 +2799,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
 
   document.querySelectorAll('#amountChips .chip, #amountChipsTon .chip').forEach((chip) => {
     chip.addEventListener('click', () => {
+      try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {}   // 12-09
       document.getElementById('uah').value = chip.dataset.amount;
       recompute();
     });
