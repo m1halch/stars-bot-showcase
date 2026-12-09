@@ -1,8 +1,32 @@
 {
-  "count": 606,
+  "count": 608,
   "avgRating": 4.81,
   "clients": 75,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "09.12",
+      "name": "@je***er",
+      "bought": {
+        "ton": 16.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": "Фастом приходить, шеф проверял",
+      "date": "09.12",
+      "name": "@X***",
+      "bought": {
+        "ton": 7.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1174,30 +1198,6 @@
       "name": "@ma***ZE",
       "bought": {
         "ton": 2.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "02.12",
-      "name": "@ra***1k",
-      "bought": {
-        "ton": 0,
-        "stars": 100,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "02.12",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 7.2,
         "stars": 0,
         "premium": 0,
         "gifts": 0
