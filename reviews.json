@@ -1,8 +1,20 @@
 {
-  "count": 620,
+  "count": 621,
   "avgRating": 4.81,
-  "clients": 72,
+  "clients": 73,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "10.12",
+      "name": "@lu***cv",
+      "bought": {
+        "ton": 0,
+        "stars": 154,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "50 тончиків на базі",
@@ -1186,18 +1198,6 @@
       "name": "@vm***ek",
       "bought": {
         "ton": 2.1,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "03.12",
-      "name": "@Ch***_X",
-      "bought": {
-        "ton": 2.4,
         "stars": 0,
         "premium": 0,
         "gifts": 0
