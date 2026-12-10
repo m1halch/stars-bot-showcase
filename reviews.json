@@ -1,8 +1,32 @@
 {
-  "count": 614,
+  "count": 616,
   "avgRating": 4.81,
-  "clients": 75,
+  "clients": 73,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "10.12",
+      "name": "@ma***ZE",
+      "bought": {
+        "ton": 1.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "10.12",
+      "name": "@ra***1k",
+      "bought": {
+        "ton": 6.6,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 4,
       "comment": "Все швидко дякую на далі якщо буде гарний курс буду купувати",
@@ -1175,30 +1199,6 @@
       "bought": {
         "ton": 1.9,
         "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "михалыч гей",
-      "date": "03.12",
-      "name": "@ty***om",
-      "bought": {
-        "ton": 2.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "03.12",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 0,
-        "stars": 100,
         "premium": 0,
         "gifts": 0
       }
