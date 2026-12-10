@@ -1,8 +1,20 @@
 {
-  "count": 613,
-  "avgRating": 4.82,
-  "clients": 74,
+  "count": 614,
+  "avgRating": 4.81,
+  "clients": 75,
   "reviews": [
+    {
+      "rating": 4,
+      "comment": "Все швидко дякую на далі якщо буде гарний курс буду купувати",
+      "date": "10.12",
+      "name": "@Sh***0w",
+      "bought": {
+        "ton": 3.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1187,18 +1199,6 @@
       "bought": {
         "ton": 0,
         "stars": 100,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "02.12",
-      "name": "@m1***1k",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
         "premium": 0,
         "gifts": 0
       }
