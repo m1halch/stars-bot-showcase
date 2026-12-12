@@ -1,8 +1,44 @@
 {
-  "count": 659,
+  "count": 662,
   "avgRating": 4.81,
-  "clients": 77,
+  "clients": 78,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "12.12",
+      "name": "@ma***ZE",
+      "bought": {
+        "ton": 15.7,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "12.12",
+      "name": "@ma***ZE",
+      "bought": {
+        "ton": 6.5,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "12.12",
+      "name": "@fv***bb",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1163,42 +1199,6 @@
       "bought": {
         "ton": 0,
         "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "06.12",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "05.12",
-      "name": "@fk***43",
-      "bought": {
-        "ton": 0,
-        "stars": 87,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "05.12",
-      "name": "@ko***oy",
-      "bought": {
-        "ton": 5.5,
-        "stars": 0,
         "premium": 0,
         "gifts": 0
       }
