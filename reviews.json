@@ -1,8 +1,68 @@
 {
-  "count": 654,
+  "count": 659,
   "avgRating": 4.81,
-  "clients": 76,
+  "clients": 77,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "12.12",
+      "name": "@ma***ZE",
+      "bought": {
+        "ton": 10.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "12.12",
+      "name": "@ma***ne",
+      "bought": {
+        "ton": 6.5,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "12.12",
+      "name": "@ma***ne",
+      "bought": {
+        "ton": 3.1,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": "Красавчик ❤️‍🔥",
+      "date": "12.12",
+      "name": "@Ch***_X",
+      "bought": {
+        "ton": 1.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "12.12",
+      "name": "@ma***ne",
+      "bought": {
+        "ton": 3.1,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "Лучший 🫂 помогает и не скамит",
@@ -1138,66 +1198,6 @@
       "name": "@ko***oy",
       "bought": {
         "ton": 5.5,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Молодцы",
-      "date": "05.12",
-      "name": "@me***66",
-      "bought": {
-        "ton": 6.6,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "05.12",
-      "name": "@St***th",
-      "bought": {
-        "ton": 12.5,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Хороший а как на меня самое главное это автоматический бот дешёвые цены и быстро все приходит",
-      "date": "05.12",
-      "name": "@Ro***t4",
-      "bought": {
-        "ton": 13.4,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Агууу агу агу",
-      "date": "05.12",
-      "name": "@d***",
-      "bought": {
-        "ton": 8.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "05.12",
-      "name": "@b4***44",
-      "bought": {
-        "ton": 12.1,
         "stars": 0,
         "premium": 0,
         "gifts": 0
