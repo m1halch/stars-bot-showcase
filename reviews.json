@@ -1,8 +1,32 @@
 {
-  "count": 645,
+  "count": 647,
   "avgRating": 4.81,
   "clients": 74,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": "Добре",
+      "date": "12.12",
+      "name": "@v***",
+      "bought": {
+        "ton": 5.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 4,
+      "comment": null,
+      "date": "11.12",
+      "name": "@l***",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1174,30 +1198,6 @@
       "name": "@me***66",
       "bought": {
         "ton": 4.3,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "05.12",
-      "name": "@Sy***00",
-      "bought": {
-        "ton": 3.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "05.12",
-      "name": "@Ch***_X",
-      "bought": {
-        "ton": 2.5,
         "stars": 0,
         "premium": 0,
         "gifts": 0
