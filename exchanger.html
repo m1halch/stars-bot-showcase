@@ -3246,6 +3246,8 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         alert('У тебя уже есть несколько активных заявок — сначала оплати или отмени одну из них.');
       } else if (code === 'rate_limited') {
         alert('Слишком много попыток подряд — подожди немного и попробуй снова.');
+      } else if (code === 'own_wallet') {
+        alert('Это адрес кошелька TonExpress, а не твой 🙂 Вставь адрес СВОЕГО кошелька (Tonkeeper / Wallet), куда прислать TON.');
       } else {
         alert('Не получилось создать заявку — проверь интернет и попробуй ещё раз.');
       }
