@@ -1,8 +1,20 @@
 {
-  "count": 653,
+  "count": 654,
   "avgRating": 4.81,
   "clients": 76,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": "Лучший 🫂 помогает и не скамит",
+      "date": "12.12",
+      "name": "@Ch***_X",
+      "bought": {
+        "ton": 1.7,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1187,18 +1199,6 @@
       "bought": {
         "ton": 12.1,
         "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "05.12",
-      "name": "@fk***43",
-      "bought": {
-        "ton": 0,
-        "stars": 133,
         "premium": 0,
         "gifts": 0
       }
