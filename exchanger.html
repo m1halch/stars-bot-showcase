@@ -1715,6 +1715,11 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
         <li><span class="how-num">3</span><div><b>Ты получаешь 20 грн за его первую покупку</b><br><span>Когда друг впервые купит от 500 грн. И ещё 0.4% с каждого его обмена TON и 0.25% со звёзд — всё копится на балансе и тратится на твой следующий обмен TON.</span></div></li>
       </ul>
     </div>
+    <div class="card">
+      <b>🤖 Есть свой бот или магазин звёзд?</b>
+      <div style="margin-top:6px;opacity:.85">Подключи наш API: звёзды, Premium и TON выдаются автоматически. Комиссия 2%, работает на предоплате.</div>
+      <button type="button" class="primary" id="apiJoin" style="margin-top:12px;width:100%">🔌 Подключить API</button>
+    </div>
     <div class="footer-note" id="refFooter">Бонус начисляется после того, как обмен друга выполнен. Себя пригласить нельзя 🙂</div>
   </section>
 
@@ -1887,6 +1892,9 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     ['Розыгрыш', 'Розіграш'], ['Бесплатно · участвовать может каждый', 'Безкоштовно · брати участь може кожен'], ['Итоги', 'Підсумки'],
     ['по Киеву', 'за Києвом'], ['Проверка, что ты не бот', 'Перевірка, що ти не бот'], ['Не то — попробуй ещё раз', 'Не те — спробуй ще раз'],
     ['Участвовать бесплатно', 'Брати участь безкоштовно'], ['Жетонов у тебя', 'Жетонів у тебе'], ['Шанс выиграть', 'Шанс виграти'],
+    ['🤖 Есть свой бот или магазин звёзд?', '🤖 Є свій бот або магазин зірок?'],
+    ['Подключи наш API: звёзды, Premium и TON выдаются автоматически. Комиссия 2%, работает на предоплате.', 'Підключи наш API: зірки, Premium і TON видаються автоматично. Комісія 2%, працює на передоплаті.'],
+    ['🔌 Подключить API', '🔌 Підключити API'],
     ['Друзей:', 'Друзів:'], ['каждый даёт +1 жетон', 'кожен дає +1 жетон'], ['сверху', 'зверху'], ['за 5-го', 'за 5-го'],
     ['Позвать друга', 'Покликати друга'], ['шанс станет', 'шанс стане'], ['Жетон дня', 'Жетон дня'], ['Заходи каждый день — +1 жетон', 'Заходь щодня — +1 жетон'],
     ['Забрать', 'Забрати'], ['Забран ✓', 'Забрано ✓'], ['Следующий — завтра', 'Наступний — завтра'],
@@ -3646,6 +3654,11 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     try { tg && tg.openTelegramLink ? tg.openTelegramLink(u) : window.open(u, '_blank'); } catch (e) { window.open(u, '_blank'); }
   };
   document.getElementById('contestPlay').addEventListener('click', openGame);
+  // 12-13: самостоятельное подключение API — бот выдаст ключ и документацию по ?start=api
+  document.getElementById('apiJoin').addEventListener('click', () => {
+    const u = 'https://t.me/tonexpressbot?start=api';
+    try { tg && tg.openTelegramLink ? tg.openTelegramLink(u) : window.open(u, '_blank'); } catch (e) { window.open(u, '_blank'); }
+  });
   document.getElementById('soldoutGameBtn').addEventListener('click', openGame);
   // 11-19: опрос перед запуском выкупа
   (function () {
