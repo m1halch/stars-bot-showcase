@@ -409,6 +409,7 @@ h1 span{color:#d6281f!important}
 .bub b{display:block;font:400 20px var(--f-disp);margin-bottom:2px}
 .bub::before{content:"";position:absolute;left:-12px;top:26px;border:8px solid transparent;border-right-color:#0b0a0d}
 .trow{align-items:flex-start!important}
+.top{background:linear-gradient(#1e1c22 80%,rgba(30,28,34,0))!important;padding-bottom:10px}
 </style>
 
 <div class="wrap">
@@ -654,7 +655,10 @@ function coinBurst(el,n){const b=document.createElement('div');b.className='coin
 
 document.head.insertAdjacentHTML('beforeend','<style>'+CH_CSS+ART_CSS+'</'+'style>');
 const $=id=>document.getElementById(id);
-new MutationObserver(()=>{const b=document.getElementById('overBox');if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');b.querySelectorAll('.gbig').forEach(g=>{if(!g.querySelector('.rays'))g.insertAdjacentHTML('afterbegin','<i class="rays"></i>');});}).observe(document.documentElement,{subtree:true,childList:true,attributeFilter:['hidden'],attributes:true});
+document.addEventListener('DOMContentLoaded',()=>{const ov=document.getElementById('over'),bx=document.getElementById('overBox');if(!ov||!bx)return;
+  const pop=()=>{bx.classList.remove('pop');void bx.offsetWidth;bx.classList.add('pop');};
+  new MutationObserver(()=>{if(!ov.hidden)pop();}).observe(ov,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{bx.querySelectorAll('.gbig').forEach(g=>{if(!g.querySelector('.rays'))g.insertAdjacentHTML('afterbegin','<i class="rays"></i>');});}).observe(bx,{childList:true});});
 document.addEventListener('click',e=>{const t=e.target.closest('.slot[data-g],.stall,.chi,.mem .av,.case,.gimg');if(!t)return;t.classList.remove('jelly');void t.offsetWidth;t.classList.add('jelly');},true);
 const TG=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData?window.Telegram.WebApp:null;
 const API='https://depth-platypus-armory.ngrok-free.dev/api/flip/b/';
