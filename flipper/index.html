@@ -792,7 +792,7 @@ function render(){const m=live();if(!m)return;
   $('shield').hidden=m.shield<=0;$('shield').textContent=`🛡 Ты под защитой новичка ещё ${Math.ceil(m.shield/60)} мин — тебя не грабят`;}
 const RAR={c:'обычный',r:'редкий',e:'эпический',l:'легендарный',m:'мифический'},RCOL={c:'#a79fc4',r:'#4aa3ff',e:'#b98bff',l:'#ffcf4a',m:'#ff8a3d'};
 let vitKey='';
-function renderVit(m){const sale=m.event&&m.event.k==='sale',cb=sale?75:150,ce=sale?450:900;$('cbP').innerHTML=sale?'<s>150</s> 75 🪙':'150 🪙';$('ceP').innerHTML=sale?'<s>900</s> 450 🪙':'900 🪙';const g=m.gifts||[];$('vitN').textContent=`${g.length}/${m.slots}`;$('vitInc').textContent=`+${fmt(g.reduce((a,x)=>a+x.inc,0))} 🪙/ч`;
+function renderVit(m){const sale=m.event&&m.event.k==='sale',cb=sale?120:150,ce=sale?720:900;$('cbP').innerHTML=sale?'<s>150</s> 120 🪙':'150 🪙';$('ceP').innerHTML=sale?'<s>900</s> 720 🪙':'900 🪙';const g=m.gifts||[];$('vitN').textContent=`${g.length}/${m.slots}`;$('vitInc').textContent=`+${fmt(g.reduce((a,x)=>a+x.inc,0))} 🪙/ч`;
   const full=g.length>=m.slots;$('caseB').disabled=full||m.bank<cb;$('caseE').disabled=full||m.bank<ce;
   const k=g.map(x=>x.id).join(',')+'|'+m.slots;if(k===vitKey)return;vitKey=k;
   const cnt={};g.forEach(x=>cnt[x.k]=(cnt[x.k]||0)+1);
