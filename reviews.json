@@ -1,8 +1,20 @@
 {
-  "count": 676,
+  "count": 677,
   "avgRating": 4.81,
   "clients": 74,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "14.12",
+      "name": "@Co***tr",
+      "bought": {
+        "ton": 1.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1187,18 +1199,6 @@
       "bought": {
         "ton": 0,
         "stars": 85,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "06.12",
-      "name": "@Ga***ix",
-      "bought": {
-        "ton": 12.9,
-        "stars": 0,
         "premium": 0,
         "gifts": 0
       }
