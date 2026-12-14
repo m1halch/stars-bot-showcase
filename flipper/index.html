@@ -137,6 +137,10 @@ h2{font:800 15px var(--f-disp);margin:0}
 .mem .btn{padding:9px 10px;font-size:12px;flex:none;min-width:84px}
 .mem .av svg{width:96px;height:96px}
 .mem.off .av svg{filter:grayscale(1) brightness(.55)}.mem.off .av svg *{animation-play-state:paused}
+.lock{position:relative;width:220px;height:220px;margin:0 auto}.lock svg{width:100%;height:100%}
+.lock.pop{animation:lpop .25s}@keyframes lpop{50%{transform:scale(1.06)}}
+.lock.bad{animation:lbad .35s}@keyframes lbad{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pins{position:absolute;left:0;right:0;bottom:-6px;display:flex;justify-content:center;gap:8px}.pins i{width:22px;height:10px;border-radius:99px;background:#3a3160;border:2px solid #1a1230}.pins i.on{background:var(--up);box-shadow:0 0 10px var(--up)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 
@@ -376,9 +380,9 @@ function render(){const m=live();if(!m)return;
   if(lastAuth&&m.auth>lastAuth){haptic('success');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
   $('collect').classList.toggle('pulse',m.stash>=m.cap*.9);$('collect').disabled=m.stash<1;
-  $('upShopC').textContent=`ур. ${m.lvl+1} · ${fmt(m.shop_cost)} 🪙`;$('upShop').disabled=m.bank<m.shop_cost;
-  $('trN').textContent=m.traps||0;$('trapC').textContent=`${fmt(m.trap_cost)} 🪙`;$('trap').disabled=m.bank<m.trap_cost||(m.traps||0)>=3;
-  $('gl').textContent=m.guard;$('upGuardC').textContent=`${fmt(m.guard_cost)} 🪙`;$('upGuard').disabled=m.bank<m.guard_cost;
+  $('upShopC').innerHTML=`${fmt(m.shop_cost)} 🪙<br>доход ${fmt(m.base)}→${fmt(20*Math.pow(m.lvl+1,1.5))}/ч${m.slots<10?' · +1 место':''}`;$('upShop').disabled=m.bank<m.shop_cost;
+  $('trN').textContent=m.traps||0;$('trapC').textContent=`${fmt(m.trap_cost)} 🪙 · вор платит тебе до ${fmt(50+10*m.lvl)} 🪙 и теряет ⚡`;$('trap').disabled=m.bank<m.trap_cost||(m.traps||0)>=3;
+  $('gl').textContent=m.guard;$('upGuardC').innerHTML=`${fmt(m.guard_cost)} 🪙<br>врагам −7% к шансу`;$('upGuard').disabled=m.bank<m.guard_cost;
   const e=Math.floor(m.energy);$('en').innerHTML=Array.from({length:m.e_max},(_,i)=>`<i class="${i<e?'on':''}"></i>`).join('');
   const nextE=e<m.e_max?Math.ceil((1-(m.energy-e))*m.e_regen):0;
   $('raidSub').textContent=e>0?`Выбрать, кого грабить · ⚡ ${e}/${m.e_max}`:`Нет энергии · +1 ⚡ через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}`;
@@ -427,17 +431,37 @@ async function loadTop(){try{const t=await api('top');$('top').innerHTML=t.top.m
 function apply(j){if(!j||!j.ok)return false;ME=j.me;HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
 async function refresh(){try{apply(await api('state'));}catch(e){}}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
-  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
+  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет',expired:'Взлом занял слишком долго'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
   apply(j);busy=false;return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
+function lockGame(L){return new Promise(done=>{
+  const W=L.width,R=96,C=110,arc=(a,w,col,sw)=>{const r1=(a-90)*Math.PI/180,r2=(a+w-90)*Math.PI/180;return `<path d="M${C+R*Math.cos(r1)} ${C+R*Math.sin(r1)} A${R} ${R} 0 ${w>180?1:0} 1 ${C+R*Math.cos(r2)} ${C+R*Math.sin(r2)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;};
+  let hits=0,ang=Math.random()*360,spd=L.speed*360,g0=0,t0=0,last=performance.now(),over=false,raf;
+  const place=()=>{g0=(ang+90+Math.random()*150)%360;t0=L.trap?(g0+W+30+Math.random()*Math.max(10,330-W-90))%360:-999;};place();
+  $('overBox').innerHTML=`<h3>${L.rev?'😡 Месть':'🔐 Взлом'} · ${L.target.replace(/[<>&]/g,'')}</h3><div class="md">Тапай, когда стрелка в <b style="color:var(--up)">зелёной</b> зоне${L.trap?' · <b style="color:var(--down)">красная — капкан!</b>':''}</div>
+  <div class="lock" id="lock"><svg viewBox="0 0 220 220" id="lsv"></svg><div class="pins" id="pins">${[0,1,2].map(()=>'<i></i>').join('')}</div></div><button class="btn coin" id="pick" style="font-size:18px;padding:16px">🔓 ВЗЛОМАТЬ</button>`;
+  const draw=()=>{$('lsv').innerHTML=`<circle cx="${C}" cy="${C}" r="${R}" fill="#16112a" stroke="#3a3160" stroke-width="20"/>${arc(g0,W,'#4be08a',18)}${L.trap?arc(t0,30,'#ff5f7e',18):''}<circle cx="${C}" cy="${C}" r="30" fill="#2a2140" stroke="#1a1230" stroke-width="5"/><rect x="${C-5}" y="${C-6}" width="10" height="18" rx="3" fill="#1a1230"/><circle cx="${C}" cy="${C-8}" r="7" fill="#1a1230"/><g transform="rotate(${ang} ${C} ${C})"><path d="M${C} ${C-28} L${C} ${C-R-6}" stroke="#ffcf4a" stroke-width="6" stroke-linecap="round"/><circle cx="${C}" cy="${C-R-6}" r="7" fill="#ffcf4a" stroke="#1a1230" stroke-width="3"/></g>`;};
+  const loop=t=>{const dt=(t-last)/1000;last=t;ang=(ang+spd*dt)%360;draw();if(!over)raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
+  const inArc=(a0,w)=>((ang-a0+360)%360)<w;
+  const end=(res)=>{over=true;cancelAnimationFrame(raf);setTimeout(()=>done(res),450);};
+  $('pick').onclick=()=>{if(over)return;
+    if(L.trap&&inArc(t0,30)){haptic('error');$('lock').classList.add('bad');end({hits,trap_hit:true});return;}
+    if(inArc(g0,W)){hits++;haptic('success');$('pins').children[hits-1].classList.add('on');$('lock').classList.remove('pop');void $('lock').offsetWidth;$('lock').classList.add('pop');
+      if(hits>=3){end({hits,trap_hit:false});return;}spd*=1.18;place();}
+    else{haptic('error');$('lock').classList.add('bad');end({hits,trap_hit:false});}};
+  $('lock').onclick=()=>$('pick').onclick();
+});}
 async function raid(kind,id,target,tl){if(busy)return;const m=live();if(!m||m.energy<1){toast('Нет энергии ⚡');return;}
-  $('overBox').innerHTML=`<h3>${kind==='revenge'?'😡 Месть':'😈 Наезжаем…'}</h3><div class="raidsc go" id="rsc"><div class="st">${stallSVG(Math.min(6,Math.floor(((tl||3)-1)/2)))}</div><div class="nj">${ninjaSVG('run')}</div><div class="dust">💥</div></div><div class="md">Залезаем в лавку…</div>`;$('over').hidden=false;haptic('light');
-  const [j]=await Promise.all([act(kind==='revenge'?'revenge':'raid',{id,target}),new Promise(r=>setTimeout(r,1850))]);
+  $('overBox').innerHTML='<h3>🔦 Подкрадываемся…</h3>';$('over').hidden=false;haptic('light');
+  const s0=await act('start',kind==='revenge'?{id}:{target});if(!s0||!s0.lock){$('over').hidden=true;return;}
+  const L=s0.lock,res=await lockGame(L);tl=L.lvl;
+  $('overBox').innerHTML=`<h3>${res.trap_hit?'🪤 Ой…':res.hits?'🥷 Внутри!':'🚨 Замок заклинило!'}</h3><div class="raidsc go" id="rsc"><div class="st">${stallSVG(Math.min(6,Math.floor(((tl||3)-1)/2)))}</div><div class="nj">${ninjaSVG('run')}</div><div class="dust">💥</div></div><div class="md">Взломано замков: ${res.hits}/3</div>`;
+  const [j]=await Promise.all([act(kind==='revenge'?'revenge':'raid',res),new Promise(r=>setTimeout(r,1500))]);
   if(!j||!j.raid){$('over').hidden=true;return;}const r=j.raid;
   haptic(r.ok?'success':'error');
   if(r.trap){$('overBox').innerHTML=`<h3>🪤 КАПКАН!</h3><div class="fight" style="width:120px;margin:0 auto">${ninjaSVG('trap')}</div><div>У <b>${r.target.replace(/[<>&]/g,'')}</b> стоял капкан. Ты попался!</div><div class="big" style="color:var(--down)">−${fmt(r.fine)} 🪙</div><div class="md">и ещё −1 ⚡. Хозяин лавки уже смеётся 😂</div><button class="btn coin" id="ok">Другая цель</button><button class="btn sec" id="ok2">Хватит</button>`;
     $('ok').onclick=()=>{$('over').hidden=true;pickTarget();};$('ok2').onclick=()=>{$('over').hidden=true;};return;}
-  $('overBox').innerHTML=r.ok?`<h3>💰 Успешный наезд!</h3><div class="fight" id="winF" style="position:relative;width:120px;margin:0 auto">${ninjaSVG('bag')}</div><div>Ты ${r.rev?'отомстил и ':''}ограбил <b>${r.target.replace(/[<>&]/g,'')}</b></div><div class="big">+${fmt(r.loot)} 🪙</div>${r.gift?`<div class="gbig">${giftSVG(r.gift.k)||r.gift.e}</div><div>и утащил <b style="color:${RCOL[r.gift.r]}">${r.gift.n}</b>${r.fenced?` — витрина полная, сбыл за ${fmt(r.fenced)} 🪙`:' себе на витрину!'}</div>`:''}${r.real?'<div class="md">Ему уже пришло уведомление 😈</div>':''}<button class="btn coin" id="ok">Ещё наезд</button><button class="btn sec" id="ok2">Хватит</button>`
-    :`<h3>🛡 Отбили!</h3><div class="fight" style="width:120px;margin:0 auto">${ninjaSVG('diz')}</div><div>Охрана <b>${r.target.replace(/[<>&]/g,'')}</b> (ур. ${r.guard}) дала отпор</div><div class="md">Шанс был ${Math.round(r.chance*100)}%. Прокачай лавку — шанс вырастет.</div><button class="btn coin" id="ok">Попробовать ещё</button><button class="btn sec" id="ok2">Хватит</button>`;
+  $('overBox').innerHTML=r.ok?`<h3>💰 Успешный наезд!</h3><div class="fight" id="winF" style="position:relative;width:120px;margin:0 auto">${ninjaSVG('bag')}</div><div>Ты ${r.rev?'отомстил и ':''}ограбил <b>${r.target.replace(/[<>&]/g,'')}</b></div><div class="big">+${fmt(r.loot)} 🪙</div>${r.hits?`<div class="md">Замков ${r.hits}/3 · ${['','×0.5 добычи, без подарка','×0.85 добычи','×1.25 добычи — идеальный взлом! 🔥'][r.hits]}</div>`:''}${r.gift?`<div class="gbig">${giftSVG(r.gift.k)||r.gift.e}</div><div>и утащил <b style="color:${RCOL[r.gift.r]}">${r.gift.n}</b>${r.fenced?` — витрина полная, сбыл за ${fmt(r.fenced)} 🪙`:' себе на витрину!'}</div>`:''}${r.real?'<div class="md">Ему уже пришло уведомление 😈</div>':''}<button class="btn coin" id="ok">Ещё наезд</button><button class="btn sec" id="ok2">Хватит</button>`
+    :`<h3>🛡 Отбили!</h3><div class="fight" style="width:120px;margin:0 auto">${ninjaSVG('diz')}</div><div>Охрана <b>${r.target.replace(/[<>&]/g,'')}</b> (ур. ${r.guard}) дала отпор</div><div class="md">${r.hits===0?'Ни один замок не поддался. Сильнее охрана — уже зона и быстрее стрелка. Гопник расширяет зону.':'Шанс был '+Math.round(r.chance*100)+'%'}</div><button class="btn coin" id="ok">Попробовать ещё</button><button class="btn sec" id="ok2">Хватит</button>`;
   if(r.ok&&$('winF'))coinBurst($('winF'),18);
   $('ok').onclick=()=>{$('over').hidden=true;pickTarget();};$('ok2').onclick=()=>{$('over').hidden=true;loadTop();};}
 $('collect').onclick=async()=>{const j=await act('collect');if(j){haptic('success');floatCoins(j.got);toast(`+${fmt(j.got)} 🪙 в кошелёк`);loadTop();}};
