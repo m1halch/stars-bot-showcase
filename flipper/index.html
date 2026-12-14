@@ -158,17 +158,23 @@ h2{font:800 15px var(--f-disp);margin:0}
 .lay button{min-width:0;height:52px;border:2px solid var(--line);border-radius:10px;background:#221a3c;padding:4px;cursor:pointer;display:grid;place-items:center;font-size:20px;color:var(--ink)}
 .lay button svg{width:34px;height:34px}.lay button.on{border-color:var(--down);background:rgba(255,95,126,.18)}
 .slot .mg{position:absolute;top:-6px;right:-6px;font-size:13px;background:var(--vio);border-radius:99px;padding:1px 4px;line-height:1.2}.slot{position:relative}
+.shopbtn{border:1px solid rgba(185,139,255,.5);background:rgba(185,139,255,.15);border-radius:99px;width:38px;height:38px;font-size:18px;cursor:pointer;color:var(--ink)}
+.tut{background:linear-gradient(135deg,#3a1f6b,#2a1548);border:2px solid var(--vio);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 20px rgba(185,139,255,.25)}
+.tstep{font:800 11px var(--f-disp);color:var(--vio);letter-spacing:.5px;text-transform:uppercase}.trow{display:flex;gap:12px;align-items:center}.te{font-size:34px}.trow b{font:800 15px var(--f-disp)}
+.hint{animation:hint 1s ease-in-out 3!important;outline:3px solid var(--vio);outline-offset:3px}@keyframes hint{50%{transform:scale(1.04)}}
+.sign.gold{border-color:#ffcf4a;box-shadow:0 0 14px #ffcf4a,inset 0 0 10px rgba(255,207,74,.5)}.sign.gold b{color:#fff3c4;text-shadow:0 0 6px #ffcf4a,0 0 18px #ffb300}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 
 <div class="wrap">
-  <div class="top"><h1>БАРЫ<span>ГИ</span></h1><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div>
+  <div class="top"><h1>БАРЫ<span>ГИ</span></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="shopBtn">💎</button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
 
   <div id="notg" class="notg" hidden><b>Открой игру через бота</b><p class="md">Барыги — игра с друзьями: открой @flipnft_game_bot в Telegram и нажми «Играть».</p></div>
 
   <div id="game" hidden>
     <section class="pane" data-pane="shop">
       <div class="shield" id="shield" hidden></div>
+      <div class="tut" id="tut" hidden></div>
       <div class="scene">
         <div class="stars"></div><div class="moon"></div>
         <div class="sign"><b id="shopName">Ларёк на барахолке</b></div>
@@ -398,8 +404,9 @@ function live(){if(!ME)return ME;const dt=(Date.now()-syncedAt)/1000,m=Object.as
 function render(){const m=live();if(!m)return;
   $('coins').textContent=fmt(m.bank)+' 🪙';
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(6,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
-  $('shopSub').textContent=`Ур. ${m.lvl} · доход: 🏪 ${fmt(m.base)} + 🎁 ${fmt(m.income-m.base)} = ${fmt(m.income)} 🪙/ч`;
-  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);
+  const bb=m.boost>0;$('shopSub').textContent=`Ур. ${m.lvl} · доход: 🏪 ${fmt(m.income-(m.gifts||[]).reduce((a,x)=>a+x.inc,0))}${bb?' 🚀×2':''} + 🎁 ${fmt((m.gifts||[]).reduce((a,x)=>a+x.inc,0))} = ${fmt(m.income)} 🪙/ч`;
+  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);
+  document.querySelector('.sign').classList.toggle('gold',m.skin==='gold');
   if(lastAuth&&m.auth>lastAuth){haptic('success');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
   $('collect').classList.toggle('pulse',m.stash>=m.cap*.9);$('collect').disabled=m.stash<1;
@@ -448,6 +455,17 @@ function renderGang(m){if(!m.gang)return;$('authL').textContent=m.auth;$('authCa
   const eff={gop:l=>`+${(l*1.5).toFixed(1)}% шанс`,babka:l=>`−${(l*1.5).toFixed(1)}% врагам`,cat:l=>`+${l*4}% добыча`};
   $('gangList').innerHTML=m.gang.map(g=>{const capd=g.lvl>=m.gang_cap;return `<div class="mem ${g.lvl?'':'off'}"><div class="av">${CHARS[g.k]||g.e}${g.lvl?`<i>${g.lvl}</i>`:''}</div><div class="i"><b>${g.n}</b><small>${g.d}</small>${g.lvl?`<span class="eff">${eff[g.k](g.lvl)}</span>`:'<small>ещё не в банде</small>'}</div><button class="btn ${g.lvl?'sec':'coin'}" data-up="${g.k}" ${capd||m.bank<g.cost?'disabled':''}>${capd?'🔒 нужен авторитет':(g.lvl?'Качать':'Нанять')+'<br>'+fmt(g.cost)+' 🪙'}</button></div>`;}).join('');
   $('gangList').querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const j=await act('gang',{who:b.dataset.up});if(j&&j.gang_up){haptic('success');const g=j.me.gang.find(x=>x.k===j.gang_up.who);toast(`${g.e} ${g.n} ур. ${g.lvl}!`);}});}
+const TUT=[['💰','Забери выручку','Касса уже накопила монеты — жми «Забрать выручку» ниже','collect'],['😈','Сделай первый наезд','Вкладка «Наезд» → выбери лавку → взломай замок и открой ящики','raid'],['🧠','Спрячь 2 датчика','Карточка «Твоя защита» ниже — тапни 2 ящика, вор наступит и уйдёт ни с чем','lay']];
+let tutKey=null;
+function renderTut(m){const st=m.tut||0;if(tutKey===st)return;tutKey=st;const el=$('tut');if(st>=3){el.hidden=true;return;}const t=TUT[st];
+  el.hidden=false;el.innerHTML=`<div class="tstep">Обучение · шаг ${st+1}/3 · награда +${m.tut_reward} 🪙</div><div class="trow"><span class="te">${t[0]}</span><div><b>${t[1]}</b><div class="md">${t[2]}</div></div></div><button class="btn coin" id="tutGo">Показать</button>`;
+  $('tutGo').onclick=()=>{if(t[3]==='raid'){go('raid');setTimeout(()=>$('raidBtn').classList.add('hint'),300);}else{const e=$(t[3]==='collect'?'collect':'lay');e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('hint');setTimeout(()=>e.classList.remove('hint'),2500);}};}
+function openShop(){const m=live();if(!m||!m.shop)return;
+  $('overBox').innerHTML=`<h3>💎 Лавка барыги</h3><div class="md">Оплата звёздами Telegram ⭐ · всё сразу в игре</div>${m.shop.map(x=>`<div class="tg"><div class="i"><b>${x.t}</b><small>${x.d}</small>${x.k==='neon'&&m.skin==='gold'?'<small style="color:var(--up)">✅ уже есть</small>':x.k==='boost'&&m.boost>0?`<small style="color:var(--up)">активно ещё ${Math.ceil(m.boost/3600)} ч</small>`:x.k==='shield'&&m.shield>0?`<small style="color:var(--up)">щит ещё ${Math.ceil(m.shield/60)} мин</small>`:''}</div><button class="btn coin" data-buy="${x.k}" style="padding:9px 12px;white-space:nowrap" ${x.k==='neon'&&m.skin==='gold'?'disabled':''}>${x.stars} ⭐</button></div>`).join('')}<button class="btn sec" id="shopNo">Закрыть</button>`;
+  $('over').hidden=false;$('shopNo').onclick=()=>{$('over').hidden=true;};
+  $('overBox').querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{const j=await act('buy',{item:b.dataset.buy});if(!j||!j.invoice)return;
+    try{TG.openInvoice(j.invoice,st=>{if(st==='paid'){haptic('success');toast('✅ Оплачено! Выдаём…');$('over').hidden=true;setTimeout(refresh,1500);setTimeout(refresh,4000);}});}catch(e){toast('Обнови Telegram, чтобы платить звёздами');}});}
+$('shopBtn').onclick=openShop;
 let lastAuth=0,qKey='',layKey=null,laySel=null;
 function renderQuests(m){const Q=m.quests;if(!Q)return;const k=JSON.stringify(Q);if(k===qKey)return;qKey=k;
   const done=Q.list.filter(x=>x.claimed).length,ready=Q.list.filter(x=>x.have>=x.need&&!x.claimed).length;
@@ -469,13 +487,13 @@ function ago(s){return s<3600?Math.max(1,Math.round(s/60))+' мин':Math.round(
 function renderFeed(){$('feed').innerHTML=FEED.length?FEED.map(f=>`<li><span>${f.ok===1?'💸':f.ok===-1?'🪤':'🛡'}</span><span class="n">${f.a.replace(/[<>&]/g,'')} ${f.ok===1?`ограбил ${f.v.replace(/[<>&]/g,'')}${f.g?' и унёс '+f.g:' на '+fmt(f.loot)+' 🪙'}`:f.ok===-1?`попался в капкан ${f.v.replace(/[<>&]/g,'')}`:`не смог ограбить ${f.v.replace(/[<>&]/g,'')}`}</span><span class="md">${ago(f.ago)}</span></li>`).join(''):'<li class="empty">В районе пока тихо…</li>';}
 function renderHits(){const nb=HITS.filter(h=>h.ok===1&&!h.rev).length;$('badge').hidden=!nb;$('badge').textContent=nb;$('hits').innerHTML=HITS.length?HITS.map(h=>h.ok===-1?`<li><span>🪤</span><span class="n">${h.name.replace(/[<>&]/g,'')} попался в капкан! +${fmt(h.loot)} 🪙 тебе</span></li>`:`<li><span>${h.ok?'💸':'🛡'}</span><span class="n">${h.name.replace(/[<>&]/g,'')} ${h.ok?`унёс ${h.g?h.g+' и ':''}${fmt(h.loot)} 🪙`:'— отбили'}</span>${h.ok&&!h.rev?`<button class="btn coin" style="padding:6px 10px;font-size:12px" data-rev="${h.id}">Отомстить</button>`:h.rev?'<span class="md">✓ отомщён</span>':''}</li>`).join(''):'<li class="empty">Пока тебя никто не трогал 😇</li>';
   $('hits').querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>raid('revenge',+b.dataset.rev));}
-async function loadTop(){try{const t=await api('top');$('top').innerHTML=t.top.map((r,i)=>`<li class="${r.me?'me':'tap'}" ${r.me?'':`data-u="${r.uid}"`}><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n">${r.name.replace(/[<>&]/g,'')}${r.me?' (ты)':''} ${r.best||''}</span><span class="md">ур.${r.lvl}</span><b class="num" style="color:var(--coin)">${fmt(r.cap)}</b>${r.me?'':'<span class="md">›</span>'}</li>`).join('')||'<li class="empty">Пусто</li>';
+async function loadTop(){try{const t=await api('top');$('top').innerHTML=t.top.map((r,i)=>`<li class="${r.me?'me':'tap'}" ${r.me?'':`data-u="${r.uid}"`}><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n">${r.skin?'👑 ':''}${r.name.replace(/[<>&]/g,'')}${r.me?' (ты)':''} ${r.best||''}</span><span class="md">ур.${r.lvl}</span><b class="num" style="color:var(--coin)">${fmt(r.cap)}</b>${r.me?'':'<span class="md">›</span>'}</li>`).join('')||'<li class="empty">Пусто</li>';
   $('top').querySelectorAll('[data-u]').forEach(li=>li.onclick=()=>spy(+li.dataset.u));}catch(e){}}
 function apply(j){if(!j||!j.ok)return false;ME=j.me;HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
 async function refresh(){try{apply(await api('state'));}catch(e){}}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
-  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет',quest_not_ready:'Задание ещё не выполнено',merge_no:'Нужно 3 одинаковых',expired:'Взлом занял слишком долго'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
-  apply(j);busy=false;return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
+  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет',quest_not_ready:'Задание ещё не выполнено',pay_down:'Оплата сейчас недоступна, попробуй позже',merge_no:'Нужно 3 одинаковых',expired:'Взлом занял слишком долго'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
+  apply(j);busy=false;if(j.tut_done){haptic('success');toast(`🎓 Шаг ${j.tut_done.step}/3 пройден! +${j.tut_done.reward} 🪙`);}return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
 const TIER=[['🟢','Лёгкий замок','var(--up)'],['🟡','Средний замок','var(--coin)'],['🟠','Сложный замок','var(--hot)'],['🔴','Очень сложный','var(--down)']];
 const tierTag=(t,c)=>{const x=TIER[t||0];return `<span style="color:${x[2]};font-weight:800">${x[0]} ${x[1]}</span> <span class="md">· шанс ${Math.round(c*100)}%</span>`;};
 function lockGame(L){return new Promise(done=>{
