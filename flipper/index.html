@@ -712,7 +712,7 @@ moai:`<circle class="glow" cx="50" cy="54" r="44" fill="#ff8a3d" opacity=".25"/>
 };
 const GIMG=new Set(['bear','rose','beer','belyash','duck','frog','slipper','uni','ring','whale','crown','moai','seeds','shawarma','doshik','abibas','radio','iphone','chain','jacket','carpet','lada','toilet','catbag','baltika','lopata','zakrutki','nokia','samokat','barsetka','goldtooth','mers','briefcase']);
 function giftSVG(k){if(GIMG.has(k))return `<img class="gimg gi-${k}" src="img/${k}.webp" alt="" draggable="false">`;return GA[k]?`<svg class="gsv" viewBox="0 0 100 100">${GA[k]}</svg>`:'';}
-const STIMG=['kiosk','tent','brick','reseller','boutique','pavilion','tires','club','club','club'];
+const STIMG=['kiosk','tent','brick','reseller','boutique','pavilion','tires','club','carlot','mall'];
 function stallSVG(l){return `<img class="stimg" src="img/${STIMG[Math.max(0,Math.min(9,l))]}.webp" alt="" draggable="false">`;}
 function stallSVG_old(l){const O3=`stroke="${K}" stroke-width="4" stroke-linejoin="round"`;let g='';
  const aw=(x,y,w,c1,c2,n)=>{let s='';const sw=w/n;for(let i=0;i<n;i++)s+=`<path d="M${x+i*sw} ${y} L${x+(i+1)*sw} ${y} L${x+(i+1)*sw} ${y+16} Q${x+(i+.5)*sw} ${y+24} ${x+i*sw} ${y+16} Z" fill="${i%2?c2:c1}" ${O3}/>`;return s;};
