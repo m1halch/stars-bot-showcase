@@ -123,7 +123,7 @@ h2{font:800 15px var(--f-disp);margin:0}
 .raid>*{position:relative}
 .ninja{font-size:64px;line-height:1;animation:bob 1.6s ease-in-out infinite}
 .raid .t{font-size:30px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
   padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:rgba(18,15,28,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 .tabs button{position:relative;border:0;background:none;color:var(--dim);font:700 11px var(--f-body);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:12px;cursor:pointer}
 .tabs button span{font-size:22px;line-height:1;transition:transform .15s}
@@ -164,6 +164,15 @@ h2{font:800 15px var(--f-disp);margin:0}
 .x2{font-size:18px;color:var(--hot);vertical-align:middle}
 .rmrow{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:9px 10px}.rmrow .re{font-size:26px}.rmrow .i{flex:1;min-width:0}.rmrow b{font-size:13px;display:block}.rmrow small{display:block;font-size:11px;color:var(--dim)}
 .rmrow .btn{padding:8px 9px;font-size:12px;flex:none;min-width:78px}.pb2{display:block;height:4px;border-radius:99px;background:#3a3160;margin-top:4px;overflow:hidden}.pb2 i{display:block;height:100%;background:var(--coin)}
+.gemb{width:auto!important;padding:0 10px;font:800 13px var(--f-num)!important;color:#e6d4ff!important}
+.tabs button{font-size:10px!important}
+.pgrid{display:flex;flex-direction:column;gap:6px}.ph{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;font:800 11px var(--f-disp);color:var(--dim);text-align:center}
+.prow{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:stretch}.prow .pl{display:grid;place-items:center;font:800 13px var(--f-num);color:var(--dim);border-radius:10px;background:var(--panel)}
+.prow.got .pl{background:var(--vio);color:#1a1230}
+.pc{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;color:var(--ink);min-height:58px}
+.pc i{font-style:normal;font-size:10px;color:var(--dim)}.pc.ready{border-color:var(--coin);background:rgba(255,207,74,.14);cursor:pointer;animation:ctap 1.6s infinite}.pc.ready i{color:var(--coin);font-weight:800}
+.pc.done{opacity:.45}.pc.plock{opacity:.55}.rwg{width:34px;height:34px;display:block}
+.sign.violet{border-color:#b98bff;box-shadow:0 0 14px #b98bff,inset 0 0 10px rgba(185,139,255,.5)}.sign.violet b{color:#efe4ff;text-shadow:0 0 6px #b98bff,0 0 18px #8a4dff}
 .shopbtn{border:1px solid rgba(185,139,255,.5);background:rgba(185,139,255,.15);border-radius:99px;width:38px;height:38px;font-size:18px;cursor:pointer;color:var(--ink)}
 .tut{background:linear-gradient(135deg,#3a1f6b,#2a1548);border:2px solid var(--vio);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 20px rgba(185,139,255,.25)}
 .tstep{font:800 11px var(--f-disp);color:var(--vio);letter-spacing:.5px;text-transform:uppercase}.trow{display:flex;gap:12px;align-items:center}.te{font-size:34px}.trow b{font:800 15px var(--f-disp)}
@@ -187,7 +196,7 @@ h2{font:800 15px var(--f-disp);margin:0}
 </style>
 
 <div class="wrap">
-  <div class="top"><h1>БАРЫ<span>ГИ</span></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn" id="shopBtn">💎</button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
+  <div class="top"><h1>БАРЫ<span>ГИ</span></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn gemb" id="shopBtn">💎 <span id="gemN">0</span></button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
 
   <div id="notg" class="notg" hidden><b>Открой игру через бота</b><p class="md">Барыги — игра с друзьями: открой @flipnft_game_bot в Telegram и нажми «Играть».</p></div>
 
@@ -247,6 +256,15 @@ h2{font:800 15px var(--f-disp);margin:0}
       <div class="card"><h2>📰 Лента района</h2><ul class="list" id="feed"></ul></div>
     </section>
 
+    <section class="pane" data-pane="pass" hidden>
+      <div class="card passh"><div class="row"><h2>🎫 Пропуск барыги</h2><span class="md" id="pLeft"></span></div>
+        <div class="row"><b id="pLvl" style="font:800 22px var(--f-disp)"></b><span class="num md" id="pXp"></span></div>
+        <div class="bar"><i id="pBar" style="background:linear-gradient(90deg,var(--vio),#ff4fa3)"></i></div>
+        <div class="md">Опыт пропуска: удачный наезд +20, неудачный +5, задание +30, кейс +10, выручка +2</div>
+        <button class="btn coin" id="pBuy">🎫 Премиум за 150 ⭐ — забрать все премиум-награды</button></div>
+      <div class="pgrid"><div class="ph"><span>ур.</span><span>Бесплатно</span><span>👑 Премиум</span></div><div id="pList"></div></div>
+    </section>
+
     <section class="pane" data-pane="top" hidden>
       <div class="card"><div class="row"><h2>🏆 Топ района</h2><button class="btn coin" id="invite" style="padding:8px 11px;font-size:12px">+ Друг = +200 🪙</button></div><div class="md">Жми на игрока — посмотришь витрину и сможешь наехать</div><ul class="list" id="top"></ul></div>
     </section>
@@ -257,6 +275,7 @@ h2{font:800 15px var(--f-disp);margin:0}
   <button data-go="shop" class="on"><span>🏪</span>Лавка</button>
   <button data-go="gang"><span>🥷</span>Банда</button>
   <button data-go="raid"><span>😈</span>Наезд<i class="badge" id="badge" hidden></i></button>
+  <button data-go="pass"><span>🎫</span>Пропуск<i class="badge" id="pbadge" hidden></i></button>
   <button data-go="top"><span>🏆</span>Топ</button>
 </nav>
 <div class="toast" id="toast" hidden></div>
@@ -445,8 +464,8 @@ function render(){const m=live();if(!m)return;
   [['upShop',m.shop_cost],['upGuard',m.guard_cost]].forEach(([id,cost])=>{const b=$(id);let pb=b.querySelector('.pb');if(!pb){pb=document.createElement('span');pb.className='pb';pb.innerHTML='<i></i>';b.appendChild(pb);}pb.firstChild.style.width=Math.min(100,m.bank/cost*100)+'%';b.classList.toggle('ready',m.bank>=cost);});
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(6,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
   const bb=m.boost>0;$('shopSub').textContent=`Ур. ${m.lvl} · доход: 🏪 ${fmt(m.income-(m.gifts||[]).reduce((a,x)=>a+x.inc,0))}${bb?' 🚀×2':''} + 🎁 ${fmt((m.gifts||[]).reduce((a,x)=>a+x.inc,0))} = ${fmt(m.income)} 🪙/ч`;
-  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);
-  document.querySelector('.sign').classList.toggle('gold',m.skin==='gold');
+  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);renderPass(m);
+  document.querySelector('.sign').classList.toggle('gold',m.skin==='gold');document.querySelector('.sign').classList.toggle('violet',m.skin==='violet');
   if(lastAuth&&m.auth>lastAuth){haptic('success');confetti();sfx('win');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
   $('collect').classList.toggle('pulse',m.stash>=m.cap*.9);$('collect').disabled=m.stash<1;
@@ -501,10 +520,17 @@ function renderTut(m){const st=m.tut||0;if(tutKey===st)return;tutKey=st;const el
   el.hidden=false;el.innerHTML=`<div class="tstep">Обучение · шаг ${st+1}/3 · награда +${m.tut_reward} 🪙</div><div class="trow"><span class="te">${t[0]}</span><div><b>${t[1]}</b><div class="md">${t[2]}</div></div></div><button class="btn coin" id="tutGo">Показать</button>`;
   $('tutGo').onclick=()=>{if(t[3]==='raid'){go('raid');setTimeout(()=>$('raidBtn').classList.add('hint'),300);}else{const e=$(t[3]==='collect'?'collect':'lay');e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('hint');setTimeout(()=>e.classList.remove('hint'),2500);}};}
 function openShop(){const m=live();if(!m||!m.shop)return;
-  $('overBox').innerHTML=`<h3>💎 Лавка барыги</h3><div class="md">Оплата звёздами Telegram ⭐ · всё сразу в игре</div>${m.shop.map(x=>`<div class="tg"><div class="i"><b>${x.t}</b><small>${x.d}</small>${x.k==='neon'&&m.skin==='gold'?'<small style="color:var(--up)">✅ уже есть</small>':x.k==='boost'&&m.boost>0?`<small style="color:var(--up)">активно ещё ${Math.ceil(m.boost/3600)} ч</small>`:x.k==='shield'&&m.shield>0?`<small style="color:var(--up)">щит ещё ${Math.ceil(m.shield/60)} мин</small>`:''}</div><button class="btn coin" data-buy="${x.k}" style="padding:9px 12px;white-space:nowrap" ${x.k==='neon'&&m.skin==='gold'?'disabled':''}>${x.stars} ⭐</button></div>`).join('')}<button class="btn sec" id="shopNo">Закрыть</button>`;
+  const owned=k=>(k==='neon'&&m.skin==='gold')||(k==='pass'&&m.pass&&m.pass.prem);
+  $('overBox').innerHTML=`<h3>💎 Лавка барыги</h3><div class="row"><span class="md">У тебя</span><b class="num" style="color:var(--vio)">${fmt(m.gems)} 💎</b></div>
+  <div class="md" style="text-align:left;font-weight:700">За кристаллы 💎</div>
+  ${m.gem_shop.map(x=>`<div class="tg"><div class="i"><b>${x.t}</b><small>${x.d}</small></div><button class="btn sec" data-gem="${x.k}" style="padding:9px 12px;white-space:nowrap" ${m.gems<x.gems?'disabled':''}>${x.gems} 💎</button></div>`).join('')}
+  <div class="md" style="text-align:left;font-weight:700">За звёзды Telegram ⭐</div>
+  ${m.shop.map(x=>`<div class="tg"><div class="i"><b>${x.t}</b><small>${x.d}</small>${owned(x.k)?'<small style="color:var(--up)">✅ уже есть</small>':''}</div><button class="btn coin" data-buy="${x.k}" style="padding:9px 12px;white-space:nowrap" ${owned(x.k)?'disabled':''}>${x.stars} ⭐</button></div>`).join('')}
+  <button class="btn sec" id="shopNo">Закрыть</button>`;
   $('over').hidden=false;$('shopNo').onclick=()=>{$('over').hidden=true;};
+  $('overBox').querySelectorAll('[data-gem]').forEach(b=>b.onclick=async()=>{const j=await act('gem',{item:b.dataset.gem});if(j){haptic('success');sfx('pop');toast(`${j.gem_used} — готово!`);openShop();}});
   $('overBox').querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{const j=await act('buy',{item:b.dataset.buy});if(!j||!j.invoice)return;
-    try{TG.openInvoice(j.invoice,st=>{if(st==='paid'){haptic('success');toast('✅ Оплачено! Выдаём…');$('over').hidden=true;setTimeout(refresh,1500);setTimeout(refresh,4000);}});}catch(e){toast('Обнови Telegram, чтобы платить звёздами');}});}
+    try{TG.openInvoice(j.invoice,st=>{if(st==='paid'){haptic('success');sfx('win');confetti();toast('✅ Оплачено! Выдаём…');$('over').hidden=true;setTimeout(refresh,1500);setTimeout(refresh,4000);}});}catch(e){toast('Обнови Telegram, чтобы платить звёздами');}});}
 $('shopBtn').onclick=openShop;
 $('muteBtn').textContent=MUTE?'🔇':'🔊';$('muteBtn').onclick=()=>{MUTE=!MUTE;try{localStorage.setItem('bg_mute',MUTE?'1':'0');}catch(e){}$('muteBtn').textContent=MUTE?'🔇':'🔊';if(!MUTE)sfx('coin');};
 let roomKey=null;
@@ -512,6 +538,19 @@ function renderRooms(m){if(!m.rooms)return;const k=JSON.stringify(m.rooms)+'|'+M
   const eff={sklad:l=>`касса +${l*25}%`,safe:l=>`кошелёк защищён на ${Math.min(80,l*8)}%`,alarm:l=>`ящики +${l*2}% шума`,ads:l=>`доход +${l*8}%`};
   $('roomList').innerHTML=m.rooms.map(r=>{const cap=r.lvl>=r.max;return `<div class="rmrow"><span class="re">${r.e}</span><div class="i"><b>${r.n} · ур. ${r.lvl}</b><small>${r.lvl?eff[r.k](r.lvl)+' → ':''}<span style="color:var(--up)">${eff[r.k](r.lvl+1)}</span></small><span class="pb2"><i style="width:${cap?100:Math.min(100,m.bank/r.cost*100)}%"></i></span></div><button class="btn ${!cap&&m.bank>=r.cost?'coin':'sec'}" data-room="${r.k}" ${cap||m.bank<r.cost?'disabled':''}>${cap?'🔒 лавка ур. '+(r.max+1):fmt(r.cost)+' 🪙'}</button></div>`;}).join('');
   $('roomList').querySelectorAll('[data-room]').forEach(b=>b.onclick=async()=>{const j=await act('room',{k:b.dataset.room});if(j&&j.room_up){haptic('success');sfx('pop');const r=j.me.rooms.find(x=>x.k===j.room_up.k);toast(`${r.e} ${r.n} ур. ${r.lvl}!`);}});}
+let passKey=null;
+function rwHTML(r){return r.t==='gift'?`<span class="rwg">${giftSVG(r.k)}</span>`:r.t==='gems'?`<b style="color:var(--vio)">${r.v} 💎</b>`:`<b style="color:var(--coin)">${fmt(r.v)} 🪙</b>`;}
+function renderPass(m){const P=m.pass;if(!P)return;$('gemN').textContent=fmt(m.gems||0);
+  const n=P.levels.filter(x=>x.l<=P.lvl&&(!x.fc||(P.prem&&!x.pc))).length;$('pbadge').hidden=!n;$('pbadge').textContent=n;
+  const k=JSON.stringify(P);if(k===passKey)return;passKey=k;
+  $('pLeft').textContent=`сезон ещё ${Math.ceil(P.left/86400)} дн.`;$('pLvl').textContent=`Ур. ${P.lvl} / ${P.max}`;
+  const inl=P.xp-P.lvl*P.step;$('pXp').textContent=P.lvl>=P.max?'максимум!':`${inl} / ${P.step} опыта`;$('pBar').style.width=(P.lvl>=P.max?100:inl/P.step*100)+'%';
+  $('pBuy').hidden=P.prem;$('pBuy').onclick=async()=>{const j=await act('buy',{item:'pass'});if(j&&j.invoice){try{TG.openInvoice(j.invoice,st=>{if(st==='paid'){haptic('success');sfx('win');confetti();toast('🎫 Премиум активирован!');setTimeout(refresh,1500);setTimeout(refresh,4000);}});}catch(e){toast('Обнови Telegram');}}};
+  $('pList').innerHTML=P.levels.map(x=>{const got=x.l<=P.lvl;const cell=(r,c,pr)=>c?`<div class="pc done">${rwHTML(r)}<i>✓</i></div>`:got&&(!pr||P.prem)?`<button class="pc ready" data-pl="${x.l}" data-pp="${pr?1:0}">${rwHTML(r)}<i>Забрать</i></button>`:`<div class="pc ${pr&&!P.prem?'plock':''}">${rwHTML(r)}${pr&&!P.prem?'<i>🔒</i>':''}</div>`;
+    return `<div class="prow ${got?'got':''}"><span class="pl">${x.l}</span>${cell(x.free,x.fc,false)}${cell(x.pr,x.pc,true)}</div>`;}).join('');
+  $('pList').querySelectorAll('[data-pl]').forEach(b=>b.onclick=async()=>{const j=await act('pass_claim',{l:+b.dataset.pl,prem:b.dataset.pp==='1'});if(!j)return;haptic('success');
+    const r=j.pass_got;if(r.gift){const g=j.case;$('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)}</div><h3>${g.n}</h3><div>Награда пропуска · +${g.inc} 🪙/час</div><button class="btn coin" id="cOk">Круто</button>`;$('over').hidden=false;confetti();sfx('win');$('cOk').onclick=()=>{$('over').hidden=true;};}
+    else{sfx('coin');toast(r.gems?`+${r.gems} 💎`:`+${fmt(r.coins)} 🪙`);}});}
 let lastAuth=0,qKey='',layKey=null,laySel=null;
 function renderQuests(m){const Q=m.quests;if(!Q)return;const k=JSON.stringify(Q);if(k===qKey)return;qKey=k;
   const done=Q.list.filter(x=>x.claimed).length,ready=Q.list.filter(x=>x.have>=x.need&&!x.claimed).length;
@@ -569,7 +608,7 @@ function ctaPick(m){const unrev=HITS.find(h=>h.ok===1&&!h.rev);const Q=m.quests;
   const nextE=Math.ceil((1-(m.energy-e))*m.e_regen);
   return[`⚡ Энергия через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}`,(m.gifts||[]).length<m.slots&&m.bank>=150?'а пока — открой кейс 📦':'загляни позже — касса копится',()=>{if((m.gifts||[]).length<m.slots&&m.bank>=150)openCase('basic');else{$('collect').scrollIntoView({behavior:'smooth',block:'center'});}}];}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
-  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет',quest_not_ready:'Задание ещё не выполнено',room_cap:'Сначала прокачай лавку',pay_down:'Оплата сейчас недоступна, попробуй позже',merge_no:'Нужно 3 одинаковых',expired:'Взлом занял слишком долго'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
+  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет',quest_not_ready:'Задание ещё не выполнено',gems:'Не хватает кристаллов 💎',pass_no:'Эту награду пока нельзя забрать',room_cap:'Сначала прокачай лавку',pay_down:'Оплата сейчас недоступна, попробуй позже',merge_no:'Нужно 3 одинаковых',expired:'Взлом занял слишком долго'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
   apply(j);busy=false;if(j.tut_done){haptic('success');toast(`🎓 Шаг ${j.tut_done.step}/3 пройден! +${j.tut_done.reward} 🪙`);}return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
 const TIER=[['🟢','Лёгкий замок','var(--up)'],['🟡','Средний замок','var(--coin)'],['🟠','Сложный замок','var(--hot)'],['🔴','Очень сложный','var(--down)']];
 const tierTag=(t,c)=>{const x=TIER[t||0];return `<span style="color:${x[2]};font-weight:800">${x[0]} ${x[1]}</span> <span class="md">· шанс ${Math.round(c*100)}%</span>`;};
