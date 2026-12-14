@@ -985,7 +985,7 @@ $('shopBtn').onclick=openShop;
 $('muteBtn').textContent=MUTE?'🔇':'🔊';$('muteBtn').onclick=()=>{MUTE=!MUTE;try{localStorage.setItem('bg_mute',MUTE?'1':'0');}catch(e){}$('muteBtn').textContent=MUTE?'🔇':'🔊';if(!MUTE)sfx('coin');};
 let roomKey=null;
 function renderRooms(m){if(!m.rooms)return;const k=JSON.stringify(m.rooms)+'|'+Math.floor(m.bank/10);if(k===roomKey)return;roomKey=k;
-  const eff={sklad:l=>`касса +${l*25}%`,safe:l=>`кошелёк защищён на ${Math.min(80,l*8)}%`,alarm:l=>`ящики +${l*2}% шума`,ads:l=>`доход +${l*8}%`};
+  const eff={sklad:l=>`касса +${l*25}%`,safe:l=>`кошелёк защищён на ${Math.min(80,l*8)}%`,alarm:l=>`ящики +${l*2}% шума`,ads:l=>`доход +${l*8}%`,cams:l=>`месть +${l*4}% к шансу`,taynik:l=>`подарки спрятаны: ${Math.min(60,l*8)}%`};
   $('roomList').innerHTML=m.rooms.map(r=>{const cap=r.lvl>=r.max;return `<div class="rmrow"><span class="re">${r.e}</span><div class="i"><b>${r.n} · ур. ${r.lvl}</b><small>${r.lvl?eff[r.k](r.lvl)+' → ':''}<span style="color:var(--up)">${eff[r.k](r.lvl+1)}</span></small><span class="pb2"><i style="width:${cap?100:Math.min(100,m.bank/r.cost*100)}%"></i></span></div><button class="btn ${!cap&&m.bank>=r.cost?'coin':'sec'}" data-room="${r.k}" ${cap||m.bank<r.cost?'disabled':''}>${cap?'🔒 лавка ур. '+(r.max+1):fmt(r.cost)+' 🪙'}</button></div>`;}).join('');
   $('roomList').querySelectorAll('[data-room]').forEach(b=>b.onclick=async()=>{const j=await act('room',{k:b.dataset.room});if(j&&j.build_started){haptic('success');sfx('pop');toast(`🏗 Стройка пошла! Готово через ${tfmt(j.build_started)}`);}if(j&&j.room_up){haptic('success');sfx('pop');const r=j.me.rooms.find(x=>x.k===j.room_up.k);toast(`${r.e} ${r.n} ур. ${r.lvl}!`);}});}
 let passKey=null;
