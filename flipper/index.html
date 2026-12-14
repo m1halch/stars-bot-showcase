@@ -418,7 +418,7 @@ h1 span{color:#d6281f!important}
 <div class="wrap">
   <div class="top"><h1>БАРЫ<span>ГИ</span></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn gemb" id="shopBtn">💎 <span id="gemN">0</span></button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
 
-  <div id="notg" class="notg" hidden><b>Открой игру через бота</b><p class="md">Барыги — игра с друзьями: открой @flipnft_game_bot в Telegram и нажми «Играть».</p></div>
+  <div id="notg" class="notg" hidden><b>Открой игру через бота</b><p class="md">Барыги — игра с друзьями: открой @barygi_game_bot в Telegram и нажми «Играть».</p></div>
 
   <div class="evb" id="evb" hidden></div>
   <div class="rank" id="rank" hidden></div>
@@ -926,7 +926,7 @@ async function pickTarget(){if(busy)return;const m=live();if(!m||m.energy<1){toa
 async function daily(){const m=live();if(!m||!m.daily_ready)return;
   $('overBox').innerHTML=`<h3>🎁 Бонус дня</h3><div class="big">+${fmt(m.daily_reward)} 🪙</div><div>Серия: <b>${(m.streak||0)+1}</b> 🔥 — заходи каждый день, бонус растёт</div><button class="btn coin" id="dOk">Забрать</button>`;$('over').hidden=false;
   $('dOk').onclick=async()=>{const j=await act('daily');$('over').hidden=true;if(j&&j.daily){haptic('success');toast(`🎁 +${fmt(j.daily.reward)} 🪙 · серия ${j.daily.streak}`);}};}
-$('invite').onclick=()=>{const myId=(TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||'';const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/flipnft_game_bot?start=ref_'+myId)+'&text='+encodeURIComponent('Заходи в Барыги 😈 по моей ссылке +100 монет на старт. Будем грабить лавки друг друга');try{TG.openTelegramLink(u);}catch(e){window.open(u);}};
+$('invite').onclick=()=>{const myId=(TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||'';const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/barygi_game_bot?start=ref_'+myId)+'&text='+encodeURIComponent('Заходи в Барыги 😈 по моей ссылке +100 монет на старт. Будем грабить лавки друг друга');try{TG.openTelegramLink(u);}catch(e){window.open(u);}};
 async function boot(){if(!TG){$('notg').hidden=false;$('coins').textContent='';return;}
   try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#1e1c22');TG.setBackgroundColor&&TG.setBackgroundColor('#1e1c22');}catch(e){}
   $('game').hidden=false;$('tabs').hidden=false;$('cta').hidden=false;await firstLoad();loadTop();setInterval(render,1000);setInterval(()=>{if(ME&&shownBank!==null&&Math.abs(shownBank-ME.bank)>=1)render();},120);setInterval(refresh,20000);setInterval(loadTop,60000);
