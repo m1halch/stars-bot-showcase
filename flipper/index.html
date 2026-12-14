@@ -1148,7 +1148,7 @@ $('upShop').onclick=async()=>{const j=await act('up_shop');if(j){haptic('success
 $('trap').onclick=async()=>{const j=await act('trap');if(j){haptic('success');toast(`🪤 Капкан стоит! Всего ${j.me.traps}/3`);}};
 $('upGuard').onclick=async()=>{const j=await act('up_guard');if(j){haptic('success');toast(`🧓 Охрана ур. ${j.me.guard} — грабить тебя сложнее`);}};
 $('raidBtn').onclick=()=>pickTarget();
-function seg(k){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.seg===k));document.querySelectorAll('.sec').forEach(x=>x.hidden=x.dataset.sec!==k);}
+function seg(k){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.seg===k));document.querySelectorAll('.sec[data-sec]').forEach(x=>x.hidden=x.dataset.sec!==k);}
 document.addEventListener('click',e=>{const b=e.target.closest('#seg button');if(b){seg(b.dataset.seg);haptic('light');}});
 let curS2='top';
 function seg2(k){curS2=k;document.querySelectorAll('#seg2 button').forEach(b=>b.classList.toggle('on',b.dataset.s2===k));document.querySelectorAll('.sec2').forEach(x=>x.hidden=x.dataset.sec2!==k);if(k==='mk')loadMarket();if(k==='al')loadAlbum();if(k==='bd')loadBands();}
