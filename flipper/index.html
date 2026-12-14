@@ -150,6 +150,14 @@ h2{font:800 15px var(--f-disp);margin:0}
 .cv{font:800 15px var(--f-num);color:var(--coin)}.cv.bad{color:var(--down)}.crate.gift .cv{color:var(--vio)}
 .crates.caught .crate{filter:grayscale(.6)}
 .box.flash{animation:fl .4s}@keyframes fl{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--down),0 0 40px var(--down)}}
+.crate{position:relative}.crate.peek{border-color:var(--down)}.crate .eye{position:absolute;top:4px;right:6px;font-size:16px}
+.qrow{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:9px 11px}
+.qrow .i{flex:1;min-width:0}.qrow .i b{font-size:13px;display:block}.qrow .mini{height:6px;border-radius:99px;background:#3a3160;margin-top:5px;overflow:hidden}.qrow .mini i{display:block;height:100%;background:var(--up)}
+.qrow .btn{padding:7px 10px;font-size:12px;flex:none}.qrow.done{opacity:.5}
+.lay{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.lay button{min-width:0;height:52px;border:2px solid var(--line);border-radius:10px;background:#221a3c;padding:4px;cursor:pointer;display:grid;place-items:center;font-size:20px;color:var(--ink)}
+.lay button svg{width:34px;height:34px}.lay button.on{border-color:var(--down);background:rgba(255,95,126,.18)}
+.slot .mg{position:absolute;top:-6px;right:-6px;font-size:13px;background:var(--vio);border-radius:99px;padding:1px 4px;line-height:1.2}.slot{position:relative}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 
@@ -173,9 +181,15 @@ h2{font:800 15px var(--f-disp);margin:0}
         <div class="bar"><i id="stashBar"></i></div>
         <button class="btn coin" id="collect">Забрать выручку</button>
       </div>
+      <div class="card" id="qCard"><div class="row"><h2>📋 Задания на сегодня</h2><span class="md" id="qInfo"></span></div><div id="qList" style="display:flex;flex-direction:column;gap:6px"></div></div>
       <div class="cases">
         <button class="case" id="caseB"><span class="ce">📦</span><b>Кейс</b><small>150 🪙</small><em>обычные · редкие</em></button>
         <button class="case gold" id="caseE"><span class="ce">💎</span><b>Элитный</b><small>900 🪙</small><em>шанс легенды</em></button>
+      </div>
+      <div class="card">
+        <div class="row"><h2>🧠 Твоя защита</h2><span class="md" id="layInfo"></span></div>
+        <div class="md">Спрячь 2 🚨 датчика в своих ящиках. Вор, который на них наступит, уйдёт ни с чем — и тебе придёт уведомление 😏</div>
+        <div class="lay" id="lay"></div>
       </div>
       <div class="card">
         <h2>🔧 Прокачка</h2>
@@ -385,7 +399,7 @@ function render(){const m=live();if(!m)return;
   $('coins').textContent=fmt(m.bank)+' 🪙';
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(6,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
   $('shopSub').textContent=`Ур. ${m.lvl} · доход: 🏪 ${fmt(m.base)} + 🎁 ${fmt(m.income-m.base)} = ${fmt(m.income)} 🪙/ч`;
-  renderVit(m);renderGang(m);
+  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);
   if(lastAuth&&m.auth>lastAuth){haptic('success');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
   $('collect').classList.toggle('pulse',m.stash>=m.cap*.9);$('collect').disabled=m.stash<1;
@@ -402,11 +416,15 @@ let vitKey='';
 function renderVit(m){const g=m.gifts||[];$('vitN').textContent=`${g.length}/${m.slots}`;$('vitInc').textContent=`+${fmt(g.reduce((a,x)=>a+x.inc,0))} 🪙/ч`;
   const full=g.length>=m.slots;$('caseB').disabled=full||m.bank<150;$('caseE').disabled=full||m.bank<900;
   const k=g.map(x=>x.id).join(',')+'|'+m.slots;if(k===vitKey)return;vitKey=k;
-  $('vit').innerHTML=g.map(x=>`<button class="slot r-${x.r}" data-g="${x.id}"><span class="e gi">${giftSVG(x.k)||x.e}</span><small>+${x.inc}</small></button>`).join('')+Array.from({length:m.slots-g.length},()=>'<div class="slot empty">+</div>').join('')+Array.from({length:Math.min(1,Math.max(0,10-m.slots))},()=>'<div class="slot empty" style="opacity:.35">🔒</div>').join('');
+  const cnt={};g.forEach(x=>cnt[x.k]=(cnt[x.k]||0)+1);
+  $('vit').innerHTML=g.map(x=>`<button class="slot r-${x.r}" data-g="${x.id}">${cnt[x.k]>=3&&x.r!=='m'?'<b class="mg">🔮</b>':''}<span class="e gi">${giftSVG(x.k)||x.e}</span><small>+${x.inc}</small></button>`).join('')+Array.from({length:m.slots-g.length},()=>'<div class="slot empty">+</div>').join('')+Array.from({length:Math.min(1,Math.max(0,10-m.slots))},()=>'<div class="slot empty" style="opacity:.35">🔒</div>').join('');
   $('vit').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>giftInfo(+b.dataset.g));}
 function giftInfo(id){const g=(ME.gifts||[]).find(x=>x.id===id);if(!g)return;
-  $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}</div><div class="gbig">${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>Приносит <b style="color:var(--coin)">+${g.inc} 🪙/час</b></div><div class="md">Стоит на витрине — его могут украсть при набеге</div><button class="btn sec" id="gSell">Продать скупщику за ${fmt(g.sell)} 🪙</button><button class="btn coin" id="gOk">Пусть стоит</button>`;$('over').hidden=false;
+  $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}</div><div class="gbig">${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>Приносит <b style="color:var(--coin)">+${g.inc} 🪙/час</b></div><div class="md">Стоит на витрине — его могут украсть при набеге</div>${(()=>{const n=(ME.gifts||[]).filter(x=>x.k===g.k).length;return g.r==='m'?'':`<button class="btn ${n>=3?'coin':'sec'}" id="gMerge" ${n>=3?'':'disabled'}>🔮 Слить 3 таких → ${RAR[{c:'r',r:'e',e:'l',l:'m'}[g.r]]} (есть ${n}/3)</button>`;})()}<button class="btn sec" id="gSell">Продать скупщику за ${fmt(g.sell)} 🪙</button><button class="btn coin" id="gOk">Пусть стоит</button>`;$('over').hidden=false;
   $('gOk').onclick=()=>{$('over').hidden=true;};
+  if($('gMerge'))$('gMerge').onclick=async()=>{$('overBox').innerHTML='<h3>🔮 Сливаем…</h3><div class="roll" id="roll"></div>';const all=Object.keys(GA);let i=0;const iv=setInterval(()=>{$('roll')&&($('roll').innerHTML=giftSVG(all[i++%all.length]));},90);
+    const [j]=await Promise.all([act('merge',{k:g.k}),new Promise(r=>setTimeout(r,1500))]);clearInterval(iv);if(!j||!j.merged){$('over').hidden=true;return;}const n=j.merged;haptic('success');
+    $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[n.r]}">${RAR[n.r].toUpperCase()}!</div><div class="gbig">${giftSVG(n.k)}</div><h3>${n.n}</h3><div>+${n.inc} 🪙/час</div><button class="btn coin" id="cOk">Круто</button>`;$('cOk').onclick=()=>{$('over').hidden=true;};};
   $('gSell').onclick=async()=>{$('gSell').textContent='Точно? Нажми ещё раз';$('gSell').onclick=async()=>{const j=await act('sell',{id});$('over').hidden=true;if(j){haptic('success');toast(`Продано: +${fmt(j.sold)} 🪙`);}};};}
 async function openCase(kind){if(busy)return;const all=Object.keys(GA);
   $('overBox').innerHTML=`<h3>${kind==='elite'?'💎 Элитный кейс':'📦 Кейс'}</h3><div class="roll" id="roll">🎁</div><div class="md">Крутим…</div>`;$('over').hidden=false;
@@ -430,7 +448,23 @@ function renderGang(m){if(!m.gang)return;$('authL').textContent=m.auth;$('authCa
   const eff={gop:l=>`+${(l*1.5).toFixed(1)}% шанс`,babka:l=>`−${(l*1.5).toFixed(1)}% врагам`,cat:l=>`+${l*4}% добыча`};
   $('gangList').innerHTML=m.gang.map(g=>{const capd=g.lvl>=m.gang_cap;return `<div class="mem ${g.lvl?'':'off'}"><div class="av">${CHARS[g.k]||g.e}${g.lvl?`<i>${g.lvl}</i>`:''}</div><div class="i"><b>${g.n}</b><small>${g.d}</small>${g.lvl?`<span class="eff">${eff[g.k](g.lvl)}</span>`:'<small>ещё не в банде</small>'}</div><button class="btn ${g.lvl?'sec':'coin'}" data-up="${g.k}" ${capd||m.bank<g.cost?'disabled':''}>${capd?'🔒 нужен авторитет':(g.lvl?'Качать':'Нанять')+'<br>'+fmt(g.cost)+' 🪙'}</button></div>`;}).join('');
   $('gangList').querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const j=await act('gang',{who:b.dataset.up});if(j&&j.gang_up){haptic('success');const g=j.me.gang.find(x=>x.k===j.gang_up.who);toast(`${g.e} ${g.n} ур. ${g.lvl}!`);}});}
-let lastAuth=0;
+let lastAuth=0,qKey='',layKey=null,laySel=null;
+function renderQuests(m){const Q=m.quests;if(!Q)return;const k=JSON.stringify(Q);if(k===qKey)return;qKey=k;
+  const done=Q.list.filter(x=>x.claimed).length,ready=Q.list.filter(x=>x.have>=x.need&&!x.claimed).length;
+  $('qInfo').textContent=`${done}/3`;
+  $('qList').innerHTML=Q.list.map(x=>`<div class="qrow ${x.claimed?'done':''}"><div class="i"><b>${x.t}</b><div class="mini"><i style="width:${x.have/x.need*100}%"></i></div></div>${x.claimed?'<span>✅</span>':x.have>=x.need?`<button class="btn coin" data-q="${x.k}">+${fmt(Q.reward)} 🪙</button>`:`<span class="md">${x.have}/${x.need}</span>`}</div>`).join('')
+   +(done>=3?(Q.bonus?'<div class="md" style="text-align:center">🎁 Бонус-сундук получен. Новые задания завтра!</div>':'<button class="btn coin" data-q="bonus" style="font-size:15px">🎁 Открыть бонус-сундук за все задания</button>'):'<div class="md">Выполни все 3 — получишь 🎁 сундук с подарком</div>');
+  $('qList').querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{const j=await act('quest',{k:b.dataset.q});if(!j)return;haptic('success');
+    if(j.case){const g=j.case;$('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div><button class="btn coin" id="cOk">Круто</button>`;$('over').hidden=false;$('cOk').onclick=()=>{$('over').hidden=true;};}
+    else toast(`📋 +${fmt(j.quest_reward)} 🪙 и +10 опыта`);});
+  const nb=document.querySelector('[data-go=shop]');let bd=nb.querySelector('.badge');if(!bd){bd=document.createElement('i');bd.className='badge';nb.appendChild(bd);}
+  const n=ready+(done>=3&&!Q.bonus?1:0);bd.hidden=!n;bd.textContent=n;}
+function renderLayout(m){const cur=laySel||m.layout||[];const k=cur.join(',')+'|'+(m.layout||[]).join(',');if(k===layKey)return;layKey=k;
+  $('layInfo').textContent=(m.layout&&m.layout.length===2)?'✅ расставлено':'⚠️ не расставлено';
+  $('lay').innerHTML=[0,1,2,3,4,5].map(i=>`<button data-l="${i}" class="${cur.includes(i)?'on':''}">${cur.includes(i)?'🚨':CRATE}</button>`).join('');
+  $('lay').querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.l;let c=(laySel||m.layout||[]).slice();
+    if(c.includes(i))c=c.filter(x=>x!==i);else{if(c.length>=2)c.shift();c.push(i);}laySel=c;layKey=null;renderLayout(live());haptic('light');
+    if(c.length===2){const j=await act('layout',{pos:c});if(j){laySel=null;toast('🧠 Датчики спрятаны! Ждём воров 😏');}}});}
 function ago(s){return s<3600?Math.max(1,Math.round(s/60))+' мин':Math.round(s/3600)+' ч';}
 function renderFeed(){$('feed').innerHTML=FEED.length?FEED.map(f=>`<li><span>${f.ok===1?'💸':f.ok===-1?'🪤':'🛡'}</span><span class="n">${f.a.replace(/[<>&]/g,'')} ${f.ok===1?`ограбил ${f.v.replace(/[<>&]/g,'')}${f.g?' и унёс '+f.g:' на '+fmt(f.loot)+' 🪙'}`:f.ok===-1?`попался в капкан ${f.v.replace(/[<>&]/g,'')}`:`не смог ограбить ${f.v.replace(/[<>&]/g,'')}`}</span><span class="md">${ago(f.ago)}</span></li>`).join(''):'<li class="empty">В районе пока тихо…</li>';}
 function renderHits(){const nb=HITS.filter(h=>h.ok===1&&!h.rev).length;$('badge').hidden=!nb;$('badge').textContent=nb;$('hits').innerHTML=HITS.length?HITS.map(h=>h.ok===-1?`<li><span>🪤</span><span class="n">${h.name.replace(/[<>&]/g,'')} попался в капкан! +${fmt(h.loot)} 🪙 тебе</span></li>`:`<li><span>${h.ok?'💸':'🛡'}</span><span class="n">${h.name.replace(/[<>&]/g,'')} ${h.ok?`унёс ${h.g?h.g+' и ':''}${fmt(h.loot)} 🪙`:'— отбили'}</span>${h.ok&&!h.rev?`<button class="btn coin" style="padding:6px 10px;font-size:12px" data-rev="${h.id}">Отомстить</button>`:h.rev?'<span class="md">✓ отомщён</span>':''}</li>`).join(''):'<li class="empty">Пока тебя никто не трогал 😇</li>';
@@ -440,7 +474,7 @@ async function loadTop(){try{const t=await api('top');$('top').innerHTML=t.top.m
 function apply(j){if(!j||!j.ok)return false;ME=j.me;HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
 async function refresh(){try{apply(await api('state'));}catch(e){}}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
-  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет',expired:'Взлом занял слишком долго'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
+  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет',quest_not_ready:'Задание ещё не выполнено',merge_no:'Нужно 3 одинаковых',expired:'Взлом занял слишком долго'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
   apply(j);busy=false;return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
 const TIER=[['🟢','Лёгкий замок','var(--up)'],['🟡','Средний замок','var(--coin)'],['🟠','Сложный замок','var(--hot)'],['🔴','Очень сложный','var(--down)']];
 const tierTag=(t,c)=>{const x=TIER[t||0];return `<span style="color:${x[2]};font-weight:800">${x[0]} ${x[1]}</span> <span class="md">· шанс ${Math.round(c*100)}%</span>`;};
@@ -463,17 +497,16 @@ function lockGame(L){return new Promise(done=>{
 });}
 const CRATE=`<svg viewBox="0 0 100 100" class="gsv"><g stroke="#1a1230" stroke-width="4" stroke-linejoin="round"><rect x="14" y="30" width="72" height="56" rx="6" fill="#b07a45"/><rect x="10" y="22" width="80" height="16" rx="5" fill="#c98f55"/><path d="M14 48 L86 48 M14 68 L86 68" stroke="#8a5a30"/><path d="M30 38 L30 86 M70 38 L70 86" stroke="#8a5a30"/><rect x="42" y="40" width="16" height="12" rx="3" fill="#ffcf4a"/></g></svg>`;
 function insideGame(L,hits){return new Promise(done=>{
-  const items=[];if(L.gift)items.push({t:'gift'});const sir=hits>=3?1:2;for(let i=0;i<sir;i++)items.push({t:'siren'});
-  while(items.length<6)items.push({t:'coin',v:[0.15,0.2,0.25,0.3,0.4][Math.floor(Math.random()*5)]});items.sort(()=>Math.random()-.5);
+  const items=L.crates,opened=[];const peek=hits>=3?items.findIndex(x=>x.t==='siren'):-1;
   let alarm={1:40,2:20,3:5}[hits]||40,take=0,gift=false,fin=false;
-  $('overBox').innerHTML=`<h3>🥷 Ты внутри!</h3><div class="md">Открывай ящики. Каждый шумит — тревога растёт. Успей свалить до 100%!</div>
+  $('overBox').innerHTML=`<h3>🥷 Ты внутри!</h3><div class="md">Открывай ящики. Каждый шумит — тревога растёт. Успей свалить до 100%!</div>${L.custom?'<div class="md" style="color:var(--hot)">🧠 Хозяин сам спрятал датчики — угадай где</div>':''}${peek>=0?'<div class="md" style="color:var(--up)">👁 Идеальный взлом: один датчик видно</div>':''}
   <div class="row"><span class="md">🚨 Тревога</span><b class="num" id="alT"></b></div><div class="bar"><i id="alB" style="background:linear-gradient(90deg,#ffcf4a,#ff5f7e)"></i></div>
-  <div class="crates" id="crates">${items.map((_,i)=>`<button class="crate" data-i="${i}">${CRATE}</button>`).join('')}</div>
+  <div class="crates" id="crates">${items.map((_,i)=>`<button class="crate${i===peek?' peek':''}" data-i="${i}">${CRATE}${i===peek?'<b class="eye">🚨</b>':''}</button>`).join('')}</div>
   <div class="row"><span>В мешке:</span><b class="num" style="color:var(--coin)" id="bag">0 🪙</b></div>
   <button class="btn coin" id="flee" style="font-size:17px;padding:14px">🏃 Свалить с добычей</button>`;
   const upd=()=>{$('alT').textContent=Math.min(100,Math.round(alarm))+'%';$('alB').style.width=Math.min(100,alarm)+'%';$('bag').textContent=`${fmt(L.pool*take)} 🪙${gift?' + 🎁':''}`;};upd();
-  const finish=(caught)=>{if(fin)return;fin=true;setTimeout(()=>done({take:caught?0:take,gift_taken:!caught&&gift,caught}),caught?900:250);};
-  $('crates').querySelectorAll('.crate').forEach(b=>b.onclick=()=>{if(fin||b.disabled)return;b.disabled=true;const it=items[+b.dataset.i];
+  const finish=(caught)=>{if(fin)return;fin=true;setTimeout(()=>done({opened,caught}),caught?900:250);};
+  $('crates').querySelectorAll('.crate').forEach(b=>b.onclick=()=>{if(fin||b.disabled)return;b.disabled=true;const it=items[+b.dataset.i];opened.push(+b.dataset.i);
     alarm+=10;let lbl;
     if(it.t==='coin'){take+=it.v;lbl=`<span class="cv">🪙<br>+${fmt(L.pool*it.v)}</span>`;haptic('light');}
     else if(it.t==='gift'){gift=true;alarm+=20;lbl=`<span class="cv">🎁 подарок!</span>`;haptic('success');}
