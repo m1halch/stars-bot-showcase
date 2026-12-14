@@ -817,7 +817,9 @@ async function openCase(kind){if(busy)return;const all=[...GIMG];
   let i=0;const iv=setInterval(()=>{$('roll')&&($('roll').innerHTML=giftSVG(all[i++%all.length]));haptic('light');},90);
   const [j]=await Promise.all([act('case',{case:kind}),new Promise(r=>setTimeout(r,1600))]);clearInterval(iv);
   if(!j||!j.case){$('over').hidden=true;return;}const g=j.case;haptic('success');
-  $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div>${g.r==='l'||g.r==='m'?'<div class="md">🔥 Теперь за тобой начнут охотиться. Поставь капкан!</div><button class="btn brag" id="cBrag">📤 Похвастаться</button>':''}<button class="btn coin" id="cOk">Круто</button>`;if($('cBrag'))$('cBrag').onclick=()=>brag('gift',g.k);
+  $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div>${g.r==='l'||g.r==='m'?'<div class="md">🔥 Теперь за тобой начнут охотиться. Поставь капкан!</div><button class="btn brag" id="cBrag">📤 Похвастаться</button>':''}<button class="btn coin" id="cOk">Круто, на витрину</button><button class="btn sec" id="cSell">💸 Сразу скупщику за ${fmt(g.sell)} 🪙</button><button class="btn sec" id="cAgain">📦 Ещё кейс</button>`;if($('cBrag'))$('cBrag').onclick=()=>brag('gift',g.k);
+  $('cSell').onclick=async()=>{const r=await act('sell',{id:g.id});if(r&&r.sold){haptic('success');sfx('coin');toast(`💸 +${fmt(r.sold)} 🪙`);$('over').hidden=true;}};
+  $('cAgain').onclick=()=>{openCase(kind);};
   $('cOk').onclick=()=>{$('over').hidden=true;loadTop();};}
 async function spy(uid){if(busy)return;$('overBox').innerHTML='<h3>🔭 Разведка…</h3>';$('over').hidden=false;haptic('light');
   const j=await act('spy',{target:uid});if(!j||!j.spy){$('over').hidden=true;return;}const v=j.spy,m=live();
