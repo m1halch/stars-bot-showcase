@@ -68,7 +68,7 @@ h2{font:800 15px var(--f-disp);margin:0}
 .shield{background:rgba(75,224,138,.12);color:var(--up);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;text-align:center}
 .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px;z-index:40;max-width:90%;text-align:center}
 .over{position:fixed;inset:0;background:rgba(10,8,18,.9);z-index:30;display:grid;place-items:center;padding:20px}
-.over .box{background:var(--panel);border:1px solid var(--hot);border-radius:22px;padding:22px;max-width:400px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px}
+.over .box{max-height:calc(100vh - 40px);overflow-y:auto;background:var(--panel);border:1px solid var(--hot);border-radius:22px;padding:22px;max-width:400px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px}
 .over h3{font:800 22px var(--f-disp);margin:0}
 .big{font:800 40px var(--f-num);color:var(--coin)}
 .fight{font-size:70px;height:100px;display:grid;place-items:center}
@@ -141,8 +141,9 @@ h2{font:800 15px var(--f-disp);margin:0}
 .lock.pop{animation:lpop .25s}@keyframes lpop{50%{transform:scale(1.06)}}
 .lock.bad{animation:lbad .35s}@keyframes lbad{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .pins{position:absolute;left:0;right:0;bottom:-6px;display:flex;justify-content:center;gap:8px}.pins i{width:22px;height:10px;border-radius:99px;background:#3a3160;border:2px solid #1a1230}.pins i.on{background:var(--up);box-shadow:0 0 10px var(--up)}
-.crates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.crate{aspect-ratio:1;border:2px solid var(--line);border-radius:14px;background:#221a3c;padding:8px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .1s}
+.crates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.crate{min-width:0;width:100%;height:84px;border:2px solid var(--line);border-radius:14px;background:#221a3c;padding:6px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .1s;overflow:hidden;display:grid;place-items:center;-webkit-appearance:none;appearance:none}
+.crate svg{width:58px;height:58px;max-width:100%}
 .crate:active{transform:scale(.92)}.crate.open{display:grid;place-items:center;animation:copen .3s}
 @keyframes copen{0%{transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.1)}}
 .crate.coin{border-color:var(--coin);background:rgba(255,207,74,.12)}.crate.gift{border-color:var(--vio);background:rgba(185,139,255,.15)}.crate.siren{border-color:var(--down);background:rgba(255,95,126,.18)}
@@ -474,7 +475,7 @@ function insideGame(L,hits){return new Promise(done=>{
   const finish=(caught)=>{if(fin)return;fin=true;setTimeout(()=>done({take:caught?0:take,gift_taken:!caught&&gift,caught}),caught?900:250);};
   $('crates').querySelectorAll('.crate').forEach(b=>b.onclick=()=>{if(fin||b.disabled)return;b.disabled=true;const it=items[+b.dataset.i];
     alarm+=10;let lbl;
-    if(it.t==='coin'){take+=it.v;lbl=`<span class="cv">+${fmt(L.pool*it.v)}</span>`;haptic('light');}
+    if(it.t==='coin'){take+=it.v;lbl=`<span class="cv">🪙<br>+${fmt(L.pool*it.v)}</span>`;haptic('light');}
     else if(it.t==='gift'){gift=true;alarm+=20;lbl=`<span class="cv">🎁 подарок!</span>`;haptic('success');}
     else{alarm+=45;lbl=`<span class="cv bad">🚨 датчик!</span>`;haptic('error');$('overBox').classList.remove('flash');void $('overBox').offsetWidth;$('overBox').classList.add('flash');}
     b.innerHTML=lbl;b.classList.add('open',it.t);upd();
