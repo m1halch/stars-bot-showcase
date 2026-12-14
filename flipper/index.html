@@ -424,8 +424,13 @@ h1 span{color:#d6281f!important}
 .mk .pr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.mk .pr b{color:var(--coin);font-size:18px;white-space:nowrap}.mk .pr .btn{padding:6px 10px;font-size:15px!important}
 .btns3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pin{width:100%;font:400 22px var(--f-num);padding:10px;border-radius:var(--hd);border:3px solid var(--line);background:#15131a;color:var(--ink);text-align:center}
-.seg2{grid-template-columns:1fr 1fr!important}
+.seg2{grid-template-columns:1fr 1fr 1fr!important}
 .sec2{display:flex;flex-direction:column;gap:12px}
+.algrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.alit{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);border:2px solid var(--line);border-radius:var(--hd);padding:6px 4px}
+.alit .gimg,.alit .gsv{width:56px;height:56px}.alit small{font-size:12px;text-align:center;color:var(--dim);line-height:1.1}
+.alit:not(.got) .gimg,.alit:not(.got) .gsv{filter:brightness(0) opacity(.35)}.alit.got small{color:var(--ink)}
+.alset{border-color:var(--line)!important}
 </style>
 
 <div class="wrap">
@@ -506,10 +511,15 @@ h1 span{color:#d6281f!important}
     </section>
 
     <section class="pane" data-pane="top" hidden>
-      <div class="seg seg2" id="seg2"><button data-s2="top" class="on">🏆 Топ</button><button data-s2="mk">🛒 Барахолка</button></div>
+      <div class="seg seg2" id="seg2"><button data-s2="top" class="on">🏆 Топ</button><button data-s2="mk">🛒 Барахолка</button><button data-s2="al">📖 Альбом</button></div>
       <div class="sec2" data-sec2="top">
       <div class="card"><div class="row"><h2>🏆 Топ района</h2><button class="btn coin" id="invite" style="padding:8px 11px;font-size:12px">+ Друг = +200 🪙</button></div><div class="md">Жми на игрока — посмотришь витрину и сможешь наехать</div><ul class="list" id="top"></ul></div>
     </div>
+      <div class="sec2" data-sec2="al" hidden>
+        <div class="card"><div class="row"><h2>📖 Альбом барыги</h2><span class="md" id="alN"></span></div>
+          <div class="md">Всё, что хоть раз стояло у тебя на витрине, попадает в альбом. Собери всю редкость — бонус навсегда.</div></div>
+        <div id="alList" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
       <div class="sec2" data-sec2="mk" hidden>
         <div class="card"><div class="row"><h2>🛒 Барахолка</h2><span class="md" id="mkMy"></span></div>
           <div class="md">Покупай хлам у корешей и барыг. Продать своё — тапни подарок на витрине → «Выставить на барахолку». Рынок берёт 5%.</div>
@@ -890,7 +900,7 @@ function ctaPick(m){const unrev=HITS.find(h=>h.ok===1&&!h.rev);const Q=m.quests;
   const nextE=Math.ceil((1-(m.energy-e))*m.e_regen);
   return[`⚡ Энергия через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}`,(m.gifts||[]).length<m.slots&&m.bank>=150?'а пока — кейс открой, хули сидеть 📦':'жди, касса капает',()=>{if((m.gifts||[]).length<m.slots&&m.bank>=150)openCase('basic');else{$('collect').scrollIntoView({behavior:'smooth',block:'center'});}}];}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
-  if(!j.ok){toast({money:'Бабла не хватает, нищеброд 😂',energy:'Сил нет, бро ⚡ Отдохни',shield:'Лавка под защитой, обломись',no_target:'Уже отпизжен, угомонись',auth_low:'Мало авторитета — иди грабь, сопляк',slots_full:'Витрина забита — продай хлам или качни лавку',no_gift:'Подарка уже нет, проебал',quest_not_ready:'Задание ещё не сделано, не пизди',bad_price:'Цена от 10 до 1 000 000',lots_full:'Максимум 3 лота, сними что-нибудь',no_lot:'Лот уже купили, опоздал',own_lot:'Своё покупать? Ты чё',rank_no:'Рано, не всё выполнено',gems:'Кристаллов нет 💎',pass_no:'Рано ещё, не торопись',room_cap:'Сначала лавку качни',pay_down:'Оплата сдохла, попробуй позже',merge_no:'Нужно 3 одинаковых, считать умеешь?',expired:'Ты там уснул? Взлом сорвался'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
+  if(!j.ok){toast({money:'Бабла не хватает, нищеброд 😂',energy:'Сил нет, бро ⚡ Отдохни',shield:'Лавка под защитой, обломись',no_target:'Уже отпизжен, угомонись',auth_low:'Мало авторитета — иди грабь, сопляк',slots_full:'Витрина забита — продай хлам или качни лавку',no_gift:'Подарка уже нет, проебал',quest_not_ready:'Задание ещё не сделано, не пизди',album_no:'Набор ещё не собран',bad_price:'Цена от 10 до 1 000 000',lots_full:'Максимум 3 лота, сними что-нибудь',no_lot:'Лот уже купили, опоздал',own_lot:'Своё покупать? Ты чё',rank_no:'Рано, не всё выполнено',gems:'Кристаллов нет 💎',pass_no:'Рано ещё, не торопись',room_cap:'Сначала лавку качни',pay_down:'Оплата сдохла, попробуй позже',merge_no:'Нужно 3 одинаковых, считать умеешь?',expired:'Ты там уснул? Взлом сорвался'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
   apply(j);busy=false;if(j.tut_done){haptic('success');toast(`🎓 Шаг ${j.tut_done.step}/3 пройден! +${j.tut_done.reward} 🪙`);}return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
 const TIER=[['🟢','Лёгкий замок','var(--up)'],['🟡','Средний замок','var(--coin)'],['🟠','Сложный замок','var(--hot)'],['🔴','Очень сложный','var(--down)']];
 const tierTag=(t,c)=>{const x=TIER[t||0];return `<span style="color:${x[2]};font-weight:800">${x[0]} ${x[1]}</span> <span class="md">· шанс ${Math.round(c*100)}%</span>`;};
@@ -955,8 +965,15 @@ $('raidBtn').onclick=()=>pickTarget();
 function seg(k){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.seg===k));document.querySelectorAll('.sec').forEach(x=>x.hidden=x.dataset.sec!==k);}
 document.addEventListener('click',e=>{const b=e.target.closest('#seg button');if(b){seg(b.dataset.seg);haptic('light');}});
 let curS2='top';
-function seg2(k){curS2=k;document.querySelectorAll('#seg2 button').forEach(b=>b.classList.toggle('on',b.dataset.s2===k));document.querySelectorAll('.sec2').forEach(x=>x.hidden=x.dataset.sec2!==k);if(k==='mk')loadMarket();}
+function seg2(k){curS2=k;document.querySelectorAll('#seg2 button').forEach(b=>b.classList.toggle('on',b.dataset.s2===k));document.querySelectorAll('.sec2').forEach(x=>x.hidden=x.dataset.sec2!==k);if(k==='mk')loadMarket();if(k==='al')loadAlbum();}
 document.addEventListener('click',e=>{const b=e.target.closest('#seg2 button');if(b){seg2(b.dataset.s2);haptic('light');}});
+async function loadAlbum(){try{const j=await api('album');if(!j.ok)return;$('alN').textContent=`${j.have}/${j.total}`;
+  $('alList').innerHTML=j.sets.map(st=>`<div class="card alset r-${st.r}"><div class="row"><h2 style="color:${RCOL[st.r]}">${st.t}</h2><span class="md">${st.n}/${st.items.length}</span></div>
+   <div class="algrid">${st.items.map(x=>`<div class="alit ${x.got?'got':''}">${giftSVG(x.k)}<small>${x.got?x.n:'???'}</small></div>`).join('')}</div>
+   <div class="md">🎁 ${st.bonus} + ${fmt(st.coins)} 🪙 + ${st.gems} 💎</div>
+   ${st.claimed?'<div class="md" style="color:var(--up)">✅ Бонус получен</div>':st.n>=st.items.length?`<button class="btn coin" data-alc="${st.r}">Забрать бонус набора</button>`:''}</div>`).join('');
+  $('alList').querySelectorAll('[data-alc]').forEach(b=>b.onclick=async()=>{const r=await act('album_claim',{r:b.dataset.alc});if(r&&r.album_got){const a=r.album_got;haptic('success');sfx('win');confetti();
+    $('overBox').innerHTML=`<div class="rar" style="color:var(--coin)">НАБОР СОБРАН</div><div style="font-size:72px">📖</div><h3>${a.t}</h3><div>${a.bonus}</div><div>+${fmt(a.coins)} 🪙 и +${a.gems} 💎</div><button class="btn coin" id="cOk">Охуенно</button>`;$('over').hidden=false;$('cOk').onclick=()=>{$('over').hidden=true;};loadAlbum();}});}catch(e){}}
 async function loadMarket(){try{const j=await api('market');if(!j.ok)return;$('mkMy').textContent=`твоих лотов ${j.my}/${j.max}`;
   $('mkList').innerHTML=j.lots.map(x=>`<div class="mk r-${x.g.r}"><span class="mi">${giftSVG(x.g.k)}</span><div class="i"><b>${x.g.n}</b><small style="color:${RCOL[x.g.r]}">${RAR[x.g.r]} · +${x.g.inc} 🪙/ч</small><small>продаёт ${x.mine?'<b>ты</b>':x.seller.replace(/[<>&]/g,'')}</small></div><div class="pr"><b>${fmt(x.price)} 🪙</b>${x.mine?`<button class="btn sec" data-unl="${x.mid}">Снять</button>`:`<button class="btn coin" data-buy2="${x.mid}">Купить</button>`}</div></div>`).join('')||'<div class="empty">Пусто. Выстави что-нибудь первым 😏</div>';
   $('mkList').querySelectorAll('[data-buy2]').forEach(b=>b.onclick=async()=>{const r=await act('m_buy',{mid:+b.dataset.buy2});if(r&&r.bought){haptic('success');sfx('coin');confetti();toast(`🛒 Купил ${r.bought.n}! Уже на витрине`);loadMarket();}else loadMarket();});
