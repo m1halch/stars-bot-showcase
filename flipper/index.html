@@ -1177,9 +1177,9 @@ function lockGame(L){return new Promise(done=>{
   $('lock').onclick=()=>$('pick').onclick();
 });}
 const CRATE=`<svg viewBox="0 0 100 100" class="gsv"><g stroke="#1a1230" stroke-width="4" stroke-linejoin="round"><rect x="14" y="30" width="72" height="56" rx="6" fill="#b07a45"/><rect x="10" y="22" width="80" height="16" rx="5" fill="#c98f55"/><path d="M14 48 L86 48 M14 68 L86 68" stroke="#8a5a30"/><path d="M30 38 L30 86 M70 38 L70 86" stroke="#8a5a30"/><rect x="42" y="40" width="16" height="12" rx="3" fill="#ffcf4a"/></g></svg>`;
-function insideGame(L,hits){return new Promise(done=>{
-  const items=L.crates,opened=[];const peek=hits>=3?items.findIndex(x=>x.t==='siren'):-1;
-  let alarm=({1:40,2:20,3:5}[hits]||40)*(L.alarm0??1),take=0,gift=false,fin=false;
+function insideGame(L,hits){return new Promise(async done=>{
+  const items=L.crates.map(()=>null),opened=[];let peek=-1;try{const p=await api('crate',{hits});if(p&&p.ok)peek=p.peek;}catch(e){}
+  let alarm=({1:40,2:20,3:5}[hits]||40)*(L.alarm0??1),take=0,gift=false,fin=false,inflight=false;
   $('overBox').innerHTML=`<h3>🥷 Ты внутри, тихо бля!</h3><div class="md">Открывай ящики. Каждый шумит — тревога растёт. Успей свалить до 100%!</div>${L.custom?'<div class="md" style="color:var(--hot)">🧠 Хозяин сам спрятал датчики — угадай где</div>':''}${peek>=0?'<div class="md" style="color:var(--up)">👁 Идеальный взлом: один датчик видно</div>':''}
   <div class="row"><span class="md">🚨 Тревога</span><b class="num" id="alT"></b></div><div class="bar"><i id="alB" style="background:linear-gradient(90deg,#ffcf4a,#ff5f7e)"></i></div>
   <div class="crates" id="crates">${items.map((_,i)=>`<button class="crate${i===peek?' peek':''}" data-i="${i}">${CRATE}${i===peek?'<b class="eye">🚨</b>':''}</button>`).join('')}</div>
@@ -1187,7 +1187,7 @@ function insideGame(L,hits){return new Promise(done=>{
   <button class="btn coin" id="flee" style="font-size:17px;padding:14px">🏃 Съебаться с баблом</button>`;
   const upd=()=>{$('alT').textContent=Math.min(100,Math.round(alarm))+'%';$('alB').style.width=Math.min(100,alarm)+'%';$('bag').textContent=`${fmt(L.pool*take)} 🪙${gift?' + 🎁':''}`;};upd();
   const finish=(caught)=>{if(fin)return;fin=true;setTimeout(()=>done({opened,caught}),caught?900:250);};
-  $('crates').querySelectorAll('.crate').forEach(b=>b.onclick=()=>{if(fin||b.disabled)return;b.disabled=true;const it=items[+b.dataset.i];opened.push(+b.dataset.i);
+  $('crates').querySelectorAll('.crate').forEach(b=>b.onclick=async()=>{if(fin||b.disabled||inflight)return;b.disabled=true;inflight=true;let it=null;try{const r=await api('crate',{i:+b.dataset.i});it=r&&r.ok?r.c:null;}catch(e){}inflight=false;if(!it){b.disabled=false;toast('Сервер не ответил');return;}if(fin)return;opened.push(+b.dataset.i);
     alarm+=(L.noise||10);let lbl;
     if(it.t==='coin'){take+=it.v;lbl=`<span class="cv">🪙<br>+${fmt(L.pool*it.v)}</span>`;haptic('light');}
     else if(it.t==='gift'){gift=true;alarm+=20;lbl=`<span class="cv">🎁 подарок!</span>`;haptic('success');}
