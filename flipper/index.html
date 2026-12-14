@@ -1166,18 +1166,20 @@ const TIER=[['🟢','Лёгкий замок','var(--up)'],['🟡','Средни
 const tierTag=(t,c,why)=>{const x=TIER[t||0];const w=why&&why.length?`<details class="why"><summary>❓ почему ${Math.round(c*100)}%</summary><div class="md">${why.map(([n,v])=>`<div class="wr"><span>${String(n).replace(/[<>&]/g,'')}</span><b style="color:${v>=0?'var(--up)':'var(--down)'}">${v>0?'+':''}${v}%</b></div>`).join('')}<div class="wr"><span>Итог (от 20% до 90%)</span><b>${Math.round(c*100)}%</b></div><div style="margin-top:6px">Шанс = ширина <b style="color:var(--up)">зелёной зоны</b> на замке. Скорость стрелки делают его охрана и бабка, а твой 💻 хакер её замедляет</div></div></details>`:'';return `<span style="color:${x[2]};font-weight:800">${x[0]} ${x[1]}</span> <span class="md">· шанс ${Math.round(c*100)}%</span>${w}`;};
 function lockGame(L){return new Promise(done=>{
   const W=L.width,R=96,C=110,arc=(a,w,col,sw)=>{const r1=(a-90)*Math.PI/180,r2=(a+w-90)*Math.PI/180;return `<path d="M${C+R*Math.cos(r1)} ${C+R*Math.sin(r1)} A${R} ${R} 0 ${w>180?1:0} 1 ${C+R*Math.cos(r2)} ${C+R*Math.sin(r2)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;};
-  let hits=0,ang=Math.random()*360,spd=L.speed*360,g0=0,t0=0,last=performance.now(),over=false,raf;
-  const place=()=>{g0=(ang+90+Math.random()*150)%360;t0=L.trap?(g0+W+30+Math.random()*Math.max(10,330-W-90))%360:-999;};place();
-  $('overBox').innerHTML=`<h3>${L.rev?'😡 Месть':'🔐 Взлом'} · ${L.target.replace(/[<>&]/g,'')}</h3><div>${tierTag(L.tier,L.chance,L.why)}</div><div class="md">Тапай, когда стрелка в <b style="color:var(--up)">зелёной</b> зоне${L.trap?'<br><b style="color:var(--down)">🪤 Тут капкан! Промах или красная зона — попался. Вскрой все 3 замка чисто</b>':''}</div>
+  let hits=0,ang=Math.random()*360,spd=L.speed*360,g0=0,t0=0,last=performance.now(),over=false,raf,dir=1,flipAt=0;
+  // 12-14: чем сложнее замок, тем хитрее: 1 — стрелка разворачивается после попадания; 2 — +зелёная зона ползёт; 3 — +стрелка сама дёргается назад
+  const T=L.tier||0,drift=T>=3?38:T>=2?24:0;const norm=a=>((a%360)+360)%360;
+  const place=()=>{g0=dir>0?norm(ang+90+Math.random()*150):norm(ang-90-Math.random()*150-W);t0=L.trap?norm(g0+W+30+Math.random()*Math.max(10,330-W-90)):-999;flipAt=performance.now()+1200+Math.random()*1500;};place();
+  $('overBox').innerHTML=`<h3>${L.rev?'😡 Месть':'🔐 Взлом'} · ${L.target.replace(/[<>&]/g,'')}</h3><div>${tierTag(L.tier,L.chance,L.why)}</div><div class="md">Тапай, когда стрелка в <b style="color:var(--up)">зелёной</b> зоне${(L.tier||0)>=3?'<br><b style="color:var(--hot)">🌀 Замок с подвохом: стрелка дёргается назад, зона ползёт</b>':(L.tier||0)>=2?'<br><b style="color:var(--hot)">🔄 Стрелка разворачивается, зона ползёт</b>':(L.tier||0)>=1?'<br><b style="color:var(--coin)">🔄 После каждого замка стрелка крутится в другую сторону</b>':''}${L.trap?'<br><b style="color:var(--down)">🪤 Тут капкан! Промах или красная зона — попался. Вскрой все 3 замка чисто</b>':''}</div>
   <div class="lock" id="lock"><svg viewBox="0 0 220 220" id="lsv"></svg><div class="pins" id="pins">${[0,1,2].map(()=>'<i></i>').join('')}</div></div><button class="btn coin" id="pick" style="font-size:18px;padding:16px">🔓 ВЗЛОМАТЬ</button>`;
   const draw=()=>{$('lsv').innerHTML=`<circle cx="${C}" cy="${C}" r="${R}" fill="#16112a" stroke="#3a3160" stroke-width="20"/>${arc(g0,W,'#4be08a',18)}${L.trap?arc(t0,30,'#ff5f7e',18):''}<circle cx="${C}" cy="${C}" r="30" fill="#2a2140" stroke="#1a1230" stroke-width="5"/><rect x="${C-5}" y="${C-6}" width="10" height="18" rx="3" fill="#1a1230"/><circle cx="${C}" cy="${C-8}" r="7" fill="#1a1230"/><g transform="rotate(${ang} ${C} ${C})"><path d="M${C} ${C-28} L${C} ${C-R-6}" stroke="#ffcf4a" stroke-width="6" stroke-linecap="round"/><circle cx="${C}" cy="${C-R-6}" r="7" fill="#ffcf4a" stroke="#1a1230" stroke-width="3"/></g>`;};
-  const loop=t=>{const dt=(t-last)/1000;last=t;ang=(ang+spd*dt)%360;draw();if(!over)raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
+  const loop=t=>{const dt=(t-last)/1000;last=t;if(T>=3&&t>flipAt){dir=-dir;flipAt=t+1200+Math.random()*1500;}ang=norm(ang+dir*spd*dt);if(drift){g0=norm(g0+drift*dt);if(L.trap)t0=norm(t0+drift*dt);}draw();if(!over)raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
   const inArc=(a0,w)=>((ang-a0+360)%360)<w;
   const end=(res)=>{over=true;cancelAnimationFrame(raf);setTimeout(()=>done(res),450);};
   $('pick').onclick=()=>{if(over)return;
     if(L.trap&&inArc(t0,30)){haptic('error');$('lock').classList.add('bad');end({hits,trap_hit:true});return;}
     if(inArc(g0,W)){hits++;haptic('success');sfx('lock');$('pins').children[hits-1].classList.add('on');$('lock').classList.remove('pop');void $('lock').offsetWidth;$('lock').classList.add('pop');
-      if(hits>=3){end({hits,trap_hit:false});return;}spd*=1.18;place();}
+      if(hits>=3){end({hits,trap_hit:false});return;}spd*=1.18;if(T>=1)dir=-dir;place();}
     else{haptic('error');$('lock').classList.add('bad');end({hits,trap_hit:!!L.trap});}};
   $('lock').onclick=()=>$('pick').onclick();
 });}
