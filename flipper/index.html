@@ -173,6 +173,12 @@ h2{font:800 15px var(--f-disp);margin:0}
 .pc i{font-style:normal;font-size:10px;color:var(--dim)}.pc.ready{border-color:var(--coin);background:rgba(255,207,74,.14);cursor:pointer;animation:ctap 1.6s infinite}.pc.ready i{color:var(--coin);font-weight:800}
 .pc.done{opacity:.45}.pc.plock{opacity:.55}.rwg{width:34px;height:34px;display:block}
 .sign.violet{border-color:#b98bff;box-shadow:0 0 14px #b98bff,inset 0 0 10px rgba(185,139,255,.5)}.sign.violet b{color:#efe4ff;text-shadow:0 0 6px #b98bff,0 0 18px #8a4dff}
+.mem .av{width:104px!important;height:104px!important;overflow:visible}
+.chi{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transform-origin:50% 90%}
+.chi-gop{animation:cgop 3s ease-in-out infinite}@keyframes cgop{50%{transform:translateY(-3px) rotate(-1.5deg)}}
+.chi-babka{animation:cbab 1.6s ease-in-out infinite}@keyframes cbab{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-6deg) translateY(-2px)}80%{transform:rotate(4deg)}}
+.chi-cat{animation:ccat 2.2s ease-in-out infinite}@keyframes ccat{25%{transform:translateX(-2px) rotate(-2deg)}75%{transform:translateX(2px) rotate(2deg)}}
+.mem.off .chi{filter:grayscale(1) brightness(.5);animation:none}
 .shopbtn{border:1px solid rgba(185,139,255,.5);background:rgba(185,139,255,.15);border-radius:99px;width:38px;height:38px;font-size:18px;cursor:pointer;color:var(--ink)}
 .tut{background:linear-gradient(135deg,#3a1f6b,#2a1548);border:2px solid var(--vio);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 20px rgba(185,139,255,.25)}
 .tstep{font:800 11px var(--f-disp);color:var(--vio);letter-spacing:.5px;text-transform:uppercase}.trow{display:flex;gap:12px;align-items:center}.te{font-size:34px}.trow b{font:800 15px var(--f-disp)}
@@ -512,7 +518,7 @@ function renderGang(m){if(!m.gang)return;$('authL').textContent=m.auth;$('authCa
   $('authX').textContent=`${m.xp} / ${m.auth_to} опыта`;$('authBar').style.width=Math.min(100,(m.xp-m.auth_from)/Math.max(1,m.auth_to-m.auth_from)*100)+'%';
   const k=JSON.stringify(m.gang)+m.gang_cap+'|'+Math.floor(m.bank/10);if(k===gangKey)return;gangKey=k;
   const eff={gop:l=>`+${(l*1.5).toFixed(1)}% шанс`,babka:l=>`−${(l*1.5).toFixed(1)}% врагам`,cat:l=>`+${l*4}% добыча`};
-  $('gangList').innerHTML=m.gang.map(g=>{const capd=g.lvl>=m.gang_cap;return `<div class="mem ${g.lvl?'':'off'}"><div class="av">${CHARS[g.k]||g.e}${g.lvl?`<i>${g.lvl}</i>`:''}</div><div class="i"><b>${g.n}</b><small>${g.d}</small>${g.lvl?`<span class="eff">${eff[g.k](g.lvl)}</span>`:'<small>ещё не в банде</small>'}</div><button class="btn ${g.lvl?'sec':'coin'}" data-up="${g.k}" ${capd||m.bank<g.cost?'disabled':''}>${capd?'🔒 нужен авторитет':(g.lvl?'Качать':'Нанять')+'<br>'+fmt(g.cost)+' 🪙'}</button></div>`;}).join('');
+  $('gangList').innerHTML=m.gang.map(g=>{const capd=g.lvl>=m.gang_cap;return `<div class="mem ${g.lvl?'':'off'}"><div class="av">${CHIMG[g.k]?`<img class="chi chi-${g.k}" src="${CHIMG[g.k]}" alt="">`:(CHARS[g.k]||g.e)}${g.lvl?`<i>${g.lvl}</i>`:''}</div><div class="i"><b>${g.n}</b><small>${g.d}</small>${g.lvl?`<span class="eff">${eff[g.k](g.lvl)}</span>`:'<small>ещё не в банде</small>'}</div><button class="btn ${g.lvl?'sec':'coin'}" data-up="${g.k}" ${capd||m.bank<g.cost?'disabled':''}>${capd?'🔒 нужен авторитет':(g.lvl?'Качать':'Нанять')+'<br>'+fmt(g.cost)+' 🪙'}</button></div>`;}).join('');
   $('gangList').querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const j=await act('gang',{who:b.dataset.up});if(j&&j.gang_up){haptic('success');const g=j.me.gang.find(x=>x.k===j.gang_up.who);toast(`${g.e} ${g.n} ур. ${g.lvl}!`);}});}
 const TUT=[['💰','Забери выручку','Касса уже накопила монеты — жми «Забрать выручку» ниже','collect'],['😈','Сделай первый наезд','Вкладка «Наезд» → выбери лавку → взломай замок и открой ящики','raid'],['🧠','Спрячь 2 датчика','Карточка «Твоя защита» ниже — тапни 2 ящика, вор наступит и уйдёт ни с чем','lay']];
 let tutKey=null;
@@ -551,6 +557,7 @@ function renderPass(m){const P=m.pass;if(!P)return;$('gemN').textContent=fmt(m.g
   $('pList').querySelectorAll('[data-pl]').forEach(b=>b.onclick=async()=>{const j=await act('pass_claim',{l:+b.dataset.pl,prem:b.dataset.pp==='1'});if(!j)return;haptic('success');
     const r=j.pass_got;if(r.gift){const g=j.case;$('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)}</div><h3>${g.n}</h3><div>Награда пропуска · +${g.inc} 🪙/час</div><button class="btn coin" id="cOk">Круто</button>`;$('over').hidden=false;confetti();sfx('win');$('cOk').onclick=()=>{$('over').hidden=true;};}
     else{sfx('coin');toast(r.gems?`+${r.gems} 💎`:`+${fmt(r.coins)} 🪙`);}});}
+const CHIMG={gop:'img/gop.webp',babka:'img/babka.webp',cat:'img/cat.webp'};
 let lastAuth=0,qKey='',layKey=null,laySel=null;
 function renderQuests(m){const Q=m.quests;if(!Q)return;const k=JSON.stringify(Q);if(k===qKey)return;qKey=k;
   const done=Q.list.filter(x=>x.claimed).length,ready=Q.list.filter(x=>x.have>=x.need&&!x.claimed).length;
