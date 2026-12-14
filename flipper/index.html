@@ -113,7 +113,7 @@ let ME=null,HITS=[],syncedAt=0,busy=false;
 const fmt=x=>Math.floor(x).toLocaleString('ru-RU');
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200);}
 function haptic(k){try{TG&&TG.HapticFeedback&&(k==='light'?TG.HapticFeedback.impactOccurred('medium'):TG.HapticFeedback.notificationOccurred(k));}catch(e){}}
-async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify(Object.assign({init:TG.initData},body||{}))});return r.json();}
+async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({init:TG.initData},body||{}))});return r.json();}
 function live(){if(!ME)return ME;const dt=(Date.now()-syncedAt)/1000,m=Object.assign({},ME);
   m.stash=Math.min(m.cap,m.stash+m.income*dt/3600);m.energy=Math.min(m.e_max,m.energy+dt/m.e_regen);m.shield=Math.max(0,m.shield-dt);return m;}
 function render(){const m=live();if(!m)return;

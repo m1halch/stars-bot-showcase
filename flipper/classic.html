@@ -307,7 +307,7 @@ function render(){checkAch();renderTop();document.querySelectorAll('.tab').forEa
 /* ---------- Telegram + сервер ---------- */
 const TG=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData?window.Telegram.WebApp:null;
 const API='https://depth-platypus-armory.ngrok-free.dev/api/flip/';
-async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify(Object.assign({init:TG?TG.initData:''},body||{}))});return r.json();}
+async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({init:TG?TG.initData:''},body||{}))});return r.json();}
 function haptic(kind){try{TG&&TG.HapticFeedback&&(kind==='light'?TG.HapticFeedback.impactOccurred('light'):TG.HapticFeedback.notificationOccurred(kind));}catch(e){}}
 let syncT=null;function syncSoon(){if(!TG)return;clearTimeout(syncT);syncT=setTimeout(()=>{S.savedAt=Date.now();api('save',{save:S,capital:+capital().toFixed(2),level:level()}).catch(()=>{});},4000);}
 let topCache=null,topAt=0;
