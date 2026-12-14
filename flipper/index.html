@@ -67,6 +67,9 @@ h2{font:800 15px var(--f-disp);margin:0}
 @keyframes sh{0%{transform:translate(-4px,0) rotate(-6deg)}50%{transform:translate(4px,2px) rotate(6deg)}100%{transform:translate(-2px,-2px)}}
 .pulse{animation:pu 1.2s infinite}
 @keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(255,207,74,.5)}50%{box-shadow:0 0 0 8px rgba(255,207,74,0)}}
+.tg{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:14px;padding:10px 12px;text-align:left}
+.tg .e{font-size:30px}.tg .i{flex:1;min-width:0}.tg b{display:block;font-size:14px}.tg small{color:var(--dim);font-size:12px}
+.chance{font:800 13px var(--f-num)}
 .notg{background:var(--panel);border:1px dashed var(--line);border-radius:18px;padding:18px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -126,7 +129,7 @@ function render(){const m=live();if(!m)return;
   $('gl').textContent=m.guard;$('upGuardC').textContent=`${fmt(m.guard_cost)} 🪙`;$('upGuard').disabled=m.bank<m.guard_cost;
   const e=Math.floor(m.energy);$('en').innerHTML=Array.from({length:m.e_max},(_,i)=>`<i class="${i<e?'on':''}"></i>`).join('');
   const nextE=e<m.e_max?Math.ceil((1-(m.energy-e))*m.e_regen):0;
-  $('raidSub').textContent=e>0?`Грабануть случайную лавку · ⚡ ${e}/${m.e_max}`:`Нет энергии · +1 ⚡ через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}`;
+  $('raidSub').textContent=e>0?`Выбрать, кого грабить · ⚡ ${e}/${m.e_max}`:`Нет энергии · +1 ⚡ через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}`;
   $('raidBtn').disabled=e<1||busy;
   $('shield').hidden=m.shield<=0;$('shield').textContent=`🛡 Ты под защитой новичка ещё ${Math.ceil(m.shield/60)} мин — тебя не грабят`;}
 function renderHits(){$('hits').innerHTML=HITS.length?HITS.map(h=>`<li><span>${h.ok?'💸':'🛡'}</span><span class="n">${h.name.replace(/[<>&]/g,'')} ${h.ok?`унёс ${fmt(h.loot)} 🪙`:'— отбили'}</span>${h.ok&&!h.rev?`<button class="btn coin" style="padding:6px 10px;font-size:12px" data-rev="${h.id}">Отомстить</button>`:h.rev?'<span class="md">✓ отомщён</span>':''}</li>`).join(''):'<li class="empty">Пока тебя никто не трогал 😇</li>';
@@ -137,22 +140,32 @@ async function refresh(){try{apply(await api('state'));}catch(e){}}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
   if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
   apply(j);busy=false;return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
-async function raid(kind,id){if(busy)return;const m=live();if(!m||m.energy<1){toast('Нет энергии ⚡');return;}
+async function raid(kind,id,target){if(busy)return;const m=live();if(!m||m.energy<1){toast('Нет энергии ⚡');return;}
   $('overBox').innerHTML=`<h3>${kind==='revenge'?'😡 Месть':'😈 Наезжаем…'}</h3><div class="fight shake">🥷</div><div class="md">Подкрадываемся к лавке…</div>`;$('over').hidden=false;haptic('light');
-  const [j]=await Promise.all([act(kind==='revenge'?'revenge':'raid',{id}),new Promise(r=>setTimeout(r,1400))]);
+  const [j]=await Promise.all([act(kind==='revenge'?'revenge':'raid',{id,target}),new Promise(r=>setTimeout(r,1400))]);
   if(!j||!j.raid){$('over').hidden=true;return;}const r=j.raid;
   haptic(r.ok?'success':'error');
   $('overBox').innerHTML=r.ok?`<h3>💰 Успешный наезд!</h3><div class="fight">🏃💨</div><div>Ты ${r.rev?'отомстил и ':''}ограбил <b>${r.target.replace(/[<>&]/g,'')}</b></div><div class="big">+${fmt(r.loot)} 🪙</div>${r.real?'<div class="md">Ему уже пришло уведомление 😈</div>':''}<button class="btn coin" id="ok">Ещё наезд</button><button class="btn sec" id="ok2">Хватит</button>`
     :`<h3>🛡 Отбили!</h3><div class="fight">🧓🛒</div><div>Охрана <b>${r.target.replace(/[<>&]/g,'')}</b> (ур. ${r.guard}) дала отпор</div><div class="md">Шанс был ${Math.round(r.chance*100)}%. Прокачай лавку — шанс вырастет.</div><button class="btn coin" id="ok">Попробовать ещё</button><button class="btn sec" id="ok2">Хватит</button>`;
-  $('ok').onclick=()=>{$('over').hidden=true;raid('raid');};$('ok2').onclick=()=>{$('over').hidden=true;loadTop();};}
+  $('ok').onclick=()=>{$('over').hidden=true;pickTarget();};$('ok2').onclick=()=>{$('over').hidden=true;loadTop();};}
 $('collect').onclick=async()=>{const j=await act('collect');if(j){haptic('success');toast(`+${fmt(j.got)} 🪙 в кошелёк`);loadTop();}};
 $('upShop').onclick=async()=>{const j=await act('up_shop');if(j){haptic('success');toast(`🏪 Лавка ур. ${j.me.lvl}! Доход ${fmt(j.me.income)} 🪙/час`);}};
 $('upGuard').onclick=async()=>{const j=await act('up_guard');if(j){haptic('success');toast(`🧓 Охрана ур. ${j.me.guard} — грабить тебя сложнее`);}};
-$('raidBtn').onclick=()=>raid('raid');
+$('raidBtn').onclick=()=>pickTarget();
+async function pickTarget(){if(busy)return;const m=live();if(!m||m.energy<1){toast('Нет энергии ⚡');return;}
+  $('overBox').innerHTML='<h3>🎯 Выбери цель</h3><div class="md">Разведка…</div>';$('over').hidden=false;
+  const j=await act('targets');if(!j||!j.targets){$('over').hidden=true;return;}
+  const col=c=>c>=.65?'var(--up)':c>=.45?'var(--coin)':'var(--down)';
+  $('overBox').innerHTML=`<h3>🎯 Выбери цель</h3><div class="md">Больше в кассе — больше добыча. Сильнее охрана — ниже шанс.</div>${j.targets.map(t=>`<div class="tg"><span class="e">${t.real?'🧑':'🤖'}</span><div class="i"><b>${t.name.replace(/[<>&]/g,'')}</b><small>ур. ${t.lvl} · охрана ${t.guard} · в кассе ${fmt(t.stash)} 🪙</small><div class="chance" style="color:${col(t.chance)}">шанс ${Math.round(t.chance*100)}%</div></div><button class="btn coin" data-t="${t.uid}" style="padding:9px 12px">😈</button></div>`).join('')||'<div class="md">Некого грабить — все под защитой</div>'}<div class="btns"><button class="btn sec" id="reT">🔄 Другие</button><button class="btn sec" id="noT">Отмена</button></div>`;
+  $('overBox').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>raid('raid',null,+b.dataset.t));
+  $('reT').onclick=()=>pickTarget();$('noT').onclick=()=>{$('over').hidden=true;};}
+async function daily(){const m=live();if(!m||!m.daily_ready)return;
+  $('overBox').innerHTML=`<h3>🎁 Бонус дня</h3><div class="big">+${fmt(m.daily_reward)} 🪙</div><div>Серия: <b>${(m.streak||0)+1}</b> 🔥 — заходи каждый день, бонус растёт</div><button class="btn coin" id="dOk">Забрать</button>`;$('over').hidden=false;
+  $('dOk').onclick=async()=>{const j=await act('daily');$('over').hidden=true;if(j&&j.daily){haptic('success');toast(`🎁 +${fmt(j.daily.reward)} 🪙 · серия ${j.daily.streak}`);}};}
 $('invite').onclick=()=>{const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/flipnft_game_bot')+'&text='+encodeURIComponent('Заходи в Барыги — будем грабить лавки друг друга 😈');try{TG.openTelegramLink(u);}catch(e){window.open(u);}};
 async function boot(){if(!TG){$('notg').hidden=false;$('coins').textContent='';return;}
   try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#120f1c');TG.setBackgroundColor&&TG.setBackgroundColor('#120f1c');}catch(e){}
-  $('game').hidden=false;await refresh();loadTop();setInterval(render,1000);setInterval(refresh,20000);setInterval(loadTop,60000);
+  $('game').hidden=false;await refresh();loadTop();daily();setInterval(render,1000);setInterval(refresh,20000);setInterval(loadTop,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();loadTop();}});}
 boot();
 </script>
