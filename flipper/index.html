@@ -731,7 +731,7 @@ function live(){if(!ME)return ME;const dt=(Date.now()-syncedAt)/1000,m=Object.as
 function render(){const m=live();if(!m)return;
   if(shownBank===null||Math.abs(shownBank-m.bank)<1)shownBank=m.bank;else shownBank+=(m.bank-shownBank)*.35;$('coins').textContent=fmt(shownBank)+' 🪙';
   {const ev=m.event,el=$('evb');if(ev&&ev.left>0){const L=Math.max(0,Math.floor(ev.left-(Date.now()-syncedAt)/1000));el.hidden=false;el.innerHTML=`<b>${ev.t}</b> · ${ev.d} · <span class="num">${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}</span>`;el.onclick=()=>{if(ev.k==='x2')pickTarget();else go('shop');};}else el.hidden=true;}
-  {const costs=[m.shop_cost,m.guard_cost].concat((m.rooms||[]).filter(r=>r.lvl<r.max).map(r=>r.cost)).concat((m.gang||[]).filter(g=>g.lvl<m.gang_cap).map(g=>g.cost));const n=costs.filter(c=>m.bank>=c).length;const ub=$('ubadge');if(ub){ub.hidden=!n;ub.textContent=n;}}
+  {const costs=[m.shop_cost,m.guard_cost].concat((m.rooms||[]).filter(r=>r.lvl<r.max).map(r=>r.cost)).concat((m.gang||[]).filter(g=>g.lvl<m.gang_cap).map(g=>g.cost));const n=costs.filter(c=>m.bank>=c).length;const ub=$('ubadge');const onUp=!document.querySelector('[data-pane=up]').hidden;if(onUp||n<=upSeen)upSeen=onUp?n:Math.min(upSeen,n);if(ub){const show=n>upSeen;ub.hidden=!show;ub.textContent=n;}}
   const c=ctaPick(m);$('ctaT').textContent=c[0];$('ctaS').textContent=c[1];$('cta').onclick=()=>{haptic('light');c[2]();};$('cta').classList.toggle('idle',c[0].startsWith('⚡ Энергия через'));
   [['upShop',m.shop_cost],['upGuard',m.guard_cost]].forEach(([id,cost])=>{const b=$(id);let pb=b.querySelector('.pb');if(!pb){pb=document.createElement('span');pb.className='pb';pb.innerHTML='<i></i>';b.appendChild(pb);}pb.firstChild.style.width=Math.min(100,m.bank/cost*100)+'%';b.classList.toggle('ready',m.bank>=cost);});
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(6,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
@@ -846,7 +846,7 @@ function renderRank(m){const R=m.rank;if(!R)return;const k=JSON.stringify(R);if(
   if($('rankGo'))$('rankGo').onclick=doRankUp;}
 async function doRankUp(){const j=await act('rank_up');if(!j||!j.rank_up)return;const r=j.rank_up;haptic('success');sfx('win');confetti();
   $('overBox').innerHTML=`<div class="rar" style="color:var(--coin)">НОВОЕ ЗВАНИЕ</div><div style="font-size:84px;line-height:1">${r.e}</div><h3>Ты теперь ${r.t}, ёпта!</h3><div>+${fmt(r.coins)} 🪙 и +${r.gems} 💎</div><div class="md">Весь район уже в курсе 😎</div><button class="btn coin" id="cOk">Охуенно</button>`;$('over').hidden=false;$('cOk').onclick=()=>{$('over').hidden=true;};}
-let ROOF=null,roofKey=null,roofGot=0;
+let upSeen=0,ROOF=null,roofKey=null,roofGot=0;
 function renderRoof(){const R=ROOF;if(!R||!$('roofC'))return;const k=JSON.stringify([R.my,R.clients,R.offers]);
   if(R.got>0&&R.got!==roofGot){roofGot=R.got;toast(`🏠 Подопечные отстегнули тебе ${fmt(R.got)} 🪙`);sfx('coin');}
   if(k===roofKey)return;roofKey=k;const esc=x=>x.replace(/[<>&]/g,'');
