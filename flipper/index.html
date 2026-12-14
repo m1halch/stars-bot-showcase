@@ -462,6 +462,10 @@ h1 span{color:#d6281f!important}
 .tauntw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tbtn{border:2px solid var(--line);border-radius:var(--hd);background:var(--panel2);color:var(--ink);font:400 15px var(--f-body);padding:7px 6px;cursor:pointer}
 .tbtn.sent{background:var(--coin);color:#1b1406}.tbtn:disabled:not(.sent){opacity:.4}
+.fold>:not(.fh){display:none!important}.fh{cursor:pointer}
+.unl{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:15px}
+body.nocta .wrap{padding-bottom:100px!important}
+.unl b,.unl li b{display:inline!important;font:inherit!important;font-weight:700!important;margin:0!important;color:var(--ink)}.unl li{line-height:1.25}
 </style>
 
 <div class="wrap">
@@ -490,8 +494,8 @@ h1 span{color:#d6281f!important}
         <button class="btn coin" id="collect">Забрать выручку</button>
       </div>
       <div class="hooks"><button class="hk" id="wheelBtn"><span class="he">🎡</span><b>Колесо</b><small id="wheelT"></small></button><div class="hk bld" id="bldBox" hidden></div></div>
-      <div class="card" id="ordC"><div class="row"><h2>📦 Заказы барыг</h2><span class="md" id="ordN"></span></div><div id="ordList" style="display:flex;flex-direction:column;gap:8px"></div></div>
-      <div class="card" id="qCard"><div class="row"><h2>📋 Задания на сегодня</h2><span class="md" id="qInfo"></span></div><div id="qList" style="display:flex;flex-direction:column;gap:6px"></div></div>
+      <div class="card fold" id="ordC"><div class="row fh" data-fold="ordC"><h2>📦 Заказы барыг</h2><span class="md" id="ordN"></span></div><div id="ordList" style="display:flex;flex-direction:column;gap:8px"></div></div>
+      <div class="card fold" id="qCard"><div class="row fh" data-fold="qCard"><h2>📋 Задания на сегодня</h2><span class="md" id="qInfo"></span></div><div id="qList" style="display:flex;flex-direction:column;gap:6px"></div></div>
       <div class="cases">
         <button class="case" id="caseB"><span class="ce">📦</span><b>Кейс</b><small id="cbP">150 🪙</small><em>обычные · редкие</em></button>
         <button class="case gold" id="caseE"><span class="ce">💎</span><b>Элитный</b><small id="ceP">900 🪙</small><em>шанс легенды</em></button>
@@ -762,12 +766,12 @@ function live(){if(!ME)return ME;const dt=(Date.now()-syncedAt)/1000,m=Object.as
 function render(){const m=live();if(!m)return;
   if(shownBank===null||Math.abs(shownBank-m.bank)<1)shownBank=m.bank;else shownBank+=(m.bank-shownBank)*.35;$('coins').textContent=fmt(shownBank)+' 🪙';
   {const ev=m.event,el=$('evb');if(ev&&ev.left>0){const L=Math.max(0,Math.floor(ev.left-(Date.now()-syncedAt)/1000));el.hidden=false;el.innerHTML=`<b>${ev.t}</b> · ${ev.d} · <span class="num">${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}</span>`;el.onclick=()=>{if(ev.k==='x2')pickTarget();else go('shop');};}else el.hidden=true;}
-  {const costs=[m.shop_cost,m.guard_cost].concat((m.rooms||[]).filter(r=>r.lvl<r.max).map(r=>r.cost)).concat((m.gang||[]).filter(g=>g.lvl<m.gang_cap).map(g=>g.cost));const n=costs.filter(c=>m.bank>=c).length;const ub=$('ubadge');const onUp=!document.querySelector('[data-pane=up]').hidden;if(onUp||n<=upSeen)upSeen=onUp?n:Math.min(upSeen,n);if(ub){const show=n>upSeen;ub.hidden=!show;ub.textContent=n;}}
-  const c=ctaPick(m);$('ctaT').textContent=c[0];$('ctaS').textContent=c[1];$('cta').onclick=()=>{haptic('light');c[2]();};$('cta').classList.toggle('idle',c[0].startsWith('⚡ Энергия через'));
+  {const costs=[m.shop_cost,m.guard_cost].concat(unlocked(m,'rooms')?(m.rooms||[]).filter(r=>r.lvl<r.max).map(r=>r.cost):[]).concat(unlocked(m,'gang')?(m.gang||[]).filter(g=>g.lvl<m.gang_cap).map(g=>g.cost):[]);const n=costs.filter(c=>m.bank>=c).length;const ub=$('ubadge');const onUp=!document.querySelector('[data-pane=up]').hidden;if(onUp||n<=upSeen)upSeen=onUp?n:Math.min(upSeen,n);if(ub){const show=n>upSeen;ub.hidden=!show;ub.textContent=n;}}
+  const c=ctaPick(m);$('cta').hidden=!c;document.body.classList.toggle('nocta',!c);if(c){$('ctaT').textContent=c[0];$('ctaS').textContent=c[1];$('cta').onclick=()=>{haptic('light');c[2]();};}
   [['upShop',m.shop_cost],['upGuard',m.guard_cost]].forEach(([id,cost])=>{const b=$(id);let pb=b.querySelector('.pb');if(!pb){pb=document.createElement('span');pb.className='pb';pb.innerHTML='<i></i>';b.appendChild(pb);}pb.firstChild.style.width=Math.min(100,m.bank/cost*100)+'%';b.classList.toggle('ready',m.bank>=cost);});
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(6,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
   const bb=m.boost>0;$('shopSub').textContent=`Ур. ${m.lvl} · доход: 🏪 ${fmt(m.income-(m.gifts||[]).reduce((a,x)=>a+x.inc,0))}${bb?' 🚀×2':''} + 🎁 ${fmt((m.gifts||[]).reduce((a,x)=>a+x.inc,0))} = ${fmt(m.income)} 🪙/ч`;
-  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);renderPass(m);renderRank(m);renderHooks(m);renderCrew(m);
+  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);renderPass(m);renderRank(m);renderHooks(m);renderCrew(m);applyUnlocks(m);
   document.querySelector('.sign').classList.toggle('gold',m.skin==='gold');document.querySelector('.sign').classList.toggle('violet',m.skin==='violet');
   if(lastAuth&&m.auth>lastAuth){haptic('success');confetti();sfx('win');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
@@ -994,12 +998,15 @@ function renderRank(m){const R=m.rank;if(!R)return;const k=JSON.stringify(R);if(
   if(!R.next){el.innerHTML=`<div class="row"><h2>${R.e} Ты — ${R.t}</h2></div><div class="md">Высшее звание. Теперь стань самым богатым и забери 👑 корону Короля района!</div>`;return;}
   const n=R.next,done=n.reqs.filter(x=>x.ok).length;
   el.innerHTML=`<div class="row"><h2>${R.e} Ты — ${R.t}</h2><span class="md">${done}/${n.reqs.length}</span></div>
-  <div class="md">Следующее звание: <b style="color:var(--coin)">${n.e} ${n.t}</b> · награда ${fmt(n.coins)} 🪙 + ${n.gems} 💎</div>
+  <div class="md">Следующее звание: <b style="color:var(--coin)">${n.e} ${n.t}</b> · награда ${fmt(n.coins)} 🪙 + ${n.gems} 💎${(()=>{const o=Object.keys(UNL).filter(k=>UNL[k]===R.cur+1).map(k=>UNL_RU[k]);return o.length?`<br>🔓 Откроется: <b style="color:var(--ink)">${o.join(', ')}</b>`:''})()}</div>
   <div class="rreq">${n.reqs.map(x=>`<div class="${x.ok?'ok':''}"><span>${x.ok?'✅':'⬜'}</span><span class="n">${x.t}</span><b>${x.need>1?Math.min(x.have,x.need)+'/'+x.need:''}</b></div>`).join('')}</div>
   ${n.ready?`<button class="btn coin" id="rankGo">🎖 Получить звание «${n.t}»</button>`:''}`;
   if($('rankGo'))$('rankGo').onclick=doRankUp;}
 async function doRankUp(){const j=await act('rank_up');if(!j||!j.rank_up)return;const r=j.rank_up;haptic('success');sfx('win');confetti();
-  $('overBox').innerHTML=`<div class="rar" style="color:var(--coin)">НОВОЕ ЗВАНИЕ</div><div style="font-size:84px;line-height:1">${r.e}</div><h3>Ты теперь ${r.t}, ёпта!</h3><div>+${fmt(r.coins)} 🪙 и +${r.gems} 💎</div><div class="md">Весь район уже в курсе 😎</div><button class="btn coin" id="cOk">Охуенно</button>`;$('over').hidden=false;$('cOk').onclick=()=>{$('over').hidden=true;};}
+  const ri=(j.me.rank&&j.me.rank.cur)||0,say=BATYA_RANK[ri];
+  $('overBox').innerHTML=`<div class="rar" style="color:var(--coin)">НОВОЕ ЗВАНИЕ</div><div style="font-size:72px;line-height:1">${r.e}</div><h3>Ты теперь ${r.t}, ёпта!</h3><div>+${fmt(r.coins)} 🪙 и +${r.gems} 💎</div>
+   ${say?`<div class="trow" style="text-align:left"><img class="drunk" src="img/drunk.webp" alt=""><div class="bub"><b>${say[0]}</b><div>${say[1]}</div>${say[2].length?`<ul class="unl">${say[2].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div></div>`:''}
+   <button class="btn coin" id="cOk">${say?say[3]:'Охуенно'}</button>`;$('over').hidden=false;$('cOk').onclick=()=>{$('over').hidden=true;};applyUnlocks(j.me,true);}
 const tfmt=x=>{x=Math.max(0,Math.ceil(x));const h=Math.floor(x/3600),mm=Math.floor(x%3600/60),ss=x%60;return h?`${h}ч ${mm}м`:mm?`${mm}:${String(ss).padStart(2,'0')}`:`${ss} сек`;};
 const WSEG=[['🪙','#ffc93c'],['💎','#b58cff'],['🪙🪙','#ffb03c'],['⚡','#5fd68a'],['🎁','#4aa3ff'],['💰','#ff8a3d'],['🎁✨','#ff5fa8'],['ДЖЕКПОТ','#ff3d3d']];
 let ordKey=null,wheelBusy=false,wAngle=0;
@@ -1011,7 +1018,7 @@ function renderHooks(m){const el=(Date.now()-syncedAt)/1000;
     bx.innerHTML=`<span class="he">🏗</span><div class="bi"><b>${bldName(m.build.k)} строится</b><small>${left>0?'готово через '+tfmt(left):'готово! обнови'}</small><span class="pb2"><i style="width:${pr}%"></i></span></div><button class="btn coin rush" data-rush>⚡ ${Math.max(1,Math.ceil(left/300))} 💎</button>`;
     bx.querySelector('[data-rush]').onclick=async()=>{const j=await act('build_rush');if(j&&j.rushed){haptic('success');confetti();sfx('win');toast('🏗 Достроили за кристаллы!');}};}
   const k=JSON.stringify((m.orders||[]).map(o=>[o.id,o.items.map(i=>i.have),o.ready]));if(k!==ordKey){ordKey=k;
-    $('ordN').textContent=`${(m.orders||[]).length}/3`;
+    {const rd=(m.orders||[]).filter(o=>o.ready).length;$('ordN').innerHTML=`${(m.orders||[]).length}/3${rd?` · <b style="color:var(--coin)">${rd} готов</b>`:''} ▾`;if(rd)$('ordC').classList.remove('fold');}
     $('ordList').innerHTML=(m.orders||[]).map(o=>{const miss=o.items.filter(i=>i.have<i.need).length;return `<div class="ord ${o.ready?'ready':''}"><div class="oh"><b>${o.npc}</b><span class="md">сгорит через ${tfmt(o.left)}</span></div>
       <div class="oi">${o.items.map(i=>`<div class="oit ${i.have>=i.need?'ok':''}">${giftSVG(i.k)}<small>${i.have}/${i.need}</small></div>`).join('')}<div class="orw">+${fmt(o.coins)} 🪙<br>+${o.gems} 💎</div></div>
       ${o.ready?`<button class="btn coin" data-ord="${o.id}">📦 Сдать заказ</button>`:`<div class="md">${miss===1&&o.items.length>1?'🔥 Осталась одна вещь!':'Не хватает: '+o.items.filter(i=>i.have<i.need).map(i=>i.n).join(', ')} — кейс, барахолка или спизди у кого-нибудь 😈</div>`}</div>`;}).join('')||'<div class="empty">Барыги думают, что заказать… скоро будут</div>';
@@ -1028,6 +1035,24 @@ async function spinWheel(){if(wheelBusy)return;const m=live();if(!m||m.wheel>((D
     $('wres').innerHTML=`${r.g?`<div class="gbig">${giftSVG(r.g.k)}</div>`:''}<div class="big" style="font-size:30px">${r.t}</div>${!r.jp&&(r.i===6||r.i===0)?'<div class="md">Бля, чуть-чуть до джекпота не дотянул 😩 Через 4 часа ещё</div>':'<div class="md">Следующий раз — через 4 часа</div>'}<button class="btn coin" id="wOk">Забрать</button>`;
     $('wOk').onclick=()=>{$('over').hidden=true;};wheelBusy=false;},4400);}
 $('wheelBtn').onclick=()=>spinWheel();
+document.addEventListener('click',e=>{const h=e.target.closest('[data-fold]');if(h){$(h.dataset.fold).classList.toggle('fold');haptic('light');}});
+const UNL={gang:1,orders:1,rooms:2,market:2,roof:2,pass:2,gems:2,bands:3,album:3};
+const UNL_RU={gang:'🥷 Банда',orders:'📦 Заказы барыг',rooms:'🏗 Комнаты лавки',market:'🛒 Барахолка',roof:'🏠 Крыша',pass:'🎫 Пропуск',gems:'💎 Кристаллы',bands:'🏴 Банды',album:'📖 Альбом'};
+const BATYA_RANK={
+ 1:['Опа, Шпана!','Ну всё, ты уже не лох. Батя тебе открывает:',['🥷 <b>Банду</b> — нанимай Гопника, Бабку и прочих чертей («Прокачка → Банда»)','📦 <b>Заказы барыг</b> — тащишь им хлам, они платят жирно'],'Понял, бать'],
+ 2:['Барыга, ёпта! Уважаю','Теперь ты в деле по-взрослому:',['🏗 <b>Комнаты</b> — склад, сейф, сигналка, реклама','🛒 <b>Барахолка</b> — толкай хлам корешам втридорога','🏠 <b>Крыша</b> — крышуй лохов за процент','🎫 <b>Пропуск</b> и 💎 <b>кристаллы</b>'],'Ща всё обнесу'],
+ 3:['Авторитет района, бля!','Тебя уже на районе знают. Держи:',['🏴 <b>Банды</b> — собери своих корешей, своих не грабим','📖 <b>Альбом</b> — собрал набор подарков, бонус навсегда'],'Погнали'],
+ 4:['Смотрящий… Ну ты дал','Выше только корона. Стань самым богатым Смотрящим — и ты 👑 <b>Король района</b>. Только теперь на тебя охотится весь район, имей в виду',[],'Я готов'],
+};
+function unlocked(m,k){const r=(m.rank&&m.rank.cur)||0;if(r>=UNL[k])return true;
+  if(k==='gang')return (m.gang||[]).some(x=>x.lvl>0);if(k==='rooms')return (m.rooms||[]).some(x=>x.lvl>0);if(k==='pass')return !!(m.pass&&m.pass.prem);
+  if(k==='gems')return (m.gems||0)>0||!!(m.pass&&m.pass.prem);if(k==='bands')return !!m.band;if(k==='roof')return !!(ROOF&&(ROOF.my||ROOF.clients.length||ROOF.offers.length));return false;}
+let unlKey='';
+function applyUnlocks(m,force){const st={};for(const k in UNL)st[k]=unlocked(m,k);const key=JSON.stringify(st);if(key===unlKey&&!force)return;unlKey=key;
+  const vis=(sel,ok)=>{document.querySelectorAll(sel).forEach(e=>e.hidden=!ok);};
+  vis('#seg [data-seg=gang]',st.gang);vis('#seg [data-seg=rooms]',st.rooms);vis('#ordC',st.orders);vis('#roofC',st.roof);
+  vis('#tabs [data-go=pass]',st.pass);vis('#shopBtn',st.gems);vis('#seg2 [data-s2=mk]',st.market);vis('#seg2 [data-s2=al]',st.album);vis('#seg2 [data-s2=bd]',st.bands);
+  document.getElementById('tabs').style.gridTemplateColumns=`repeat(${st.pass?5:4},1fr)`;}
 let TAUNTS=[],NEWS=[],tkKey='',crewKey='';
 function renderTicker(){const el=$('ticker');if(!NEWS.length){el.hidden=true;return;}const k=NEWS.map(x=>x.t).join('|');if(k===tkKey)return;tkKey=k;el.hidden=false;
   const txt=NEWS.map(x=>`<span>${x.t.replace(/[<>&]/g,'')} <i>${x.ago<3600?Math.max(1,Math.round(x.ago/60))+' мин':Math.round(x.ago/3600)+' ч'}</i></span>`).join('<b>•</b>');
@@ -1053,7 +1078,7 @@ function renderRoof(){const R=ROOF;if(!R||!$('roofC'))return;const k=JSON.string
 let lastAuth=0,qKey='',layKey=null,laySel=null;
 function renderQuests(m){const Q=m.quests;if(!Q)return;const k=JSON.stringify(Q);if(k===qKey)return;qKey=k;
   const done=Q.list.filter(x=>x.claimed).length,ready=Q.list.filter(x=>x.have>=x.need&&!x.claimed).length;
-  $('qInfo').textContent=`${done}/3`;
+  $('qInfo').innerHTML=`${done}/3${ready?` · <b style="color:var(--coin)">забрать!</b>`:''} ▾`;if(ready||(done>=3&&!Q.bonus))$('qCard').classList.remove('fold');
   $('qList').innerHTML=Q.list.map(x=>`<div class="qrow ${x.claimed?'done':''}"><div class="i"><b>${x.t}</b><div class="mini"><i style="width:${x.have/x.need*100}%"></i></div></div>${x.claimed?'<span>✅</span>':x.have>=x.need?`<button class="btn coin" data-q="${x.k}">+${fmt(Q.reward)} 🪙</button>`:`<span class="md">${x.have}/${x.need}</span>`}</div>`).join('')
    +(done>=3?(Q.bonus?'<div class="md" style="text-align:center">🎁 Бонус-сундук получен. Новые задания завтра!</div>':'<button class="btn coin" data-q="bonus" style="font-size:15px">🎁 Открыть бонус-сундук за все задания</button>'):'<div class="md">Выполни все 3 — получишь 🎁 сундук с подарком</div>');
   $('qList').querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{const j=await act('quest',{k:b.dataset.q});if(!j)return;haptic('success');
@@ -1098,18 +1123,17 @@ function flyCoins(from){const a=from.getBoundingClientRect(),b=$('coins').getBou
 let shownBank=null;
 function ctaPick(m){const unrev=HITS.find(h=>h.ok===1&&!h.rev);const Q=m.quests;const qr=Q&&Q.list.some(x=>x.have>=x.need&&!x.claimed);const e=Math.floor(m.energy);
   {const el=(Date.now()-syncedAt)/1000;if(m.wheel!=null&&m.wheel-el<=0)return['🎡 Крутить колесо','джекпот 60 💎 — вдруг повезёт',()=>spinWheel()];
-   const o=(m.orders||[]).find(x=>x.ready);if(o)return[`📦 Сдать заказ ${o.npc}`,`+${fmt(o.coins)} 🪙 и +${o.gems} 💎`,()=>{go('shop');setTimeout(()=>$('ordC').scrollIntoView({behavior:'smooth',block:'center'}),100);}];}
+   const o=unlocked(m,'orders')&&(m.orders||[]).find(x=>x.ready);if(o)return[`📦 Сдать заказ ${o.npc}`,`+${fmt(o.coins)} 🪙 и +${o.gems} 💎`,()=>{go('shop');setTimeout(()=>$('ordC').scrollIntoView({behavior:'smooth',block:'center'}),100);}];}
   if(ROOF&&ROOF.offers&&ROOF.offers.length)return[`🏠 ${ROOF.offers[0].name} предлагает крышу`,'посмотри и реши',()=>go('up','def')];
   if(m.rank&&m.rank.next&&m.rank.next.ready)return[`🎖 Получить звание «${m.rank.next.t}»`,'ты это заслужил, барыга',()=>doRankUp()];
   if(qr||(Q&&Q.list.every(x=>x.claimed)&&!Q.bonus))return['📋 Забери награду, ёпта','бабки сами себя не заберут',()=>{go('shop');setTimeout(()=>$('qCard').scrollIntoView({behavior:'smooth',block:'center'}),100);}];
-  if(m.stash>=Math.max(20,m.cap*.4))return[`💰 Забрать ${fmt(m.stash)} 🪙`,m.stash>=m.cap*.95?'касса забита — щас спиздят нахуй!':'пока не спиздили',()=>doCollect()];
+  if(m.stash>=Math.max(20,m.cap*.6))return[`💰 Забрать ${fmt(m.stash)} 🪙`,m.stash>=m.cap*.95?'касса забита — щас спиздят нахуй!':'пока не спиздили',()=>doCollect()];
   if(unrev&&e>=1)return[`😡 Отпиздить ${unrev.name}`,'месть: шанс +15%, добыча ×1.5',()=>raid('revenge',unrev.id)];
-  if(e>=1)return[`😈 Наехать · ⚡${e}/${m.e_max}`,'иди грабь лохов',()=>pickTarget()];
+  if(e>=m.e_max)return[`😈 Наехать · ⚡${e}/${m.e_max}`,'энергия полная — иди грабь лохов',()=>pickTarget()];
   if(m.daily_ready)return['🎁 Халява дня','забери, не тупи',()=>daily()];
   if(!(m.layout&&m.layout.length===2))return['🧠 Спрячь датчики','а то вынесут всё нахуй',()=>{go('up','def');}];
-  if(m.bank>=m.shop_cost)return[`🏪 Прокачать лавку → ур. ${m.lvl+1}`,'больше дохода и мест на витрине',()=>$('upShop').click()];
-  const nextE=Math.ceil((1-(m.energy-e))*m.e_regen);
-  return[`⚡ Энергия через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}`,(m.gifts||[]).length<m.slots&&m.bank>=150?'а пока — кейс открой, хули сидеть 📦':'жди, касса капает',()=>{if((m.gifts||[]).length<m.slots&&m.bank>=150)openCase('basic');else{$('collect').scrollIntoView({behavior:'smooth',block:'center'});}}];}
+  if(m.bank>=m.shop_cost&&!m.build)return[`🏪 Прокачать лавку → ур. ${m.lvl+1}`,'больше дохода и мест на витрине',()=>{go('up','shop');}];
+  return null;}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
   if(!j.ok){toast({money:'Бабла не хватает, нищеброд 😂',energy:'Сил нет, бро ⚡ Отдохни',shield:'Лавка под защитой, обломись',no_target:'Уже отпизжен, угомонись',auth_low:'Мало авторитета — иди грабь, сопляк',slots_full:'Витрина забита — продай хлам или качни лавку',no_gift:'Подарка уже нет, проебал',quest_not_ready:'Задание ещё не сделано, не пизди',repeat:'Ты его уже обнёс — дай лоху отдышаться, приходи через час (месть — можно)',building:'Прорабы заняты — дождись стройки или ускорь 💎',wheel_wait:'Колесо ещё не готово',no_order:'Заказ уже сгорел',order_items:'Не хватает вещей для заказа',no_build:'Ничего не строится',roof_own:'Это твой подопечный/крыша, не трогай',has_roof:'У него уже есть крыша',roof_max:'Больше 3 подопечных нельзя',no_offer:'Предложение уже неактуально',same_band:'Это свой, ты чё. Своих не грабим',in_band:'Ты уже в банде',bad_name:'Название хотя бы 2 буквы',band_full:'Банда забита, максимум 10',no_band:'Банды уже нет',album_no:'Набор ещё не собран',bad_price:'Цена от 10 до 1 000 000',lots_full:'Максимум 3 лота, сними что-нибудь',no_lot:'Лот уже купили, опоздал',own_lot:'Своё покупать? Ты чё',rank_no:'Рано, не всё выполнено',gems:'Кристаллов нет 💎',pass_no:'Рано ещё, не торопись',room_cap:'Сначала лавку качни',pay_down:'Оплата сдохла, попробуй позже',merge_no:'Нужно 3 одинаковых, считать умеешь?',expired:'Ты там уснул? Взлом сорвался'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
   apply(j);busy=false;if(j.tut_done){haptic('success');toast(`🎓 Шаг ${j.tut_done.step}/3 пройден! +${j.tut_done.reward} 🪙`);}return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
