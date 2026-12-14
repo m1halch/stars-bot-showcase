@@ -3,6 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: one-screen phone app — your stall on top, the big «НАЕХАТЬ» action in the middle, revenge list and district top below. Single dark street-market world at night. */
@@ -204,6 +205,117 @@ h2{font:800 15px var(--f-disp);margin:0}
 .up.ready{border-color:var(--coin)!important;box-shadow:0 0 12px rgba(255,207,74,.3)}
 .awrow{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel2);border-radius:14px;padding:10px 12px}.awrow>span{font-size:28px}.awrow.bad{border:1px solid rgba(255,95,126,.5)}.awrow.good{border:1px solid rgba(75,224,138,.4)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* ===== v23 COMIC THEME: бумага + толстые обводки + жёсткие тени (не «типичный ИИ-тёмный») ===== */
+:root{--bg:#f4e3b5;--panel:#fffaf0;--panel2:#fff1cc;--line:#16120c;--ink:#16120c;--dim:#6d5c3e;--coin:#d99a00;--up:#1c9a52;--down:#e23a3a;--hot:#ff6a1a;--vio:#7a3fe0;
+  --f-disp:'Rubik Mono One','Arial Black',sans-serif;--f-body:'Rubik',system-ui,sans-serif;--f-num:'Rubik',system-ui,sans-serif;color-scheme:light;--sh:3px 3px 0 #16120c;--sh2:5px 5px 0 #16120c}
+body{background-color:var(--bg)!important;background-image:radial-gradient(rgba(22,18,12,.13) 1.2px,transparent 1.3px)!important;background-size:14px 14px!important;color:var(--ink)}
+body::before{background:var(--bg)}
+h1{font-size:22px;letter-spacing:0;transform:rotate(-2deg);display:inline-block;background:#ffd23f;border:3px solid var(--line);box-shadow:var(--sh);padding:4px 10px 3px;border-radius:6px}
+h1 span{color:var(--down)}
+h2{font-size:13px;letter-spacing:.3px}
+.top{background:transparent!important}
+.card,.tg,.mem,.case,.rmrow,.qrow,.list li,.awrow,.prow .pl,.pc,.rank,.shield,.tut,.passh{border:3px solid var(--line)!important;border-radius:10px!important;box-shadow:var(--sh)!important;background:var(--panel)!important;color:var(--ink)}
+.card{box-shadow:var(--sh2)!important}
+.list li,.qrow,.rmrow,.tg{background:var(--panel2)!important;box-shadow:none!important;border-width:2px!important}
+.btn{border:3px solid var(--line)!important;border-radius:10px!important;box-shadow:var(--sh)!important;font-family:var(--f-body);font-weight:800;transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--line)!important}
+.btn.coin{background:#ffd23f!important;color:var(--ink)!important}
+.btn.sec{background:#fff!important;color:var(--ink)!important}
+.btn.brag{background:#3a86ff!important;color:#fff!important}
+.btn:disabled{opacity:.45;box-shadow:none!important}
+.up.ready{background:#fff3b0!important}
+.pill{background:#fff!important;border:3px solid var(--line)!important;box-shadow:var(--sh);border-radius:10px!important}
+.coins{color:var(--ink)!important;font-family:var(--f-disp);font-size:14px}
+.shopbtn{background:#fff!important;border:3px solid var(--line)!important;box-shadow:var(--sh);border-radius:10px!important;color:var(--ink)!important}
+.gemb{color:var(--vio)!important}
+.scene{border:3px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--sh2)!important}
+.sign{border-radius:6px}
+.shelf{background:rgba(255,255,255,.12)!important}
+.slot{background:#fffaf0!important;border:3px solid var(--line)!important;border-radius:8px!important;color:var(--ink)}
+.slot.empty{background:rgba(255,255,255,.35)!important;border-style:dashed!important}
+.r-r{background:#dcecff!important}.r-e{background:#eadcff!important}.r-l{background:#fff0b8!important;box-shadow:0 0 0 3px #ffd23f!important}.r-m{background:#ffd9c2!important;box-shadow:0 0 0 3px var(--hot)!important}
+.slot small{color:var(--ink)!important}
+.bar{height:14px;border:2px solid var(--line);background:#fff!important;border-radius:6px}
+.bar i{background:repeating-linear-gradient(45deg,#ffd23f 0 8px,#ffb703 8px 16px)!important}
+.raid{border:4px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--sh2)!important;background:var(--down)!important}
+.raid::before{display:none}
+.raid .t{font-family:var(--f-disp);text-shadow:3px 3px 0 var(--line);font-size:30px}
+.en i{border:2px solid var(--line);height:10px;background:#fff!important}.en i.on{background:#ffd23f!important}
+.cta{border:3px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--sh2)!important;background:#ffd23f!important;color:var(--ink)!important;animation:ctaw 2.4s ease-in-out infinite}
+.cta b{font-family:var(--f-disp);font-size:14px}
+@keyframes ctaw{0%,100%{transform:rotate(0)}48%{transform:rotate(0)}50%{transform:rotate(-1.2deg)}52%{transform:rotate(1.2deg)}54%{transform:rotate(0)}}
+.cta.idle{background:#fff!important}
+.tabs{background:#fffaf0!important;border-top:3px solid var(--line)!important;backdrop-filter:none}
+.tabs button{color:var(--dim)!important;font-weight:800}.tabs button.on{background:#ffd23f!important;color:var(--ink)!important;border:2px solid var(--line);box-shadow:2px 2px 0 var(--line)}
+.badge{border:2px solid var(--line)}
+.over{background:rgba(22,18,12,.55)!important}
+.over .box{background:var(--panel)!important;border:4px solid var(--line)!important;border-radius:12px!important;box-shadow:8px 8px 0 var(--line)!important;color:var(--ink)}
+.over h3{font-size:18px}
+.big{color:var(--ink)!important;-webkit-text-stroke:0;text-shadow:3px 3px 0 #ffd23f}
+.toast{background:#ffd23f!important;color:var(--ink)!important;border:3px solid var(--line);box-shadow:var(--sh)}
+.case{background:#fff!important}.case.gold{background:#ffe680!important}
+.case .ce{filter:drop-shadow(2px 2px 0 var(--line))}
+.mem{background:var(--panel)!important}.mem .av{background:#ffd23f!important;border:3px solid var(--line);border-radius:10px}
+.mem .eff{color:var(--up)}
+.crate{background:#fff1cc!important;border:3px solid var(--line)!important;border-radius:8px!important;box-shadow:var(--sh)}
+.crate.coin{background:#fff3b0!important}.crate.gift{background:#eadcff!important}.crate.siren{background:#ffc9c9!important}
+.lay button{background:#fff1cc!important;border:3px solid var(--line)!important;border-radius:8px!important}.lay button.on{background:#ffc9c9!important}
+.tut{background:#eadcff!important}.tstep{color:var(--vio)!important}
+.evb{border:3px solid var(--line);box-shadow:var(--sh);border-radius:10px}
+.rank{background:#fff!important}
+.shield{background:#d6f5e3!important;color:var(--up)!important}
+.pc.ready{background:#fff3b0!important}.prow.got .pl{background:#ffd23f!important;color:var(--ink)!important}
+.raidsc{border:3px solid var(--line)}
+.lock svg circle:first-child{stroke:#16120c}
+.chance,.num{font-family:var(--f-num)}
+.coins{white-space:nowrap;font-size:13px!important}.pill{padding:5px 9px!important}.gemb{white-space:nowrap;font-family:var(--f-body)!important;font-weight:800!important}
+.qrow .mini,.pb2,.up .pb{background:#fff!important;border:1.5px solid var(--line)}.qrow .mini i,.pb2 i,.up .pb i{background:var(--up)!important}
+h1{font-size:19px}
+.md{color:var(--dim)}
+.stars,.moon{opacity:1}
+
+/* ===== v25 STICKER-SKETCH: под рисованные стикеры ===== */
+:root{--bg:#dfe3e8;--panel:#ffffff;--panel2:#f3f5f8;--line:#1b1b1f;--ink:#1b1b1f;--dim:#5d6270;--coin:#c98a00;--up:#1f9a55;--down:#e0393b;--hot:#ff6a1a;--vio:#7a3fe0;
+  --f-disp:'Neucha','Comic Sans MS',cursive;--f-body:'Neucha','Comic Sans MS',cursive;--f-num:'Neucha','Comic Sans MS',cursive;
+  --hd:255px 14px 225px 14px/14px 225px 14px 255px;--sh:0 0 0 4px #fff,4px 5px 0 4px rgba(0,0,0,.18);--sh2:0 0 0 5px #fff,6px 7px 0 5px rgba(0,0,0,.18)}
+body{background-color:var(--bg)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")!important;background-size:auto!important;font-size:17px}
+h1{font:400 30px var(--f-disp)!important;background:#ffd23f;border:3px solid var(--line);border-radius:var(--hd);box-shadow:var(--sh);padding:2px 12px;transform:rotate(-3deg)}
+h2{font:400 21px var(--f-disp)!important;letter-spacing:0}
+.over h3{font:400 28px var(--f-disp)!important}
+.card,.tg,.mem,.case,.rmrow,.qrow,.list li,.awrow,.prow .pl,.pc,.rank,.shield,.tut,.passh,.scene,.over .box,.cta,.raid,.btn,.pill,.shopbtn,.evb,.toast,.slot,.crate,.lay button{border-radius:var(--hd)!important}
+.card,.scene,.over .box,.raid,.cta{box-shadow:var(--sh2)!important}
+.btn,.pill,.shopbtn,.toast,.evb,.case,.mem{box-shadow:var(--sh)!important}
+.btn{font:400 19px var(--f-body)!important;padding:9px 12px}
+.btn:active:not(:disabled){transform:translate(2px,3px) rotate(-1deg)}
+.up b{font-size:17px}.up small{font-size:14px}
+.md{font-size:15px}.list li{font-size:16px}
+.coins{font:400 20px var(--f-num)!important}
+.scene{background:linear-gradient(#cfe4f5 0%,#e9f2f8 62%,#c8b79a 63%,#b9a684 100%)!important}
+.scene .stars,.scene .moon{display:none}
+.sign{background:#fff!important;border:3px solid var(--line)!important;box-shadow:var(--sh)!important;border-radius:var(--hd)!important;transform:rotate(-2deg)}
+.sign b{font:400 24px var(--f-disp)!important;color:var(--ink)!important;text-shadow:none!important;animation:none}
+.sign.gold{background:#ffd23f!important}.sign.violet{background:#e3d3ff!important}
+.scene .sub{color:var(--ink)!important;font-size:16px}
+.shelf{background:rgba(255,255,255,.55)!important;border:3px solid var(--line)!important;border-radius:var(--hd)!important}
+.shelf-h{font:400 17px var(--f-disp)!important;color:var(--ink)!important}
+.shelf::after{background:#8a5a30!important}
+.raid{background:#ff5a4e!important}
+.raid .t{font:400 40px var(--f-disp)!important;text-shadow:3px 3px 0 var(--line)}
+.ninja img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.3))}
+.cta b{font:400 21px var(--f-disp)!important}
+.tabs button{font:400 14px var(--f-body)!important}
+.tstep{font:400 15px var(--f-disp)!important}.trow b{font:400 20px var(--f-disp)!important}
+.case b{font:400 20px var(--f-disp)!important}
+.mem b{font:400 21px var(--f-disp)!important}.mem .av{background:#fff3c4!important;border-radius:var(--hd)!important}
+.rar{font:400 18px var(--f-disp)!important}
+.big{font:400 46px var(--f-num)!important}
+.njw{position:relative;width:100%;height:100%;display:grid;place-items:center}.njw img{width:100%;height:100%;object-fit:contain}
+.nj-run img{animation:njrun .25s ease-in-out infinite}@keyframes njrun{50%{transform:translateY(-4px) rotate(-3deg)}}
+.nj-diz img{transform:rotate(-12deg);filter:grayscale(.3)}.njw .dz{position:absolute;top:-6px;font-size:28px;animation:spin 1s linear infinite}
+.nj-trap img{filter:grayscale(.5)}.njw .tp{position:absolute;bottom:-4px;font-size:40px}
+.fight{height:130px!important}
+.raidsc{background:linear-gradient(#cfe4f5,#e9f2f8 70%,#c8b79a 71%)!important}
+.lock svg circle:first-child{fill:#f3f5f8}
 </style>
 
 <div class="wrap">
@@ -261,7 +373,7 @@ h2{font:800 15px var(--f-disp);margin:0}
     </section>
 
     <section class="pane" data-pane="raid" hidden>
-      <button class="raid" id="raidBtn"><div class="ninja">🥷</div><div class="t">НАЕХАТЬ</div><div class="s" id="raidSub">Грабануть лавку · 1 ⚡</div><div class="en" id="en"></div></button>
+      <button class="raid" id="raidBtn"><div class="ninja"><img src="img/ninja.webp" alt="" draggable="false"></div><div class="t">НАЕХАТЬ</div><div class="s" id="raidSub">Грабануть лавку · 1 ⚡</div><div class="en" id="en"></div></button>
       <div class="md" style="text-align:center">Удачный наезд = монеты из кассы + подарок с витрины</div>
       <div class="card"><h2>😡 Тебя грабили</h2><ul class="list" id="hits"></ul></div>
       <div class="card"><h2>📰 Лента района</h2><ul class="list" id="feed"></ul></div>
@@ -432,7 +544,8 @@ function stallSVG_old(l){const O3=`stroke="${K}" stroke-width="4" stroke-linejoi
  else if(l===5){g=`<rect x="24" y="50" width="192" height="92" rx="6" fill="#3b2f6b" ${O3}/>${wins([36,64,92,120,148,176],62,20,18)}${wins([36,64,148,176],92,20,18)}<rect x="94" y="96" width="52" height="46" rx="4" fill="#7ad6ff" ${O3}/><path d="M120 96 L120 142" stroke="${K}" stroke-width="3"/><rect x="40" y="22" width="160" height="24" rx="8" fill="#2a2140" ${O3}/><text class="neon" x="120" y="39" text-anchor="middle" font-size="13" font-weight="900" font-family="Arial" fill="#ffd66b">МАРКЕТПЛЕЙС</text><path d="M52 22 L52 10 M188 22 L188 10" stroke="${K}" stroke-width="3"/><circle class="lamp" cx="52" cy="8" r="4" fill="#e2483d"/><circle class="lamp" cx="188" cy="8" r="4" fill="#e2483d"/>`;}
  else{g=`<rect x="70" y="56" width="100" height="86" fill="#c9bfa8" ${O3}/><rect x="36" y="40" width="40" height="102" fill="#d8cfb8" ${O3}/><rect x="164" y="40" width="40" height="102" fill="#d8cfb8" ${O3}/><path d="M36 40 l0 -10 h8 v6 h8 v-6 h8 v6 h8 v-6 h8 v10 Z M164 40 l0 -10 h8 v6 h8 v-6 h8 v6 h8 v-6 h8 v10 Z" fill="#d8cfb8" ${O3} stroke-width="3"/><path d="M70 56 l0 -10 h10 v6 h10 v-6 h10 v6 h10 v-6 h10 v6 h10 v-6 h10 v6 h10 v-6 v10 Z" fill="#c9bfa8" ${O3} stroke-width="3"/><path d="M100 142 L100 104 Q120 84 140 104 L140 142 Z" fill="#6b3f22" ${O3}/>${wins([48,176],62,16,22)}${wins([48,176,112],100,16,22)}<path d="M56 30 L56 4" stroke="${K}" stroke-width="3"/><path class="flag" d="M56 4 L80 10 L56 16 Z" fill="#e2483d" ${O3} stroke-width="2"/><path d="M184 30 L184 4" stroke="${K}" stroke-width="3"/><path class="flag" d="M184 4 L208 10 L184 16 Z" fill="#ffcf4a" ${O3} stroke-width="2"/><path d="M106 36 L102 24 L112 30 L120 20 L128 30 L138 24 L134 36 Z" fill="#ffcf4a" ${O3} stroke-width="3"/>`;}
  return `<svg class="ssv" viewBox="0 0 240 150"><ellipse cx="120" cy="144" rx="104" ry="7" fill="#000" opacity=".3"/>${g}</svg>`;}
-function ninjaSVG(mode){const run=mode==='run'||mode==='bag';
+function ninjaSVG(mode){return `<div class="njw nj-${mode}"><img src="img/ninja.webp" alt="" draggable="false">${mode==='diz'?'<span class="dz">💫</span>':''}${mode==='trap'?'<span class="tp">🪤</span>':''}</div>`;}
+function ninjaSVG_old(mode){const run=mode==='run'||mode==='bag';
  return `<svg class="nin" viewBox="0 0 100 100"><g ${OL}>
  ${mode==='diz'?`<g class="diz"><path d="M38 10 l2 4 4 1 -4 1 -2 4 -2 -4 -4 -1 4 -1z M62 10 l2 4 4 1 -4 1 -2 4 -2 -4 -4 -1 4 -1z" fill="#ffd93d" stroke-width="1.5"/></g>`:''}
  <path class="${run?'lg1':''}" d="M46 62 L40 88" stroke-width="9"/><path class="${run?'lg1':''}" d="M46 62 L40 88" stroke="#2a2438" stroke-width="5"/>
@@ -699,7 +812,7 @@ async function daily(){const m=live();if(!m||!m.daily_ready)return;
   $('dOk').onclick=async()=>{const j=await act('daily');$('over').hidden=true;if(j&&j.daily){haptic('success');toast(`🎁 +${fmt(j.daily.reward)} 🪙 · серия ${j.daily.streak}`);}};}
 $('invite').onclick=()=>{const myId=(TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||'';const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/flipnft_game_bot?start=ref_'+myId)+'&text='+encodeURIComponent('Заходи в Барыги 😈 по моей ссылке +100 монет на старт. Будем грабить лавки друг друга');try{TG.openTelegramLink(u);}catch(e){window.open(u);}};
 async function boot(){if(!TG){$('notg').hidden=false;$('coins').textContent='';return;}
-  try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#120f1c');TG.setBackgroundColor&&TG.setBackgroundColor('#120f1c');}catch(e){}
+  try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#dfe3e8');TG.setBackgroundColor&&TG.setBackgroundColor('#dfe3e8');}catch(e){}
   $('game').hidden=false;$('tabs').hidden=false;$('cta').hidden=false;await firstLoad();loadTop();setInterval(render,1000);setInterval(()=>{if(ME&&shownBank!==null&&Math.abs(shownBank-ME.bank)>=1)render();},120);setInterval(refresh,20000);setInterval(loadTop,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();loadTop();}});}
 boot();
