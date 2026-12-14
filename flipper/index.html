@@ -178,7 +178,7 @@ h2{font:800 15px var(--f-disp);margin:0}
 .chi{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transform-origin:50% 90%}
 .chi-gop{animation:cgop 3s ease-in-out infinite}@keyframes cgop{50%{transform:translateY(-3px) rotate(-1.5deg)}}
 .chi-babka{animation:cbab 1.6s ease-in-out infinite}@keyframes cbab{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-6deg) translateY(-2px)}80%{transform:rotate(4deg)}}
-.chi-cat{animation:ccat 2.2s ease-in-out infinite}@keyframes ccat{25%{transform:translateX(-2px) rotate(-2deg)}75%{transform:translateX(2px) rotate(2deg)}}
+.chi-cat,.chi-taxi,.chi-hacker{animation:ccat 2.2s ease-in-out infinite}.chi-dog{animation:cgop 3.6s ease-in-out infinite}.chi-cop,.chi-gypsy{animation:cgop 2.8s ease-in-out infinite}@keyframes ccat{25%{transform:translateX(-2px) rotate(-2deg)}75%{transform:translateX(2px) rotate(2deg)}}
 .mem.off .chi{filter:grayscale(1) brightness(.5);animation:none}
 .gimg{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .slot .gi{width:86%!important;height:78%!important}.slot.r-l .gimg,.slot.r-m .gimg{animation:bob 2s ease-in-out infinite}
@@ -666,7 +666,7 @@ whale:`<path class="spout" d="M56 30 Q50 10 40 8 M56 30 Q58 8 70 6 M56 30 L56 4"
 crown:`<circle class="glow" cx="50" cy="56" r="40" fill="#ffcf4a" opacity=".2"/><g class="bob" ${OL}><path d="M14 74 L10 30 L32 48 L50 20 L68 48 L90 30 L86 74 Z" fill="#ffcf4a"/><rect x="14" y="72" width="72" height="14" rx="4" fill="#f0b21a"/><circle cx="50" cy="56" r="7" fill="#e2483d"/><circle cx="28" cy="62" r="5" fill="#4aa3ff"/><circle cx="72" cy="62" r="5" fill="#5fbf4a"/><circle cx="10" cy="30" r="4" fill="#fff"/><circle cx="50" cy="20" r="4" fill="#fff"/><circle cx="90" cy="30" r="4" fill="#fff"/></g><path class="spk" d="M80 8 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff"/>`,
 moai:`<circle class="glow" cx="50" cy="54" r="44" fill="#ff8a3d" opacity=".25"/><g class="bob" ${OL}><path d="M28 94 L26 30 Q28 8 50 8 Q72 8 74 30 L72 94 Z" fill="#8e8aa0"/><path d="M26 34 L74 34 L72 44 L28 44 Z" fill="#76728a"/><path d="M34 46 L44 46 L44 52 L34 52 Z M56 46 L66 46 L66 52 L56 52 Z" fill="${K}"/><path d="M50 44 L46 70 L56 70 Z" fill="#9c98ae"/><path d="M38 80 L62 80" stroke-width="5"/><path d="M20 40 Q16 60 24 70" fill="none" stroke="#76728a" stroke-width="6"/><path d="M80 40 Q84 60 76 70" fill="none" stroke="#76728a" stroke-width="6"/><path d="M30 26 L70 26" stroke="#ff8a3d" stroke-width="3"/></g><path class="spk" d="M84 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffd0a0"/><path class="spk2" d="M12 74 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#e0c8ff"/>`
 };
-const GIMG=new Set(['bear','rose','beer','belyash','duck','frog','slipper','uni','ring','whale','crown','moai']);
+const GIMG=new Set(['bear','rose','beer','belyash','duck','frog','slipper','uni','ring','whale','crown','moai','seeds','shawarma','doshik','abibas','radio','iphone','chain','jacket','carpet','lada','toilet']);
 function giftSVG(k){if(GIMG.has(k))return `<img class="gimg gi-${k}" src="img/${k}.webp" alt="" draggable="false">`;return GA[k]?`<svg class="gsv" viewBox="0 0 100 100">${GA[k]}</svg>`:'';}
 const STIMG=['kiosk','tent','brick','reseller','boutique','boutique','boutique'];
 function stallSVG(l){return `<img class="stimg" src="img/${STIMG[Math.max(0,Math.min(6,l))]}.webp" alt="" draggable="false">`;}
@@ -765,11 +765,11 @@ function giftInfo(id){const g=(ME.gifts||[]).find(x=>x.id===id);if(!g)return;
     $('overBox').querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{$('mkPrice').value=b.dataset.pv;});
     $('mkNo').onclick=()=>{$('over').hidden=true;};
     $('mkGo').onclick=async()=>{const pr=Math.floor(+$('mkPrice').value||0);const j=await act('m_list',{id,price:pr});if(j&&j.listed){haptic('success');$('over').hidden=true;toast(`🛒 Выставил за ${fmt(pr)} 🪙. Ждём покупателя`);}};};
-  if($('gMerge'))$('gMerge').onclick=async()=>{$('overBox').innerHTML='<h3>🔮 Сливаем…</h3><div class="roll" id="roll"></div>';const all=Object.keys(GA);let i=0;const iv=setInterval(()=>{$('roll')&&($('roll').innerHTML=giftSVG(all[i++%all.length]));},90);
+  if($('gMerge'))$('gMerge').onclick=async()=>{$('overBox').innerHTML='<h3>🔮 Сливаем…</h3><div class="roll" id="roll"></div>';const all=[...GIMG];let i=0;const iv=setInterval(()=>{$('roll')&&($('roll').innerHTML=giftSVG(all[i++%all.length]));},90);
     const [j]=await Promise.all([act('merge',{k:g.k}),new Promise(r=>setTimeout(r,1500))]);clearInterval(iv);if(!j||!j.merged){$('over').hidden=true;return;}const n=j.merged;haptic('success');
     $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[n.r]}">${RAR[n.r].toUpperCase()}!</div><div class="gbig">${giftSVG(n.k)}</div><h3>${n.n}</h3><div>+${n.inc} 🪙/час</div><button class="btn coin" id="cOk">Круто</button>`;$('cOk').onclick=()=>{$('over').hidden=true;};};
   $('gSell').onclick=async()=>{$('gSell').textContent='Точно? Нажми ещё раз';$('gSell').onclick=async()=>{const j=await act('sell',{id});$('over').hidden=true;if(j){haptic('success');toast(`Продано: +${fmt(j.sold)} 🪙`);}};};}
-async function openCase(kind){if(busy)return;const all=Object.keys(GA);
+async function openCase(kind){if(busy)return;const all=[...GIMG];
   $('overBox').innerHTML=`<h3>${kind==='elite'?'💎 Элитный кейс':'📦 Кейс'}</h3><div class="roll" id="roll">🎁</div><div class="md">Крутим…</div>`;$('over').hidden=false;
   let i=0;const iv=setInterval(()=>{$('roll')&&($('roll').innerHTML=giftSVG(all[i++%all.length]));haptic('light');},90);
   const [j]=await Promise.all([act('case',{case:kind}),new Promise(r=>setTimeout(r,1600))]);clearInterval(iv);
@@ -788,7 +788,7 @@ let gangKey='';
 function renderGang(m){if(!m.gang)return;$('authL').textContent=m.auth;$('authCap').textContent=m.gang_cap;
   $('authX').textContent=`${m.xp} / ${m.auth_to} опыта`;$('authBar').style.width=Math.min(100,(m.xp-m.auth_from)/Math.max(1,m.auth_to-m.auth_from)*100)+'%';
   const k=JSON.stringify(m.gang)+m.gang_cap+'|'+Math.floor(m.bank/10);if(k===gangKey)return;gangKey=k;
-  const eff={gop:l=>`+${(l*1.5).toFixed(1)}% шанс`,babka:l=>`−${(l*1.5).toFixed(1)}% врагам`,cat:l=>`+${l*4}% добыча`};
+  const eff={gop:l=>`+${(l*1.5).toFixed(1)}% шанс`,babka:l=>`−${(l*1.5).toFixed(1)}% врагам`,cat:l=>`+${l*4}% добыча`,hacker:l=>`стрелка −${Math.min(50,l*3)}%`,dog:l=>`касса −${Math.min(60,l*3)}% ворам`,cop:l=>`штраф +${l*10}%`,gypsy:l=>`⚡ +${l*5}% быстрее`,taxi:l=>`тревога −${Math.min(100,l*3)}%`};
   $('gangList').innerHTML=m.gang.map(g=>{const capd=g.lvl>=m.gang_cap;return `<div class="mem ${g.lvl?'':'off'}"><div class="av">${CHIMG[g.k]?`<img class="chi chi-${g.k}" src="${CHIMG[g.k]}" alt="">`:(CHARS[g.k]||g.e)}${g.lvl?`<i>${g.lvl}</i>`:''}</div><div class="i"><b>${g.n}</b><small>${g.d}</small>${g.lvl?`<span class="eff">${eff[g.k](g.lvl)}</span>`:'<small>ещё не в банде</small>'}</div><button class="btn ${g.lvl?'sec':'coin'}" data-up="${g.k}" ${capd||m.bank<g.cost?'disabled':''}>${capd?'🔒 нужен авторитет':(g.lvl?'Качать':'Нанять')+'<br>'+fmt(g.cost)+' 🪙'}</button></div>`;}).join('');
   $('gangList').querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const j=await act('gang',{who:b.dataset.up});if(j&&j.gang_up){haptic('success');const g=j.me.gang.find(x=>x.k===j.gang_up.who);toast(`${g.e} ${g.n} ур. ${g.lvl}!`);}});}
 const TUT=[['💰','Слышь, братан…','*ик* …Это твой ларёк, понял? Касса уже накапала бабла. Жми «Забрать выручку», пока какой-нибудь хуесос не спиздил 🍺','collect','Где касса, бля?'],['😈','Во, красава!','Теперь пиздуй на «Наезд»: выбираешь лавку лоха, вскрываешь замок и тащишь из ящиков всё, что не приколочено. Только на сирену не наступи, долбоёб 😂','raid','Куда жать, ёпта?'],['🧠','Ну ты барыга, ёпта!','Последнее: спрячь у себя 2 датчика в ящиках. Полезет кто — спалится нахуй, а ты поржёшь. Всё, я за пивом 🍻','lay','Покажи, где']];
@@ -832,7 +832,7 @@ function renderPass(m){const P=m.pass;if(!P)return;$('gemN').textContent=fmt(m.g
   $('pList').querySelectorAll('[data-pl]').forEach(b=>b.onclick=async()=>{const j=await act('pass_claim',{l:+b.dataset.pl,prem:b.dataset.pp==='1'});if(!j)return;haptic('success');
     const r=j.pass_got;if(r.gift){const g=j.case;$('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)}</div><h3>${g.n}</h3><div>Награда пропуска · +${g.inc} 🪙/час</div><button class="btn coin" id="cOk">Круто</button>`;$('over').hidden=false;confetti();sfx('win');$('cOk').onclick=()=>{$('over').hidden=true;};}
     else{sfx('coin');toast(r.gems?`+${r.gems} 💎`:`+${fmt(r.coins)} 🪙`);}});}
-const CHIMG={gop:'img/gop.webp',babka:'img/babka.webp',cat:'img/cat.webp'};
+const CHIMG={gop:'img/gop.webp',babka:'img/babka.webp',cat:'img/cat.webp',hacker:'img/hacker.webp',dog:'img/dog.webp',cop:'img/cop.webp',gypsy:'img/gypsy.webp',taxi:'img/taxi.webp'};
 let rankKey=null;
 function renderRank(m){const R=m.rank;if(!R)return;const k=JSON.stringify(R);if(k===rankKey)return;rankKey=k;const el=$('rankC');el.hidden=false;
   if(!R.next){el.innerHTML=`<div class="row"><h2>${R.e} Ты — ${R.t}</h2></div><div class="md">Высшее звание. Теперь стань самым богатым и забери 👑 корону Короля района!</div>`;return;}
@@ -926,7 +926,7 @@ function lockGame(L){return new Promise(done=>{
 const CRATE=`<svg viewBox="0 0 100 100" class="gsv"><g stroke="#1a1230" stroke-width="4" stroke-linejoin="round"><rect x="14" y="30" width="72" height="56" rx="6" fill="#b07a45"/><rect x="10" y="22" width="80" height="16" rx="5" fill="#c98f55"/><path d="M14 48 L86 48 M14 68 L86 68" stroke="#8a5a30"/><path d="M30 38 L30 86 M70 38 L70 86" stroke="#8a5a30"/><rect x="42" y="40" width="16" height="12" rx="3" fill="#ffcf4a"/></g></svg>`;
 function insideGame(L,hits){return new Promise(done=>{
   const items=L.crates,opened=[];const peek=hits>=3?items.findIndex(x=>x.t==='siren'):-1;
-  let alarm={1:40,2:20,3:5}[hits]||40,take=0,gift=false,fin=false;
+  let alarm=({1:40,2:20,3:5}[hits]||40)*(L.alarm0??1),take=0,gift=false,fin=false;
   $('overBox').innerHTML=`<h3>🥷 Ты внутри, тихо бля!</h3><div class="md">Открывай ящики. Каждый шумит — тревога растёт. Успей свалить до 100%!</div>${L.custom?'<div class="md" style="color:var(--hot)">🧠 Хозяин сам спрятал датчики — угадай где</div>':''}${peek>=0?'<div class="md" style="color:var(--up)">👁 Идеальный взлом: один датчик видно</div>':''}
   <div class="row"><span class="md">🚨 Тревога</span><b class="num" id="alT"></b></div><div class="bar"><i id="alB" style="background:linear-gradient(90deg,#ffcf4a,#ff5f7e)"></i></div>
   <div class="crates" id="crates">${items.map((_,i)=>`<button class="crate${i===peek?' peek':''}" data-i="${i}">${CRATE}${i===peek?'<b class="eye">🚨</b>':''}</button>`).join('')}</div>
