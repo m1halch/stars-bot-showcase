@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body)
   background-image:radial-gradient(circle at 15% -10%,#3a1f55 0,transparent 55%),radial-gradient(circle at 110% 40%,#3a1a14 0,transparent 45%);background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .wrap{max-width:520px;margin:0 auto;padding-block:14px 40px;display:flex;flex-direction:column;gap:12px}
+.beta{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:6px;font-size:10px;letter-spacing:.06em;vertical-align:middle;background:#ff5a3c22;color:#ff7a5c;border:1px solid #ff7a5c66;font-family:system-ui,sans-serif;font-weight:700;cursor:pointer}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font:800 24px/1 var(--f-disp);margin:0;letter-spacing:.5px}
 h1 span{color:var(--hot)}
@@ -474,7 +475,7 @@ body.nocta .wrap{padding-bottom:100px!important}
 </style>
 
 <div class="wrap">
-  <div class="top"><h1>БАРЫ<span>ГИ</span></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="musBtn">🎵</button><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn gemb" id="shopBtn">💎 <span id="gemN">0</span></button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
+  <div class="top"><h1>БАРЫ<span>ГИ</span><b class="beta" id="betaTag">БЕТА</b></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="musBtn">🎵</button><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn gemb" id="shopBtn">💎 <span id="gemN">0</span></button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
 
   <div id="notg" class="notg" hidden><b>Открой игру через бота</b><p class="md">Барыги — игра с друзьями: открой @barygi_game_bot в Telegram и нажми «Играть».</p></div>
 
@@ -1268,5 +1269,7 @@ async function boot(){if(!TG){$('notg').hidden=false;$('coins').textContent='';r
   $('game').hidden=false;$('tabs').hidden=false;$('cta').hidden=false;await firstLoad();loadTop();setInterval(render,1000);setInterval(()=>{if(ME&&shownBank!==null&&Math.abs(shownBank-ME.bank)>=1)render();},120);setInterval(refresh,20000);setInterval(loadTop,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();loadTop();}});}
 boot();
+
+document.getElementById('betaTag')?.addEventListener('click',e=>{e.stopPropagation();$('overBox').innerHTML=`<h3>🧪 Это бета, братан</h3><div class="md" style="text-align:left;line-height:1.5">Играют пока свои. Баланс, цены и прокачка ещё будут меняться.<br><br>Перед нормальным запуском будет <b>один вайп</b>:<br>• всё купленное за ⭐ — <b>останется</b><br>• всем бетатестерам — значок <b>👑 Основатель района</b><br><br>Нашёл баг — пиши в бота, за годный дадим 💎</div><button class="btn" id="betaOk" style="margin-top:12px;width:100%">Понял</button>`;$('over').hidden=false;$('betaOk').onclick=()=>{$('over').hidden=true;};});
 </script>
 </html>
