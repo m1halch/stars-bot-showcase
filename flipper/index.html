@@ -446,6 +446,22 @@ h1 span{color:#d6281f!important}
 .oit{width:56px;display:flex;flex-direction:column;align-items:center;opacity:.55}.oit.ok{opacity:1}.oit .gimg,.oit .gsv{width:48px;height:48px}.oit small{font:400 13px var(--f-num)}.oit.ok small{color:var(--up)}
 .orw{margin-left:auto;text-align:right;font:400 16px var(--f-num);color:var(--coin)}
 .wheelw{position:relative;width:260px;height:260px;margin:0 auto}.wheelw svg{width:100%;height:100%}.wptr{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:30px;color:var(--coin);z-index:2;text-shadow:0 2px 0 #000}
+.ticker{overflow:hidden;white-space:nowrap;background:#17151b;border:2px solid var(--line);border-radius:10px;padding:5px 0;font-size:14px;position:relative}
+.ticker::before{content:"📺 РАЙОН";position:absolute;left:0;top:0;bottom:0;z-index:2;background:#d8392f;color:#fff;font:400 13px var(--f-disp);padding:6px 8px;display:flex;align-items:center}
+.tk{display:inline-block;padding-left:100%;animation:tick 30s linear infinite}.tk span{margin:0 10px;color:var(--ink)}.tk i{color:var(--dim);font-style:normal;font-size:12px}.tk b{color:var(--coin)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.crew{position:absolute;inset:0;pointer-events:none;z-index:3}
+.cm{position:absolute;width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));animation:cmb 2.8s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes cmb{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+.cm-babka{animation:cbab 1.6s ease-in-out infinite}.cm-dog{animation:cmb 4s ease-in-out infinite}.cm-cat{animation:cwalk 7s ease-in-out infinite}
+@keyframes cwalk{0%,100%{transform:translateX(0) scaleX(1)}45%{transform:translateX(26px) scaleX(1)}50%{transform:translateX(26px) scaleX(-1)}95%{transform:translateX(0) scaleX(-1)}}
+.stall{position:relative;z-index:2}
+.richc{position:absolute;left:50%;top:10px;width:0;height:0;z-index:3}.richc.on::before,.richc.on::after{content:"🪙";position:absolute;font-size:20px;animation:rc 1.8s ease-in infinite}
+.richc.on::after{animation-delay:.9s;left:30px}.richc.on::before{left:-40px}
+@keyframes rc{0%{transform:translateY(20px);opacity:0}30%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.tauntw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tbtn{border:2px solid var(--line);border-radius:var(--hd);background:var(--panel2);color:var(--ink);font:400 15px var(--f-body);padding:7px 6px;cursor:pointer}
+.tbtn.sent{background:var(--coin);color:#1b1406}.tbtn:disabled:not(.sent){opacity:.4}
 </style>
 
 <div class="wrap">
@@ -453,6 +469,7 @@ h1 span{color:#d6281f!important}
 
   <div id="notg" class="notg" hidden><b>Открой игру через бота</b><p class="md">Барыги — игра с друзьями: открой @barygi_game_bot в Telegram и нажми «Играть».</p></div>
 
+  <div class="ticker" id="ticker" hidden><div class="tk" id="tkIn"></div></div>
   <div class="evb" id="evb" hidden></div>
   <div class="rank" id="rank" hidden></div>
   <div id="game" hidden>
@@ -464,7 +481,7 @@ h1 span{color:#d6281f!important}
         <div class="stars"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="sun"></div>
         <div class="sign"><b id="shopName">Ларёк на барахолке</b></div>
         <div class="md sub" id="shopSub">Ур. 1 · 20 🪙/час</div>
-        <div class="stallw"><span class="stall" id="stall">🛖</span><div class="floaters" id="floaters"></div></div>
+        <div class="stallw" id="stallw"><div class="crew" id="crew"></div><span class="stall" id="stall">🛖</span><div class="floaters" id="floaters"></div><div class="richc" id="richc"></div></div>
         <div class="shelf"><div class="shelf-h"><span>🎁 Витрина <span id="vitN"></span></span><span class="num" style="color:var(--coin)" id="vitInc"></span></div><div class="vit" id="vit"></div></div>
       </div>
       <div class="card till">
@@ -750,7 +767,7 @@ function render(){const m=live();if(!m)return;
   [['upShop',m.shop_cost],['upGuard',m.guard_cost]].forEach(([id,cost])=>{const b=$(id);let pb=b.querySelector('.pb');if(!pb){pb=document.createElement('span');pb.className='pb';pb.innerHTML='<i></i>';b.appendChild(pb);}pb.firstChild.style.width=Math.min(100,m.bank/cost*100)+'%';b.classList.toggle('ready',m.bank>=cost);});
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(6,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
   const bb=m.boost>0;$('shopSub').textContent=`Ур. ${m.lvl} · доход: 🏪 ${fmt(m.income-(m.gifts||[]).reduce((a,x)=>a+x.inc,0))}${bb?' 🚀×2':''} + 🎁 ${fmt((m.gifts||[]).reduce((a,x)=>a+x.inc,0))} = ${fmt(m.income)} 🪙/ч`;
-  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);renderPass(m);renderRank(m);renderHooks(m);
+  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);renderPass(m);renderRank(m);renderHooks(m);renderCrew(m);
   document.querySelector('.sign').classList.toggle('gold',m.skin==='gold');document.querySelector('.sign').classList.toggle('violet',m.skin==='violet');
   if(lastAuth&&m.auth>lastAuth){haptic('success');confetti();sfx('win');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
@@ -1011,6 +1028,14 @@ async function spinWheel(){if(wheelBusy)return;const m=live();if(!m||m.wheel>((D
     $('wres').innerHTML=`${r.g?`<div class="gbig">${giftSVG(r.g.k)}</div>`:''}<div class="big" style="font-size:30px">${r.t}</div>${!r.jp&&(r.i===6||r.i===0)?'<div class="md">Бля, чуть-чуть до джекпота не дотянул 😩 Через 4 часа ещё</div>':'<div class="md">Следующий раз — через 4 часа</div>'}<button class="btn coin" id="wOk">Забрать</button>`;
     $('wOk').onclick=()=>{$('over').hidden=true;};wheelBusy=false;},4400);}
 $('wheelBtn').onclick=()=>spinWheel();
+let TAUNTS=[],NEWS=[],tkKey='',crewKey='';
+function renderTicker(){const el=$('ticker');if(!NEWS.length){el.hidden=true;return;}const k=NEWS.map(x=>x.t).join('|');if(k===tkKey)return;tkKey=k;el.hidden=false;
+  const txt=NEWS.map(x=>`<span>${x.t.replace(/[<>&]/g,'')} <i>${x.ago<3600?Math.max(1,Math.round(x.ago/60))+' мин':Math.round(x.ago/3600)+' ч'}</i></span>`).join('<b>•</b>');
+  $('tkIn').innerHTML=txt+'<b>•</b>'+txt;$('tkIn').style.animationDuration=Math.max(20,NEWS.length*7)+'s';}
+const CREWPOS={gop:[0,0],babka:[80,0],cat:[13,2],hacker:[68,4],dog:[-3,14],cop:[89,10],gypsy:[24,8],taxi:[57,10]};
+function renderCrew(m){const g=(m.gang||[]).filter(x=>x.lvl>0&&CHIMG[x.k]);const k=g.map(x=>x.k).join(',');
+  $('richc').classList.toggle('on',m.stash>=m.cap*.9);if(k===crewKey)return;crewKey=k;
+  $('crew').innerHTML=g.map((x,i)=>{const p=CREWPOS[x.k]||[i*12,0];return `<img class="cm cm-${x.k}" src="${CHIMG[x.k]}" style="left:${p[0]}%;bottom:${p[1]}px;animation-delay:-${i*0.7}s" alt="">`;}).join('');}
 let upSeen=0,ROOF=null,roofKey=null,roofGot=0;
 function renderRoof(){const R=ROOF;if(!R||!$('roofC'))return;const k=JSON.stringify([R.my,R.clients,R.offers]);
   if(R.got>0&&R.got!==roofGot){roofGot=R.got;toast(`🏠 Подопечные отстегнули тебе ${fmt(R.got)} 🪙`);sfx('coin');}
@@ -1048,7 +1073,7 @@ function renderHits(){const nb=HITS.filter(h=>h.ok===1&&!h.rev).length;$('badge'
   $('hits').querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>raid('revenge',+b.dataset.rev));}
 async function loadTop(){try{const t=await api('top');{const i=t.top.findIndex(r=>r.me);if(i>=0){const el=$('rank');el.hidden=false;el.innerHTML=i===0?`🏆 Ты <b>#1</b> в районе — держись, на тебя охотятся 😈`:`🏆 Ты <b>#${i+1}</b> из ${t.total} · до #${i} <b>${t.top[i-1].name.replace(/[<>&]/g,'')}</b> осталось <b>${fmt(t.top[i-1].cap-t.top[i].cap)} 🪙</b>`;el.onclick=()=>go('top');}}$('top').innerHTML=t.top.map((r,i)=>`<li class="${r.me?'me':'tap'}" ${r.me?'':`data-u="${r.uid}"`}><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n"><span title="${r.rt||''}">${r.re||''}</span> ${r.name.replace(/[<>&]/g,'')}${r.me?' (ты)':''} ${r.best||''}</span><span class="md">ур.${r.lvl}</span><b class="num" style="color:var(--coin)">${fmt(r.cap)}</b>${r.me?'':'<span class="md">›</span>'}</li>`).join('')||'<li class="empty">Пусто</li>';
   $('top').querySelectorAll('[data-u]').forEach(li=>li.onclick=()=>spy(+li.dataset.u));}catch(e){}}
-function apply(j){if(!j||!j.ok)return false;ME=j.me;if(j.roof){ROOF=j.roof;renderRoof();}HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
+function apply(j){if(!j||!j.ok)return false;ME=j.me;if(j.taunts)TAUNTS=j.taunts;if(j.news){NEWS=j.news;renderTicker();}if(j.roof){ROOF=j.roof;renderRoof();}HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
 async function refresh(){try{apply(await api('state'));}catch(e){}}
 async function firstLoad(){let j=null;try{j=await api('state',{first:1});apply(j);}catch(e){}
   if(j&&j.away&&(j.away.earned>5||j.away.robbed.length||j.away.blocked.length))showAway(j.away);else daily();}
@@ -1138,9 +1163,9 @@ async function raid(kind,id,target,tl){if(busy)return;const m=live();if(!m||m.en
   haptic(r.ok?'success':'error');
   if(r.trap){$('overBox').innerHTML=`<h3>🪤 Попался, лошара!</h3><div class="fight" style="width:120px;margin:0 auto">${ninjaSVG('trap')}</div><div>У <b>${r.target.replace(/[<>&]/g,'')}</b> стоял капкан. Ты попался!</div><div class="big" style="color:var(--down)">−${fmt(r.fine)} 🪙</div><div class="md">и ещё −1 ⚡. Хозяин уже ржёт с тебя 😂</div><button class="btn coin" id="ok">Другая цель</button><button class="btn sec" id="ok2">Хватит</button>`;
     $('ok').onclick=()=>{$('over').hidden=true;pickTarget();};$('ok2').onclick=()=>{$('over').hidden=true;};return;}
-  $('overBox').innerHTML=r.ok?`<h3>💰 Красава, вынес!</h3><div class="fight" id="winF" style="position:relative;width:120px;margin:0 auto">${ninjaSVG('bag')}</div><div>Ты ${r.rev?'отомстил и ':''}ограбил <b>${r.target.replace(/[<>&]/g,'')}</b></div><div class="big">+${fmt(r.loot)} 🪙${r.x2?' <span class="x2">×2 🔥</span>':''}</div>${r.gift?`<div class="gbig">${giftSVG(r.gift.k)||r.gift.e}</div><div>и утащил <b style="color:${RCOL[r.gift.r]}">${r.gift.n}</b>${r.fenced?` — витрина полная, сбыл за ${fmt(r.fenced)} 🪙`:' себе на витрину!'}</div>`:''}${r.real?'<div class="md">Ему уже прилетело уведомление, пусть бесится 😈</div>':''}<button class="btn brag" id="brag">📤 Похвастаться в чате</button><button class="btn coin" id="ok">Ещё наезд</button><button class="btn sec" id="ok2">Хватит</button>`
+  $('overBox').innerHTML=r.ok?`<h3>💰 Красава, вынес!</h3><div class="fight" id="winF" style="position:relative;width:120px;margin:0 auto">${ninjaSVG('bag')}</div><div>Ты ${r.rev?'отомстил и ':''}ограбил <b>${r.target.replace(/[<>&]/g,'')}</b></div><div class="big">+${fmt(r.loot)} 🪙${r.x2?' <span class="x2">×2 🔥</span>':''}</div>${r.gift?`<div class="gbig">${giftSVG(r.gift.k)||r.gift.e}</div><div>и утащил <b style="color:${RCOL[r.gift.r]}">${r.gift.n}</b>${r.fenced?` — витрина полная, сбыл за ${fmt(r.fenced)} 🪙`:' себе на витрину!'}</div>`:''}${r.real?'<div class="md">Ему уже прилетело уведомление, пусть бесится 😈</div>':''}${r.real&&r.rid?`<div class="md">Подколоть лоха (придёт ему в личку):</div><div class="tauntw">${TAUNTS.map((x,i)=>`<button class="tbtn" data-tn="${i}">${x}</button>`).join("")}</div>`:""}<button class="btn brag" id="brag">📤 Похвастаться в чате</button><button class="btn coin" id="ok">Ещё наезд</button><button class="btn sec" id="ok2">Хватит</button>`
     :`<h3>${r.caught?'🚨 Спалили, бля!':'🛡 Отпиздили!'}</h3><div class="fight" style="width:120px;margin:0 auto">${ninjaSVG('diz')}</div><div>Охрана <b>${r.target.replace(/[<>&]/g,'')}</b> (ур. ${r.guard}) дала тебе пизды</div><div class="md">${r.caught?'Тревога дошла до 100% — всё награбленное пришлось бросить. В следующий раз вали раньше 😅':r.hits===0?'Ни один замок не поддался. Сильнее охрана — уже зона и быстрее стрелка. Гопник расширяет зону.':'Шанс был '+Math.round(r.chance*100)+'%'}</div><button class="btn coin" id="ok">Попробовать ещё</button><button class="btn sec" id="ok2">Хватит</button>`;
-  if(r.ok&&$('winF')){coinBurst($('winF'),18);sfx('win');confetti();}if($('brag'))$('brag').onclick=()=>brag('raid');
+  if(r.ok&&$('winF')){coinBurst($('winF'),18);sfx('win');confetti();}if($('brag'))$('brag').onclick=()=>brag('raid');$('overBox').querySelectorAll('[data-tn]').forEach(b=>b.onclick=async()=>{const t=await act('taunt',{rid:r.rid,k:+b.dataset.tn});$('overBox').querySelectorAll('[data-tn]').forEach(x=>x.disabled=true);if(t&&t.taunted){b.classList.add('sent');haptic('success');sfx('pop');toast('😈 Подкол улетел. Пусть бесится');}});
   $('ok').onclick=()=>{$('over').hidden=true;pickTarget();};$('ok2').onclick=()=>{$('over').hidden=true;loadTop();};}
 async function doCollect(){const j=await act('collect');if(j){haptic('success');flyCoins($('collect'));floatCoins(j.got);toast(`+${fmt(j.got)} 🪙 в кошелёк`);loadTop();}return j;}
 $('collect').onclick=()=>doCollect();
