@@ -413,6 +413,10 @@ h1 span{color:#d6281f!important}
 .rankc{border-color:var(--coin)!important}
 .rreq{display:flex;flex-direction:column;gap:4px}.rreq>div{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--dim)}.rreq>div.ok{color:var(--ink)}
 .rreq .n{flex:1}.rreq b{font:400 15px var(--f-num);color:var(--coin)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:4;padding:4px 0}
+.seg button{border:3px solid var(--line);border-radius:var(--hd);background:var(--panel2);color:var(--dim);font:400 15px var(--f-body);padding:8px 2px;cursor:pointer;box-shadow:var(--sh)}
+.seg button.on{background:var(--coin);color:#1b1406}
+.sec{display:flex;flex-direction:column;gap:12px;animation:pin .25s}
 </style>
 
 <div class="wrap">
@@ -444,12 +448,11 @@ h1 span{color:#d6281f!important}
         <button class="case" id="caseB"><span class="ce">📦</span><b>Кейс</b><small id="cbP">150 🪙</small><em>обычные · редкие</em></button>
         <button class="case gold" id="caseE"><span class="ce">💎</span><b>Элитный</b><small id="ceP">900 🪙</small><em>шанс легенды</em></button>
       </div>
-      <div class="card">
-        <div class="row"><h2>🧠 Твоя защита</h2><span class="md" id="layInfo"></span></div>
-        <div class="md">Спрячь 2 🚨 датчика в своих ящиках. Вор, который на них наступит, уйдёт ни с чем — и тебе придёт уведомление 😏</div>
-        <div class="lay" id="lay"></div>
-      </div>
-      <div class="card">
+    </section>
+
+    <section class="pane" data-pane="up" hidden>
+      <div class="seg" id="seg"><button data-seg="shop" class="on">🏪 Лавка</button><button data-seg="rooms">🏗 Комнаты</button><button data-seg="gang">🥷 Банда</button><button data-seg="def">🧠 Защита</button></div>
+      <div class="sec" data-sec="shop"><div class="card">
         <h2>🔧 Прокачка</h2>
         <div class="btns">
           <button class="btn sec up" id="upShop"><b>🏪 Лавка</b><small id="upShopC">160 🪙</small></button>
@@ -458,16 +461,22 @@ h1 span{color:#d6281f!important}
         <button class="btn sec up" id="trap"><b>🪤 Капкан · стоит <span id="trN">0</span>/3</b><small id="trapC">— 🪙</small></button>
         <div class="md">Лавка — больше дохода и мест на витрине. Охрана — сложнее ограбить. Капкан — вор платит штраф тебе.</div>
       </div>
-      <div class="card"><div class="row"><h2>🏗 Комнаты лавки</h2><span class="md">макс. ур. = ур. лавки</span></div><div id="roomList" style="display:flex;flex-direction:column;gap:8px"></div></div>
-    </section>
-
-    <section class="pane" data-pane="gang" hidden>
+      </div>
+      <div class="sec" data-sec="rooms" hidden><div class="card"><div class="row"><h2>🏗 Комнаты лавки</h2><span class="md">макс. ур. = ур. лавки</span></div><div id="roomList" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
+      <div class="sec" data-sec="gang" hidden>
       <div class="card auth">
         <div class="row"><h2>👑 Авторитет · ур. <span id="authL">1</span></h2><span class="num md" id="authX"></span></div>
         <div class="bar"><i id="authBar" style="background:linear-gradient(90deg,var(--vio),#ff4fa3)"></i></div>
         <div class="md">Опыт за наезды: победа +12, неудача +4, отбился от вора +5, кейс +3. Банду можно качать до ур. <b id="authCap">3</b></div>
       </div>
       <div id="gangList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+      <div class="sec" data-sec="def" hidden>      <div class="card">
+        <div class="row"><h2>🧠 Твоя защита</h2><span class="md" id="layInfo"></span></div>
+        <div class="md">Спрячь 2 🚨 датчика в своих ящиках. Вор, который на них наступит, уйдёт ни с чем — и тебе придёт уведомление 😏</div>
+        <div class="lay" id="lay"></div>
+      </div>
+      </div>
     </section>
 
     <section class="pane" data-pane="raid" hidden>
@@ -494,7 +503,7 @@ h1 span{color:#d6281f!important}
 <button class="cta" id="cta" hidden><b id="ctaT"></b><small id="ctaS"></small></button>
 <nav class="tabs" id="tabs" hidden>
   <button data-go="shop" class="on"><span>🏪</span>Лавка</button>
-  <button data-go="gang"><span>🥷</span>Банда</button>
+  <button data-go="up"><span>🔧</span>Прокачка<i class="badge" id="ubadge" hidden></i></button>
   <button data-go="raid"><span>😈</span>Наезд<i class="badge" id="badge" hidden></i></button>
   <button data-go="pass"><span>🎫</span>Пропуск<i class="badge" id="pbadge" hidden></i></button>
   <button data-go="top"><span>🏆</span>Топ</button>
@@ -690,6 +699,7 @@ function live(){if(!ME)return ME;const dt=(Date.now()-syncedAt)/1000,m=Object.as
 function render(){const m=live();if(!m)return;
   if(shownBank===null||Math.abs(shownBank-m.bank)<1)shownBank=m.bank;else shownBank+=(m.bank-shownBank)*.35;$('coins').textContent=fmt(shownBank)+' 🪙';
   {const ev=m.event,el=$('evb');if(ev&&ev.left>0){const L=Math.max(0,Math.floor(ev.left-(Date.now()-syncedAt)/1000));el.hidden=false;el.innerHTML=`<b>${ev.t}</b> · ${ev.d} · <span class="num">${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}</span>`;el.onclick=()=>{if(ev.k==='x2')pickTarget();else go('shop');};}else el.hidden=true;}
+  {const costs=[m.shop_cost,m.guard_cost].concat((m.rooms||[]).filter(r=>r.lvl<r.max).map(r=>r.cost)).concat((m.gang||[]).filter(g=>g.lvl<m.gang_cap).map(g=>g.cost));const n=costs.filter(c=>m.bank>=c).length;const ub=$('ubadge');if(ub){ub.hidden=!n;ub.textContent=n;}}
   const c=ctaPick(m);$('ctaT').textContent=c[0];$('ctaS').textContent=c[1];$('cta').onclick=()=>{haptic('light');c[2]();};$('cta').classList.toggle('idle',c[0].startsWith('⚡ Энергия через'));
   [['upShop',m.shop_cost],['upGuard',m.guard_cost]].forEach(([id,cost])=>{const b=$(id);let pb=b.querySelector('.pb');if(!pb){pb=document.createElement('span');pb.className='pb';pb.innerHTML='<i></i>';b.appendChild(pb);}pb.firstChild.style.width=Math.min(100,m.bank/cost*100)+'%';b.classList.toggle('ready',m.bank>=cost);});
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(6,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
@@ -748,7 +758,7 @@ const TUT=[['💰','Слышь, братан…','*ик* …Это твой ла
 let tutKey=null;
 function renderTut(m){const st=m.tut||0;if(tutKey===st)return;tutKey=st;const el=$('tut');if(st>=3){el.hidden=true;return;}const t=TUT[st];
   el.hidden=false;el.innerHTML=`<div class="tstep">Батя района учит жизни · ${st+1}/3 · за это +${m.tut_reward} 🪙</div><div class="trow"><img class="drunk" src="img/drunk.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'te',textContent:'🍺'}))"><div class="bub"><b>${t[1]}</b><div>${t[2]}</div></div></div><button class="btn coin" id="tutGo">${t[4]}</button>`;
-  $('tutGo').onclick=()=>{if(t[3]==='raid'){go('raid');setTimeout(()=>$('raidBtn').classList.add('hint'),300);}else{const e=$(t[3]==='collect'?'collect':'lay');e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('hint');setTimeout(()=>e.classList.remove('hint'),2500);}};}
+  $('tutGo').onclick=()=>{if(t[3]==='raid'){go('raid');setTimeout(()=>$('raidBtn').classList.add('hint'),300);}else{if(t[3]==='lay')go('up','def');const e=$(t[3]==='collect'?'collect':'lay');setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'center'}),80);e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('hint');setTimeout(()=>e.classList.remove('hint'),2500);}};}
 function openShop(){const m=live();if(!m||!m.shop)return;
   const owned=k=>(k==='neon'&&m.skin==='gold')||(k==='pass'&&m.pass&&m.pass.prem);
   $('overBox').innerHTML=`<h3>💎 Лавка барыги</h3><div class="row"><span class="md">У тебя</span><b class="num" style="color:var(--vio)">${fmt(m.gems)} 💎</b></div>
@@ -846,7 +856,7 @@ function ctaPick(m){const unrev=HITS.find(h=>h.ok===1&&!h.rev);const Q=m.quests;
   if(unrev&&e>=1)return[`😡 Отпиздить ${unrev.name}`,'месть: шанс +15%, добыча ×1.5',()=>raid('revenge',unrev.id)];
   if(e>=1)return[`😈 Наехать · ⚡${e}/${m.e_max}`,'иди грабь лохов',()=>pickTarget()];
   if(m.daily_ready)return['🎁 Халява дня','забери, не тупи',()=>daily()];
-  if(!(m.layout&&m.layout.length===2))return['🧠 Спрячь датчики','а то вынесут всё нахуй',()=>{go('shop');setTimeout(()=>$('lay').scrollIntoView({behavior:'smooth',block:'center'}),100);}];
+  if(!(m.layout&&m.layout.length===2))return['🧠 Спрячь датчики','а то вынесут всё нахуй',()=>{go('up','def');}];
   if(m.bank>=m.shop_cost)return[`🏪 Прокачать лавку → ур. ${m.lvl+1}`,'больше дохода и мест на витрине',()=>$('upShop').click()];
   const nextE=Math.ceil((1-(m.energy-e))*m.e_regen);
   return[`⚡ Энергия через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}`,(m.gifts||[]).length<m.slots&&m.bank>=150?'а пока — кейс открой, хули сидеть 📦':'жди, касса капает',()=>{if((m.gifts||[]).length<m.slots&&m.bank>=150)openCase('basic');else{$('collect').scrollIntoView({behavior:'smooth',block:'center'});}}];}
@@ -913,7 +923,9 @@ $('upShop').onclick=async()=>{const j=await act('up_shop');if(j){haptic('success
 $('trap').onclick=async()=>{const j=await act('trap');if(j){haptic('success');toast(`🪤 Капкан стоит! Всего ${j.me.traps}/3`);}};
 $('upGuard').onclick=async()=>{const j=await act('up_guard');if(j){haptic('success');toast(`🧓 Охрана ур. ${j.me.guard} — грабить тебя сложнее`);}};
 $('raidBtn').onclick=()=>pickTarget();
-function go(t){document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));window.scrollTo(0,0);haptic('light');if(t==='top')loadTop();}
+function seg(k){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.seg===k));document.querySelectorAll('.sec').forEach(x=>x.hidden=x.dataset.sec!==k);}
+document.addEventListener('click',e=>{const b=e.target.closest('#seg button');if(b){seg(b.dataset.seg);haptic('light');}});
+function go(t,sg){if(sg)setTimeout(()=>seg(sg),0);document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));window.scrollTo(0,0);haptic('light');if(t==='top')loadTop();}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 function floatCoins(n){const f=$('floaters');for(let i=0;i<5;i++){const e=document.createElement('span');e.textContent=i?'🪙':'+'+fmt(n);e.style.setProperty('--dx',(i?(Math.random()*120-60):0)+'px');e.style.animationDelay=i*60+'ms';f.appendChild(e);setTimeout(()=>e.remove(),1500);}}
 async function pickTarget(){if(busy)return;const m=live();if(!m||m.energy<1){toast('Нет энергии ⚡');return;}
