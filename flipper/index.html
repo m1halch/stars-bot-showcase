@@ -410,6 +410,9 @@ h1 span{color:#d6281f!important}
 .bub::before{content:"";position:absolute;left:-12px;top:26px;border:8px solid transparent;border-right-color:#0b0a0d}
 .trow{align-items:flex-start!important}
 .top{background:linear-gradient(#1e1c22 80%,rgba(30,28,34,0))!important;padding-bottom:10px}
+.rankc{border-color:var(--coin)!important}
+.rreq{display:flex;flex-direction:column;gap:4px}.rreq>div{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--dim)}.rreq>div.ok{color:var(--ink)}
+.rreq .n{flex:1}.rreq b{font:400 15px var(--f-num);color:var(--coin)}
 </style>
 
 <div class="wrap">
@@ -423,6 +426,7 @@ h1 span{color:#d6281f!important}
     <section class="pane" data-pane="shop">
       <div class="shield" id="shield" hidden></div>
       <div class="tut" id="tut" hidden></div>
+      <div class="card rankc" id="rankC" hidden></div>
       <div class="scene">
         <div class="stars"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="sun"></div>
         <div class="sign"><b id="shopName">Ларёк на барахолке</b></div>
@@ -690,7 +694,7 @@ function render(){const m=live();if(!m)return;
   [['upShop',m.shop_cost],['upGuard',m.guard_cost]].forEach(([id,cost])=>{const b=$(id);let pb=b.querySelector('.pb');if(!pb){pb=document.createElement('span');pb.className='pb';pb.innerHTML='<i></i>';b.appendChild(pb);}pb.firstChild.style.width=Math.min(100,m.bank/cost*100)+'%';b.classList.toggle('ready',m.bank>=cost);});
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(6,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
   const bb=m.boost>0;$('shopSub').textContent=`Ур. ${m.lvl} · доход: 🏪 ${fmt(m.income-(m.gifts||[]).reduce((a,x)=>a+x.inc,0))}${bb?' 🚀×2':''} + 🎁 ${fmt((m.gifts||[]).reduce((a,x)=>a+x.inc,0))} = ${fmt(m.income)} 🪙/ч`;
-  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);renderPass(m);
+  renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);renderPass(m);renderRank(m);
   document.querySelector('.sign').classList.toggle('gold',m.skin==='gold');document.querySelector('.sign').classList.toggle('violet',m.skin==='violet');
   if(lastAuth&&m.auth>lastAuth){haptic('success');confetti();sfx('win');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
@@ -778,6 +782,17 @@ function renderPass(m){const P=m.pass;if(!P)return;$('gemN').textContent=fmt(m.g
     const r=j.pass_got;if(r.gift){const g=j.case;$('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)}</div><h3>${g.n}</h3><div>Награда пропуска · +${g.inc} 🪙/час</div><button class="btn coin" id="cOk">Круто</button>`;$('over').hidden=false;confetti();sfx('win');$('cOk').onclick=()=>{$('over').hidden=true;};}
     else{sfx('coin');toast(r.gems?`+${r.gems} 💎`:`+${fmt(r.coins)} 🪙`);}});}
 const CHIMG={gop:'img/gop.webp',babka:'img/babka.webp',cat:'img/cat.webp'};
+let rankKey=null;
+function renderRank(m){const R=m.rank;if(!R)return;const k=JSON.stringify(R);if(k===rankKey)return;rankKey=k;const el=$('rankC');el.hidden=false;
+  if(!R.next){el.innerHTML=`<div class="row"><h2>${R.e} Ты — ${R.t}</h2></div><div class="md">Высшее звание. Теперь стань самым богатым и забери 👑 корону Короля района!</div>`;return;}
+  const n=R.next,done=n.reqs.filter(x=>x.ok).length;
+  el.innerHTML=`<div class="row"><h2>${R.e} Ты — ${R.t}</h2><span class="md">${done}/${n.reqs.length}</span></div>
+  <div class="md">Следующее звание: <b style="color:var(--coin)">${n.e} ${n.t}</b> · награда ${fmt(n.coins)} 🪙 + ${n.gems} 💎</div>
+  <div class="rreq">${n.reqs.map(x=>`<div class="${x.ok?'ok':''}"><span>${x.ok?'✅':'⬜'}</span><span class="n">${x.t}</span><b>${x.need>1?Math.min(x.have,x.need)+'/'+x.need:''}</b></div>`).join('')}</div>
+  ${n.ready?`<button class="btn coin" id="rankGo">🎖 Получить звание «${n.t}»</button>`:''}`;
+  if($('rankGo'))$('rankGo').onclick=doRankUp;}
+async function doRankUp(){const j=await act('rank_up');if(!j||!j.rank_up)return;const r=j.rank_up;haptic('success');sfx('win');confetti();
+  $('overBox').innerHTML=`<div class="rar" style="color:var(--coin)">НОВОЕ ЗВАНИЕ</div><div style="font-size:84px;line-height:1">${r.e}</div><h3>Ты теперь ${r.t}, ёпта!</h3><div>+${fmt(r.coins)} 🪙 и +${r.gems} 💎</div><div class="md">Весь район уже в курсе 😎</div><button class="btn coin" id="cOk">Охуенно</button>`;$('over').hidden=false;$('cOk').onclick=()=>{$('over').hidden=true;};}
 let lastAuth=0,qKey='',layKey=null,laySel=null;
 function renderQuests(m){const Q=m.quests;if(!Q)return;const k=JSON.stringify(Q);if(k===qKey)return;qKey=k;
   const done=Q.list.filter(x=>x.claimed).length,ready=Q.list.filter(x=>x.have>=x.need&&!x.claimed).length;
@@ -799,7 +814,7 @@ function ago(s){return s<3600?Math.max(1,Math.round(s/60))+' мин':Math.round(
 function renderFeed(){$('feed').innerHTML=FEED.length?FEED.map(f=>`<li><span>${f.ok===1?'💸':f.ok===-1?'🪤':'🛡'}</span><span class="n">${f.a.replace(/[<>&]/g,'')} ${f.ok===1?`ограбил ${f.v.replace(/[<>&]/g,'')}${f.g?' и унёс '+f.g:' на '+fmt(f.loot)+' 🪙'}`:f.ok===-1?`попался в капкан ${f.v.replace(/[<>&]/g,'')}`:`не смог ограбить ${f.v.replace(/[<>&]/g,'')}`}</span><span class="md">${ago(f.ago)}</span></li>`).join(''):'<li class="empty">В районе пока тихо…</li>';}
 function renderHits(){const nb=HITS.filter(h=>h.ok===1&&!h.rev).length;$('badge').hidden=!nb;$('badge').textContent=nb;$('hits').innerHTML=HITS.length?HITS.map(h=>h.ok===-1?`<li><span>🪤</span><span class="n">${h.name.replace(/[<>&]/g,'')} попался в капкан! +${fmt(h.loot)} 🪙 тебе</span></li>`:`<li><span>${h.ok?'💸':'🛡'}</span><span class="n">${h.name.replace(/[<>&]/g,'')} ${h.ok?`унёс ${h.g?h.g+' и ':''}${fmt(h.loot)} 🪙`:'— отбили'}</span>${h.ok&&!h.rev?`<button class="btn coin" style="padding:6px 10px;font-size:12px" data-rev="${h.id}">Отомстить</button>`:h.rev?'<span class="md">✓ отомщён</span>':''}</li>`).join(''):'<li class="empty">Пока тебя никто не трогал 😇</li>';
   $('hits').querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>raid('revenge',+b.dataset.rev));}
-async function loadTop(){try{const t=await api('top');{const i=t.top.findIndex(r=>r.me);if(i>=0){const el=$('rank');el.hidden=false;el.innerHTML=i===0?`🏆 Ты <b>#1</b> в районе — держись, на тебя охотятся 😈`:`🏆 Ты <b>#${i+1}</b> из ${t.total} · до #${i} <b>${t.top[i-1].name.replace(/[<>&]/g,'')}</b> осталось <b>${fmt(t.top[i-1].cap-t.top[i].cap)} 🪙</b>`;el.onclick=()=>go('top');}}$('top').innerHTML=t.top.map((r,i)=>`<li class="${r.me?'me':'tap'}" ${r.me?'':`data-u="${r.uid}"`}><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n">${r.skin?'👑 ':''}${r.name.replace(/[<>&]/g,'')}${r.me?' (ты)':''} ${r.best||''}</span><span class="md">ур.${r.lvl}</span><b class="num" style="color:var(--coin)">${fmt(r.cap)}</b>${r.me?'':'<span class="md">›</span>'}</li>`).join('')||'<li class="empty">Пусто</li>';
+async function loadTop(){try{const t=await api('top');{const i=t.top.findIndex(r=>r.me);if(i>=0){const el=$('rank');el.hidden=false;el.innerHTML=i===0?`🏆 Ты <b>#1</b> в районе — держись, на тебя охотятся 😈`:`🏆 Ты <b>#${i+1}</b> из ${t.total} · до #${i} <b>${t.top[i-1].name.replace(/[<>&]/g,'')}</b> осталось <b>${fmt(t.top[i-1].cap-t.top[i].cap)} 🪙</b>`;el.onclick=()=>go('top');}}$('top').innerHTML=t.top.map((r,i)=>`<li class="${r.me?'me':'tap'}" ${r.me?'':`data-u="${r.uid}"`}><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n"><span title="${r.rt||''}">${r.re||''}</span> ${r.name.replace(/[<>&]/g,'')}${r.me?' (ты)':''} ${r.best||''}</span><span class="md">ур.${r.lvl}</span><b class="num" style="color:var(--coin)">${fmt(r.cap)}</b>${r.me?'':'<span class="md">›</span>'}</li>`).join('')||'<li class="empty">Пусто</li>';
   $('top').querySelectorAll('[data-u]').forEach(li=>li.onclick=()=>spy(+li.dataset.u));}catch(e){}}
 function apply(j){if(!j||!j.ok)return false;ME=j.me;HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
 async function refresh(){try{apply(await api('state'));}catch(e){}}
@@ -825,6 +840,7 @@ function flyCoins(from){const a=from.getBoundingClientRect(),b=$('coins').getBou
   setTimeout(()=>{$('coins').parentNode.classList.remove('bump');void $('coins').offsetWidth;$('coins').parentNode.classList.add('bump');},700);}
 let shownBank=null;
 function ctaPick(m){const unrev=HITS.find(h=>h.ok===1&&!h.rev);const Q=m.quests;const qr=Q&&Q.list.some(x=>x.have>=x.need&&!x.claimed);const e=Math.floor(m.energy);
+  if(m.rank&&m.rank.next&&m.rank.next.ready)return[`🎖 Получить звание «${m.rank.next.t}»`,'ты это заслужил, барыга',()=>doRankUp()];
   if(qr||(Q&&Q.list.every(x=>x.claimed)&&!Q.bonus))return['📋 Забери награду, ёпта','бабки сами себя не заберут',()=>{go('shop');setTimeout(()=>$('qCard').scrollIntoView({behavior:'smooth',block:'center'}),100);}];
   if(m.stash>=Math.max(20,m.cap*.4))return[`💰 Забрать ${fmt(m.stash)} 🪙`,m.stash>=m.cap*.95?'касса забита — щас спиздят нахуй!':'пока не спиздили',()=>doCollect()];
   if(unrev&&e>=1)return[`😡 Отпиздить ${unrev.name}`,'месть: шанс +15%, добыча ×1.5',()=>raid('revenge',unrev.id)];
@@ -835,7 +851,7 @@ function ctaPick(m){const unrev=HITS.find(h=>h.ok===1&&!h.rev);const Q=m.quests;
   const nextE=Math.ceil((1-(m.energy-e))*m.e_regen);
   return[`⚡ Энергия через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}`,(m.gifts||[]).length<m.slots&&m.bank>=150?'а пока — кейс открой, хули сидеть 📦':'жди, касса капает',()=>{if((m.gifts||[]).length<m.slots&&m.bank>=150)openCase('basic');else{$('collect').scrollIntoView({behavior:'smooth',block:'center'});}}];}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
-  if(!j.ok){toast({money:'Бабла не хватает, нищеброд 😂',energy:'Сил нет, бро ⚡ Отдохни',shield:'Лавка под защитой, обломись',no_target:'Уже отпизжен, угомонись',auth_low:'Мало авторитета — иди грабь, сопляк',slots_full:'Витрина забита — продай хлам или качни лавку',no_gift:'Подарка уже нет, проебал',quest_not_ready:'Задание ещё не сделано, не пизди',gems:'Кристаллов нет 💎',pass_no:'Рано ещё, не торопись',room_cap:'Сначала лавку качни',pay_down:'Оплата сдохла, попробуй позже',merge_no:'Нужно 3 одинаковых, считать умеешь?',expired:'Ты там уснул? Взлом сорвался'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
+  if(!j.ok){toast({money:'Бабла не хватает, нищеброд 😂',energy:'Сил нет, бро ⚡ Отдохни',shield:'Лавка под защитой, обломись',no_target:'Уже отпизжен, угомонись',auth_low:'Мало авторитета — иди грабь, сопляк',slots_full:'Витрина забита — продай хлам или качни лавку',no_gift:'Подарка уже нет, проебал',quest_not_ready:'Задание ещё не сделано, не пизди',rank_no:'Рано, не всё выполнено',gems:'Кристаллов нет 💎',pass_no:'Рано ещё, не торопись',room_cap:'Сначала лавку качни',pay_down:'Оплата сдохла, попробуй позже',merge_no:'Нужно 3 одинаковых, считать умеешь?',expired:'Ты там уснул? Взлом сорвался'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
   apply(j);busy=false;if(j.tut_done){haptic('success');toast(`🎓 Шаг ${j.tut_done.step}/3 пройден! +${j.tut_done.reward} 🪙`);}return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
 const TIER=[['🟢','Лёгкий замок','var(--up)'],['🟡','Средний замок','var(--coin)'],['🟠','Сложный замок','var(--hot)'],['🔴','Очень сложный','var(--down)']];
 const tierTag=(t,c)=>{const x=TIER[t||0];return `<span style="color:${x[2]};font-weight:800">${x[0]} ${x[1]}</span> <span class="md">· шанс ${Math.round(c*100)}%</span>`;};
