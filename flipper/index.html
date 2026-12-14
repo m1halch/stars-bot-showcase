@@ -63,6 +63,7 @@ h2{font:800 15px var(--f-disp);margin:0}
 .r-l{border-color:var(--coin);background:rgba(255,207,74,.13);box-shadow:0 0 10px rgba(255,207,74,.35)}.r-m{border-color:var(--hot);background:linear-gradient(135deg,rgba(255,138,61,.25),rgba(185,139,255,.25));box-shadow:0 0 14px rgba(255,138,61,.5)}
 .gbig{font-size:64px;line-height:1;margin:6px 0}.roll{font-size:56px;line-height:1;height:64px;overflow:hidden}
 .rar{font:800 12px var(--f-disp);letter-spacing:1px}
+.list li.tap{cursor:pointer}.list li.tap:active{background:var(--line)}
 .empty{color:var(--dim);font-size:13px;text-align:center;padding:8px}
 .shield{background:rgba(75,224,138,.12);color:var(--up);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;text-align:center}
 .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px;z-index:40;max-width:90%;text-align:center}
@@ -120,7 +121,7 @@ h2{font:800 15px var(--f-disp);margin:0}
       <div class="card"><h2>😡 Тебя грабили</h2><ul class="list" id="hits"></ul></div>
       <div class="card"><h2>📰 Лента района</h2><ul class="list" id="feed"></ul></div>
 
-      <div class="card"><div class="row"><h2>🏆 Топ района</h2><button class="btn sec" id="invite" style="padding:7px 10px;font-size:12px">+ Друг = +200 🪙</button></div><ul class="list" id="top"></ul></div>
+      <div class="card"><div class="row"><h2>🏆 Топ района <span class="md" style="font:500 11px var(--f-body)">· жми на игрока</span></h2><button class="btn sec" id="invite" style="padding:7px 10px;font-size:12px">+ Друг = +200 🪙</button></div><ul class="list" id="top"></ul></div>
     </div>
   </div>
 </div>
@@ -172,12 +173,20 @@ async function openCase(kind){if(busy)return;const all=['🧸','🥀','🍺','�
   if(!j||!j.case){$('over').hidden=true;return;}const g=j.case;haptic('success');
   $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${g.e}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div>${g.r==='l'||g.r==='m'?'<div class="md">🔥 Теперь за тобой начнут охотиться. Поставь капкан!</div>':''}<button class="btn coin" id="cOk">Круто</button>`;
   $('cOk').onclick=()=>{$('over').hidden=true;loadTop();};}
+async function spy(uid){if(busy)return;$('overBox').innerHTML='<h3>🔭 Разведка…</h3>';$('over').hidden=false;haptic('light');
+  const j=await act('spy',{target:uid});if(!j||!j.spy){$('over').hidden=true;return;}const v=j.spy,m=live();
+  const col=c=>c>=.65?'var(--up)':c>=.45?'var(--coin)':'var(--down)';const nm=v.name.replace(/[<>&]/g,'');
+  const slots=v.gifts.map(x=>`<div class="slot r-${x.r}"><span class="e">${x.e}</span><small>+${x.inc}</small></div>`).join('')+Array.from({length:Math.max(0,v.slots-v.gifts.length)},()=>'<div class="slot empty"></div>').join('');
+  const lock=v.lock>0?`🔒 Лавка закрыта ещё ${Math.ceil(v.lock/60)} мин`:'';
+  $('overBox').innerHTML=`<h3>🏪 ${nm}</h3><div class="md">ур. ${v.lvl} · охрана ${v.guard} · ${fmt(v.income)} 🪙/ч · побед ${v.won}</div><div class="vit">${slots}</div><div>В кассе <b style="color:var(--coin)">${fmt(v.stash)} 🪙</b> · шанс <b style="color:${col(v.chance)}">${Math.round(v.chance*100)}%</b></div><div class="md">Может стоять капкан 🪤 — рискуешь</div>${lock?`<div class="shield">${lock}</div>`:''}<button class="btn coin" id="spyGo" ${lock||!m||m.energy<1?'disabled':''}>😈 Наехать · 1 ⚡</button><button class="btn sec" id="spyNo">Назад</button>`;
+  $('spyGo').onclick=()=>raid('raid',null,uid);$('spyNo').onclick=()=>{$('over').hidden=true;};}
 $('caseB').onclick=()=>openCase('basic');$('caseE').onclick=()=>openCase('elite');
 function ago(s){return s<3600?Math.max(1,Math.round(s/60))+' мин':Math.round(s/3600)+' ч';}
 function renderFeed(){$('feed').innerHTML=FEED.length?FEED.map(f=>`<li><span>${f.ok===1?'💸':f.ok===-1?'🪤':'🛡'}</span><span class="n">${f.a.replace(/[<>&]/g,'')} ${f.ok===1?`ограбил ${f.v.replace(/[<>&]/g,'')}${f.g?' и унёс '+f.g:' на '+fmt(f.loot)+' 🪙'}`:f.ok===-1?`попался в капкан ${f.v.replace(/[<>&]/g,'')}`:`не смог ограбить ${f.v.replace(/[<>&]/g,'')}`}</span><span class="md">${ago(f.ago)}</span></li>`).join(''):'<li class="empty">В районе пока тихо…</li>';}
 function renderHits(){$('hits').innerHTML=HITS.length?HITS.map(h=>h.ok===-1?`<li><span>🪤</span><span class="n">${h.name.replace(/[<>&]/g,'')} попался в капкан! +${fmt(h.loot)} 🪙 тебе</span></li>`:`<li><span>${h.ok?'💸':'🛡'}</span><span class="n">${h.name.replace(/[<>&]/g,'')} ${h.ok?`унёс ${h.g?h.g+' и ':''}${fmt(h.loot)} 🪙`:'— отбили'}</span>${h.ok&&!h.rev?`<button class="btn coin" style="padding:6px 10px;font-size:12px" data-rev="${h.id}">Отомстить</button>`:h.rev?'<span class="md">✓ отомщён</span>':''}</li>`).join(''):'<li class="empty">Пока тебя никто не трогал 😇</li>';
   $('hits').querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>raid('revenge',+b.dataset.rev));}
-async function loadTop(){try{const t=await api('top');$('top').innerHTML=t.top.map((r,i)=>`<li class="${r.me?'me':''}"><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n">${r.name.replace(/[<>&]/g,'')}${r.me?' (ты)':''} ${r.best||''}</span><span class="md">ур.${r.lvl}</span><b class="num" style="color:var(--coin)">${fmt(r.cap)}</b></li>`).join('')||'<li class="empty">Пусто</li>';}catch(e){}}
+async function loadTop(){try{const t=await api('top');$('top').innerHTML=t.top.map((r,i)=>`<li class="${r.me?'me':'tap'}" ${r.me?'':`data-u="${r.uid}"`}><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n">${r.name.replace(/[<>&]/g,'')}${r.me?' (ты)':''} ${r.best||''}</span><span class="md">ур.${r.lvl}</span><b class="num" style="color:var(--coin)">${fmt(r.cap)}</b>${r.me?'':'<span class="md">›</span>'}</li>`).join('')||'<li class="empty">Пусто</li>';
+  $('top').querySelectorAll('[data-u]').forEach(li=>li.onclick=()=>spy(+li.dataset.u));}catch(e){}}
 function apply(j){if(!j||!j.ok)return false;ME=j.me;HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
 async function refresh(){try{apply(await api('state'));}catch(e){}}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
