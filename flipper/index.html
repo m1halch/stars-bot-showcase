@@ -962,7 +962,7 @@ let MUS=true;try{MUS=localStorage.getItem('bg_mus')!=='0';}catch(e){}
 const Player={cur:null,gain:null,idx:-1,timer:null,started:false,
   ctx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;},
   play(){if(!MUS||this.cur)return;try{const c=this.ctx();if(!this.gain){this.gain=c.createGain();this.gain.gain.value=0.0001;this.gain.connect(c.destination);}
-    this.idx=(this.idx<0?Math.floor(Math.random()*TRACKS.length):(this.idx+1+Math.floor(Math.random()*(TRACKS.length-1)))%TRACKS.length);
+    if(this.keep!=null){this.idx=this.keep;this.keep=null;}else this.idx=(this.idx<0?Math.floor(Math.random()*TRACKS.length):(this.idx+1+Math.floor(Math.random()*(TRACKS.length-1)))%TRACKS.length);
     const T=TRACKS[this.idx];this.cur=makeTrack(c,this.gain,T);this.cur.start();this.gain.gain.cancelScheduledValues(c.currentTime);this.gain.gain.setTargetAtTime(0.16,c.currentTime,1.2);
     clearTimeout(this.timer);this.timer=setTimeout(()=>this.next(),this.cur.barSec*32*1000);}catch(e){}},
   next(){const c=this.ctx(),old=this.cur;if(!old)return;this.gain.gain.setTargetAtTime(0.0001,c.currentTime,0.8);setTimeout(()=>{old.stop();this.cur=null;this.play();},2600);},
@@ -971,7 +971,7 @@ function musUI(){$('musBtn').textContent=MUS?'🎵':'🔕';$('musBtn').classList
 musUI();
 $('musBtn').onclick=()=>{MUS=!MUS;try{localStorage.setItem('bg_mus',MUS?'1':'0');}catch(e){}musUI();if(MUS){Player.play();toast('🎵 Музыка района включена');}else{Player.stop();toast('🔕 Музыка выключена');}};
 document.addEventListener('pointerdown',()=>{if(MUS&&!Player.cur)Player.play();},{capture:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)Player.stop();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Player.cur)Player.keep=Player.idx;Player.stop();}else if(MUS&&!Player.cur)Player.play();});
 $('shopBtn').onclick=openShop;
 $('muteBtn').textContent=MUTE?'🔇':'🔊';$('muteBtn').onclick=()=>{MUTE=!MUTE;try{localStorage.setItem('bg_mute',MUTE?'1':'0');}catch(e){}$('muteBtn').textContent=MUTE?'🔇':'🔊';if(!MUTE)sfx('coin');};
 let roomKey=null;
