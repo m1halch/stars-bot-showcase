@@ -123,12 +123,19 @@ h2{font:800 15px var(--f-disp);margin:0}
 .raid>*{position:relative}
 .ninja{font-size:64px;line-height:1;animation:bob 1.6s ease-in-out infinite}
 .raid .t{font-size:30px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
   padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:rgba(18,15,28,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 .tabs button{position:relative;border:0;background:none;color:var(--dim);font:700 11px var(--f-body);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:12px;cursor:pointer}
 .tabs button span{font-size:22px;line-height:1;transition:transform .15s}
 .tabs button.on{color:var(--ink);background:var(--panel2)}.tabs button.on span{transform:scale(1.12)}
 .badge{position:absolute;top:0;right:22%;min-width:18px;height:18px;border-radius:99px;background:var(--down);color:#fff;font:800 11px/18px var(--f-num);padding:0 5px;font-style:normal}
+.mem{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#2a2150,#1b1533);border:1px solid var(--line);border-radius:18px;padding:12px}
+.mem .av{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:40px;background:radial-gradient(circle at 50% 35%,#4a3a80,#1b1533);flex:none;position:relative}
+.mem .av i{position:absolute;bottom:-6px;right:-6px;font:800 11px var(--f-num);font-style:normal;background:var(--coin);color:#2a1500;border-radius:99px;padding:2px 6px}
+.mem .i{flex:1;min-width:0}.mem b{font:800 14px var(--f-disp);display:block}.mem small{display:block;color:var(--dim);font-size:12px}
+.mem .eff{color:var(--up);font:700 12px var(--f-num)}
+.mem .btn{padding:9px 10px;font-size:12px;flex:none;min-width:84px}
+.mem.off .av{filter:grayscale(1) brightness(.6)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 
@@ -167,6 +174,15 @@ h2{font:800 15px var(--f-disp);margin:0}
       </div>
     </section>
 
+    <section class="pane" data-pane="gang" hidden>
+      <div class="card auth">
+        <div class="row"><h2>👑 Авторитет · ур. <span id="authL">1</span></h2><span class="num md" id="authX"></span></div>
+        <div class="bar"><i id="authBar" style="background:linear-gradient(90deg,var(--vio),#ff4fa3)"></i></div>
+        <div class="md">Опыт за наезды: победа +12, неудача +4, отбился от вора +5, кейс +3. Банду можно качать до ур. <b id="authCap">3</b></div>
+      </div>
+      <div id="gangList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
     <section class="pane" data-pane="raid" hidden>
       <button class="raid" id="raidBtn"><div class="ninja">🥷</div><div class="t">НАЕХАТЬ</div><div class="s" id="raidSub">Грабануть лавку · 1 ⚡</div><div class="en" id="en"></div></button>
       <div class="md" style="text-align:center">Удачный наезд = монеты из кассы + подарок с витрины</div>
@@ -181,6 +197,7 @@ h2{font:800 15px var(--f-disp);margin:0}
 </div>
 <nav class="tabs" id="tabs" hidden>
   <button data-go="shop" class="on"><span>🏪</span>Лавка</button>
+  <button data-go="gang"><span>🥷</span>Банда</button>
   <button data-go="raid"><span>😈</span>Наезд<i class="badge" id="badge" hidden></i></button>
   <button data-go="top"><span>🏆</span>Топ</button>
 </nav>
@@ -203,7 +220,8 @@ function render(){const m=live();if(!m)return;
   $('coins').textContent=fmt(m.bank)+' 🪙';
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];$('stall').textContent=st[0];$('shopName').textContent=st[1];
   $('shopSub').textContent=`Ур. ${m.lvl} · ${fmt(m.income)} 🪙/час · побед ${m.won}`;
-  renderVit(m);
+  renderVit(m);renderGang(m);
+  if(lastAuth&&m.auth>lastAuth){haptic('success');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
   $('collect').classList.toggle('pulse',m.stash>=m.cap*.9);$('collect').disabled=m.stash<1;
   $('upShopC').textContent=`ур. ${m.lvl+1} · ${fmt(m.shop_cost)} 🪙`;$('upShop').disabled=m.bank<m.shop_cost;
@@ -240,6 +258,14 @@ async function spy(uid){if(busy)return;$('overBox').innerHTML='<h3>🔭 Разв
   $('overBox').innerHTML=`<h3>🏪 ${nm}</h3><div class="md">ур. ${v.lvl} · охрана ${v.guard} · ${fmt(v.income)} 🪙/ч · побед ${v.won}</div><div class="vit">${slots}</div><div>В кассе <b style="color:var(--coin)">${fmt(v.stash)} 🪙</b> · шанс <b style="color:${col(v.chance)}">${Math.round(v.chance*100)}%</b></div><div class="md">Может стоять капкан 🪤 — рискуешь</div>${lock?`<div class="shield">${lock}</div>`:''}<button class="btn coin" id="spyGo" ${lock||!m||m.energy<1?'disabled':''}>😈 Наехать · 1 ⚡</button><button class="btn sec" id="spyNo">Назад</button>`;
   $('spyGo').onclick=()=>raid('raid',null,uid);$('spyNo').onclick=()=>{$('over').hidden=true;};}
 $('caseB').onclick=()=>openCase('basic');$('caseE').onclick=()=>openCase('elite');
+let gangKey='';
+function renderGang(m){if(!m.gang)return;$('authL').textContent=m.auth;$('authCap').textContent=m.gang_cap;
+  $('authX').textContent=`${m.xp} / ${m.auth_to} опыта`;$('authBar').style.width=Math.min(100,(m.xp-m.auth_from)/Math.max(1,m.auth_to-m.auth_from)*100)+'%';
+  const k=JSON.stringify(m.gang)+m.gang_cap+'|'+Math.floor(m.bank/10);if(k===gangKey)return;gangKey=k;
+  const eff={gop:l=>`+${(l*1.5).toFixed(1)}% шанс`,babka:l=>`−${(l*1.5).toFixed(1)}% врагам`,cat:l=>`+${l*4}% добыча`};
+  $('gangList').innerHTML=m.gang.map(g=>{const capd=g.lvl>=m.gang_cap;return `<div class="mem ${g.lvl?'':'off'}"><div class="av">${g.e}${g.lvl?`<i>${g.lvl}</i>`:''}</div><div class="i"><b>${g.n}</b><small>${g.d}</small>${g.lvl?`<span class="eff">${eff[g.k](g.lvl)}</span>`:'<small>ещё не в банде</small>'}</div><button class="btn ${g.lvl?'sec':'coin'}" data-up="${g.k}" ${capd||m.bank<g.cost?'disabled':''}>${capd?'🔒 нужен авторитет':(g.lvl?'Качать':'Нанять')+'<br>'+fmt(g.cost)+' 🪙'}</button></div>`;}).join('');
+  $('gangList').querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{const j=await act('gang',{who:b.dataset.up});if(j&&j.gang_up){haptic('success');const g=j.me.gang.find(x=>x.k===j.gang_up.who);toast(`${g.e} ${g.n} ур. ${g.lvl}!`);}});}
+let lastAuth=0;
 function ago(s){return s<3600?Math.max(1,Math.round(s/60))+' мин':Math.round(s/3600)+' ч';}
 function renderFeed(){$('feed').innerHTML=FEED.length?FEED.map(f=>`<li><span>${f.ok===1?'💸':f.ok===-1?'🪤':'🛡'}</span><span class="n">${f.a.replace(/[<>&]/g,'')} ${f.ok===1?`ограбил ${f.v.replace(/[<>&]/g,'')}${f.g?' и унёс '+f.g:' на '+fmt(f.loot)+' 🪙'}`:f.ok===-1?`попался в капкан ${f.v.replace(/[<>&]/g,'')}`:`не смог ограбить ${f.v.replace(/[<>&]/g,'')}`}</span><span class="md">${ago(f.ago)}</span></li>`).join(''):'<li class="empty">В районе пока тихо…</li>';}
 function renderHits(){const nb=HITS.filter(h=>h.ok===1&&!h.rev).length;$('badge').hidden=!nb;$('badge').textContent=nb;$('hits').innerHTML=HITS.length?HITS.map(h=>h.ok===-1?`<li><span>🪤</span><span class="n">${h.name.replace(/[<>&]/g,'')} попался в капкан! +${fmt(h.loot)} 🪙 тебе</span></li>`:`<li><span>${h.ok?'💸':'🛡'}</span><span class="n">${h.name.replace(/[<>&]/g,'')} ${h.ok?`унёс ${h.g?h.g+' и ':''}${fmt(h.loot)} 🪙`:'— отбили'}</span>${h.ok&&!h.rev?`<button class="btn coin" style="padding:6px 10px;font-size:12px" data-rev="${h.id}">Отомстить</button>`:h.rev?'<span class="md">✓ отомщён</span>':''}</li>`).join(''):'<li class="empty">Пока тебя никто не трогал 😇</li>';
@@ -249,7 +275,7 @@ async function loadTop(){try{const t=await api('top');$('top').innerHTML=t.top.m
 function apply(j){if(!j||!j.ok)return false;ME=j.me;HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
 async function refresh(){try{apply(await api('state'));}catch(e){}}
 async function act(a,extra){if(busy)return;busy=true;try{const j=await api('act',Object.assign({act:a},extra||{}));
-  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
+  if(!j.ok){toast({money:'Не хватает монет',energy:'Нет энергии ⚡',shield:'Лавка под защитой, попробуй ещё',no_target:'Уже отомщено',auth_low:'Мало авторитета — наезжай, чтобы вырос',slots_full:'Витрина полная — продай что-то или прокачай лавку',no_gift:'Подарка уже нет'}[j.error]||'Ошибка, попробуй ещё');busy=false;return null;}
   apply(j);busy=false;return j;}catch(e){toast('Сервер не ответил');busy=false;return null;}}
 async function raid(kind,id,target){if(busy)return;const m=live();if(!m||m.energy<1){toast('Нет энергии ⚡');return;}
   $('overBox').innerHTML=`<h3>${kind==='revenge'?'😡 Месть':'😈 Наезжаем…'}</h3><div class="fight shake">🥷</div><div class="md">Подкрадываемся к лавке…</div>`;$('over').hidden=false;haptic('light');
