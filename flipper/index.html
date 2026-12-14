@@ -158,6 +158,7 @@ h2{font:800 15px var(--f-disp);margin:0}
 .lay button{min-width:0;height:52px;border:2px solid var(--line);border-radius:10px;background:#221a3c;padding:4px;cursor:pointer;display:grid;place-items:center;font-size:20px;color:var(--ink)}
 .lay button svg{width:34px;height:34px}.lay button.on{border-color:var(--down);background:rgba(255,95,126,.18)}
 .slot .mg{position:absolute;top:-6px;right:-6px;font-size:13px;background:var(--vio);border-radius:99px;padding:1px 4px;line-height:1.2}.slot{position:relative}
+.btn.brag{background:linear-gradient(90deg,#4aa3ff,#b98bff);color:#fff}
 .shopbtn{border:1px solid rgba(185,139,255,.5);background:rgba(185,139,255,.15);border-radius:99px;width:38px;height:38px;font-size:18px;cursor:pointer;color:var(--ink)}
 .tut{background:linear-gradient(135deg,#3a1f6b,#2a1548);border:2px solid var(--vio);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 20px rgba(185,139,255,.25)}
 .tstep{font:800 11px var(--f-disp);color:var(--vio);letter-spacing:.5px;text-transform:uppercase}.trow{display:flex;gap:12px;align-items:center}.te{font-size:34px}.trow b{font:800 15px var(--f-disp)}
@@ -469,7 +470,7 @@ async function openCase(kind){if(busy)return;const all=Object.keys(GA);
   let i=0;const iv=setInterval(()=>{$('roll')&&($('roll').innerHTML=giftSVG(all[i++%all.length]));haptic('light');},90);
   const [j]=await Promise.all([act('case',{case:kind}),new Promise(r=>setTimeout(r,1600))]);clearInterval(iv);
   if(!j||!j.case){$('over').hidden=true;return;}const g=j.case;haptic('success');
-  $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div>${g.r==='l'||g.r==='m'?'<div class="md">🔥 Теперь за тобой начнут охотиться. Поставь капкан!</div>':''}<button class="btn coin" id="cOk">Круто</button>`;
+  $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div>${g.r==='l'||g.r==='m'?'<div class="md">🔥 Теперь за тобой начнут охотиться. Поставь капкан!</div><button class="btn brag" id="cBrag">📤 Похвастаться</button>':''}<button class="btn coin" id="cOk">Круто</button>`;if($('cBrag'))$('cBrag').onclick=()=>brag('gift',g.k);
   $('cOk').onclick=()=>{$('over').hidden=true;loadTop();};}
 async function spy(uid){if(busy)return;$('overBox').innerHTML='<h3>🔭 Разведка…</h3>';$('over').hidden=false;haptic('light');
   const j=await act('spy',{target:uid});if(!j||!j.spy){$('over').hidden=true;return;}const v=j.spy,m=live();
@@ -533,6 +534,9 @@ function showAway(a){const h=a.min>=60?Math.floor(a.min/60)+' ч '+(a.min%60)+' 
   <button class="btn coin" id="awGo">${a.robbed.length?'😡 Забрать выручку и мстить':'💰 Забрать выручку'}</button>`;
   $('over').hidden=false;sfx('coin');
   $('awGo').onclick=async()=>{$('over').hidden=true;if(live().stash>=1)await doCollect();if(a.robbed.length){go('raid');}daily();};}
+async function brag(what,k){const j=await api('act',{act:'brag',what,k}).catch(()=>null);if(!j||!j.ok){toast('Не получилось, попробуй ещё');return;}
+  if(j.prepared&&TG.shareMessage){try{TG.shareMessage(j.prepared,ok=>{if(ok){haptic('success');toast('📤 Отправлено! Пусть попробуют отомстить 😈');}});return;}catch(e){}}
+  const u='https://t.me/share/url?url='+encodeURIComponent(j.brag_text.split('\n').pop())+'&text='+encodeURIComponent(j.brag_text.split('\n').slice(0,-1).join('\n'));try{TG.openTelegramLink(u);}catch(e){window.open(u);}}
 function confetti(){const c=document.createElement('div');c.className='conf';const cols=['#ffcf4a','#ff5f7e','#4be08a','#b98bff','#7ad6ff'];
   for(let i=0;i<40;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.3+'s';p.style.setProperty('--r',(Math.random()*720-360)+'deg');c.appendChild(p);}
   document.body.appendChild(c);setTimeout(()=>c.remove(),2200);}
@@ -604,9 +608,9 @@ async function raid(kind,id,target,tl){if(busy)return;const m=live();if(!m||m.en
   haptic(r.ok?'success':'error');
   if(r.trap){$('overBox').innerHTML=`<h3>🪤 КАПКАН!</h3><div class="fight" style="width:120px;margin:0 auto">${ninjaSVG('trap')}</div><div>У <b>${r.target.replace(/[<>&]/g,'')}</b> стоял капкан. Ты попался!</div><div class="big" style="color:var(--down)">−${fmt(r.fine)} 🪙</div><div class="md">и ещё −1 ⚡. Хозяин лавки уже смеётся 😂</div><button class="btn coin" id="ok">Другая цель</button><button class="btn sec" id="ok2">Хватит</button>`;
     $('ok').onclick=()=>{$('over').hidden=true;pickTarget();};$('ok2').onclick=()=>{$('over').hidden=true;};return;}
-  $('overBox').innerHTML=r.ok?`<h3>💰 Успешный наезд!</h3><div class="fight" id="winF" style="position:relative;width:120px;margin:0 auto">${ninjaSVG('bag')}</div><div>Ты ${r.rev?'отомстил и ':''}ограбил <b>${r.target.replace(/[<>&]/g,'')}</b></div><div class="big">+${fmt(r.loot)} 🪙</div>${r.gift?`<div class="gbig">${giftSVG(r.gift.k)||r.gift.e}</div><div>и утащил <b style="color:${RCOL[r.gift.r]}">${r.gift.n}</b>${r.fenced?` — витрина полная, сбыл за ${fmt(r.fenced)} 🪙`:' себе на витрину!'}</div>`:''}${r.real?'<div class="md">Ему уже пришло уведомление 😈</div>':''}<button class="btn coin" id="ok">Ещё наезд</button><button class="btn sec" id="ok2">Хватит</button>`
+  $('overBox').innerHTML=r.ok?`<h3>💰 Успешный наезд!</h3><div class="fight" id="winF" style="position:relative;width:120px;margin:0 auto">${ninjaSVG('bag')}</div><div>Ты ${r.rev?'отомстил и ':''}ограбил <b>${r.target.replace(/[<>&]/g,'')}</b></div><div class="big">+${fmt(r.loot)} 🪙</div>${r.gift?`<div class="gbig">${giftSVG(r.gift.k)||r.gift.e}</div><div>и утащил <b style="color:${RCOL[r.gift.r]}">${r.gift.n}</b>${r.fenced?` — витрина полная, сбыл за ${fmt(r.fenced)} 🪙`:' себе на витрину!'}</div>`:''}${r.real?'<div class="md">Ему уже пришло уведомление 😈</div>':''}<button class="btn brag" id="brag">📤 Похвастаться в чате</button><button class="btn coin" id="ok">Ещё наезд</button><button class="btn sec" id="ok2">Хватит</button>`
     :`<h3>${r.caught?'🚨 Спалили!':'🛡 Отбили!'}</h3><div class="fight" style="width:120px;margin:0 auto">${ninjaSVG('diz')}</div><div>Охрана <b>${r.target.replace(/[<>&]/g,'')}</b> (ур. ${r.guard}) дала отпор</div><div class="md">${r.caught?'Тревога дошла до 100% — всё награбленное пришлось бросить. В следующий раз вали раньше 😅':r.hits===0?'Ни один замок не поддался. Сильнее охрана — уже зона и быстрее стрелка. Гопник расширяет зону.':'Шанс был '+Math.round(r.chance*100)+'%'}</div><button class="btn coin" id="ok">Попробовать ещё</button><button class="btn sec" id="ok2">Хватит</button>`;
-  if(r.ok&&$('winF')){coinBurst($('winF'),18);sfx('win');confetti();}
+  if(r.ok&&$('winF')){coinBurst($('winF'),18);sfx('win');confetti();}if($('brag'))$('brag').onclick=()=>brag('raid');
   $('ok').onclick=()=>{$('over').hidden=true;pickTarget();};$('ok2').onclick=()=>{$('over').hidden=true;loadTop();};}
 async function doCollect(){const j=await act('collect');if(j){haptic('success');flyCoins($('collect'));floatCoins(j.got);toast(`+${fmt(j.got)} 🪙 в кошелёк`);loadTop();}return j;}
 $('collect').onclick=()=>doCollect();
