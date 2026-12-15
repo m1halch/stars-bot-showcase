@@ -26,6 +26,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rkb{width:26px;height:26px;object-fit:contain;vertical-align:-7px}.rkb.big{width:30px;height:30px;vertical-align:-7px}.npci{width:44px;height:44px;object-fit:contain}
 #shopBtn{position:relative}.gplus{position:absolute;top:-7px;right:-7px;width:17px;height:17px;line-height:16px;border-radius:50%;background:var(--up);color:#10241a;font:800 13px system-ui,sans-serif;text-align:center;border:2px solid #1a1620;box-sizing:content-box}
 .dcal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;margin:10px 0}.dc{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:62px;justify-content:center}.dc i{font:700 10px system-ui,sans-serif;font-style:normal;opacity:.7}.dc b{font-size:17px;line-height:1.1}.dc small{font-size:11px;opacity:.8}.dc.done{opacity:.4}.dc.now{border-color:var(--coin);box-shadow:0 0 10px rgba(255,207,74,.5);transform:scale(1.04)}.dc.d7{grid-column:span 2;border-color:var(--vio)}
+.cbox{width:150px;height:150px;margin:10px auto;animation:cshake .12s infinite alternate}.cbox img{width:100%;height:100%;object-fit:contain}@keyframes cshake{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(4deg) scale(1.04)}}
+.cbox.pop{animation:cpop2 .38s forwards}@keyframes cpop2{50%{transform:scale(1.35);filter:brightness(2)}to{transform:scale(.2);opacity:0}}
+.reelw{position:relative;overflow:hidden;width:100%;height:104px;margin:12px 0;border:3px solid var(--line);border-radius:12px;background:#15131a}
+.reel{display:flex;gap:8px;padding:8px 0;will-change:transform}.rc{flex:0 0 84px;height:84px;border-radius:10px;background:#2a2630;border-bottom:5px solid #a79fc4;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box}
+.rc.r-r{border-color:#4aa3ff}.rc.r-e{border-color:#b98bff}.rc.r-l{border-color:#ffcf4a;background:#3a3020}.rc.r-m{border-color:#ff8a3d;background:#3d2418}.rc .gsv,.rc img{width:100%;height:100%;object-fit:contain}
+.rc.win{animation:rwin .5s ease-out 2 alternate;box-shadow:0 0 18px currentColor}@keyframes rwin{to{transform:scale(1.15)}}
+.rpin{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ff5f7e;box-shadow:0 0 8px #ff5f7e;z-index:2}.rpin::before,.rpin::after{content:"";position:absolute;left:-6px;border:7px solid transparent}.rpin::before{top:-2px;border-top-color:#ff5f7e}.rpin::after{bottom:-2px;border-bottom-color:#ff5f7e}
+.gbig.glow{filter:drop-shadow(0 0 16px var(--rc))}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font:800 24px/1 var(--f-disp);margin:0;letter-spacing:.5px}
 h1 span{color:var(--hot)}
@@ -510,8 +518,8 @@ body.nocta .wrap{padding-bottom:100px!important}
       <div class="card fold" id="ordC"><div class="row fh" data-fold="ordC"><h2>📦 Заказы барыг</h2><span class="md" id="ordN"></span></div><div id="ordList" style="display:flex;flex-direction:column;gap:8px"></div></div>
       <div class="card fold" id="qCard"><div class="row fh" data-fold="qCard"><h2>📋 Задания на сегодня</h2><span class="md" id="qInfo"></span></div><div id="qList" style="display:flex;flex-direction:column;gap:6px"></div></div>
       <div class="cases">
-        <button class="case" id="caseB"><span class="ce">📦</span><b>Кейс</b><small id="cbP">150 🪙</small><em>обычные · редкие</em></button>
-        <button class="case gold" id="caseE"><span class="ce">💎</span><b>Элитный</b><small id="ceP">900 🪙</small><em>шанс легенды</em></button>
+        <button class="case" id="caseB"><span class="ce"><img src="img/case_basic.webp" alt="" style="width:46px;height:46px;object-fit:contain"></span><b>Кейс</b><small id="cbP">150 🪙</small><em>обычные · редкие</em></button>
+        <button class="case gold" id="caseE"><span class="ce"><img src="img/case_elite.webp" alt="" style="width:46px;height:46px;object-fit:contain"></span><b>Элитный</b><small id="ceP">900 🪙</small><em>шанс легенды</em></button>
       </div>
     </section>
 
@@ -822,12 +830,28 @@ function giftInfo(id){const g=(ME.gifts||[]).find(x=>x.id===id);if(!g)return;
     const [j]=await Promise.all([act('merge',{k:g.k}),new Promise(r=>setTimeout(r,1500))]);clearInterval(iv);if(!j||!j.merged){$('over').hidden=true;return;}const n=j.merged;haptic('success');
     $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[n.r]}">${RAR[n.r].toUpperCase()}!</div><div class="gbig">${giftSVG(n.k)}</div><h3>${n.n}</h3><div>+${n.inc} 🪙/час</div><button class="btn coin" id="cOk">Круто</button>`;$('cOk').onclick=()=>{$('over').hidden=true;};};
   $('gSell').onclick=async()=>{$('gSell').textContent='Точно? Нажми ещё раз';$('gSell').onclick=async()=>{const j=await act('sell',{id});$('over').hidden=true;if(j){haptic('success');toast(`Продано: +${fmt(j.sold)} 🪙`);}};};}
-async function openCase(kind){if(busy)return;const all=[...GIMG];
-  $('overBox').innerHTML=`<h3>${kind==='elite'?'💎 Элитный кейс':'📦 Кейс'}</h3><div class="roll" id="roll">🎁</div><div class="md">Крутим…</div>`;$('over').hidden=false;
-  let i=0;const iv=setInterval(()=>{$('roll')&&($('roll').innerHTML=giftSVG(all[i++%all.length]));haptic('light');},90);
-  const [j]=await Promise.all([act('case',{case:kind}),new Promise(r=>setTimeout(r,1600))]);clearInterval(iv);
-  if(!j||!j.case){$('over').hidden=true;return;}const g=j.case;haptic('success');
-  $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div>${g.r==='l'||g.r==='m'?'<div class="md">🔥 Теперь за тобой начнут охотиться. Поставь капкан!</div><button class="btn brag" id="cBrag">📤 Похвастаться</button>':''}<button class="btn coin" id="cOk">Круто, на витрину</button><button class="btn sec" id="cSell">💸 Сразу скупщику за ${fmt(g.sell)} 🪙</button><button class="btn sec" id="cAgain">📦 Ещё кейс</button>`;if($('cBrag'))$('cBrag').onclick=()=>brag('gift',g.k);
+/* 12-15: открытие кейса как в CS — кейс трясётся и раскрывается, лента подарков разгоняется и тормозит на выпавшем;
+   рядом с выигрышем иногда «почти легенда» (дразнилка), щелчки на каждой карточке, вспышка по редкости. Результат приходит с сервера ДО анимации. */
+const GR={bear:'c',rose:'c',beer:'c',belyash:'c',seeds:'c',shawarma:'c',doshik:'c',catbag:'c',baltika:'c',lopata:'c',duck:'r',frog:'r',slipper:'r',abibas:'r',radio:'r',iphone:'r',zakrutki:'r',nokia:'r',samokat:'r',uni:'e',ring:'e',chain:'e',jacket:'e',carpet:'e',barsetka:'e',goldtooth:'e',whale:'l',crown:'l',lada:'l',mers:'l',moai:'m',toilet:'m',briefcase:'m'};
+const CW={basic:{c:62,r:28,e:8,l:2},elite:{r:45,e:35,l:14,m:6}};   // веса ТОЛЬКО для картинки ленты (чтобы мелькали редкие); шанс выпадения — на сервере
+function caseRoll(w){const t=Object.values(w).reduce((a,b)=>a+b,0);let x=Math.random()*t;for(const k in w){if((x-=w[k])<0){const p=Object.keys(GR).filter(g=>GR[g]===k);return p[(Math.random()*p.length)|0];}}return 'bear';}
+async function openCase(kind){if(busy)return;const img=kind==='elite'?'case_elite':'case_basic';
+  $('overBox').innerHTML=`<h3>${kind==='elite'?'💎 Элитный кейс':'📦 Кейс'}</h3><div class="cbox" id="cbox"><img src="img/${img}.webp" alt=""></div><div class="md" id="cTxt">Вскрываем…</div>`;$('over').hidden=false;haptic('light');
+  const [j]=await Promise.all([act('case',{case:kind}),new Promise(r=>setTimeout(r,900))]);
+  if(!j||!j.case){$('over').hidden=true;return;}const g=j.case,N=48,WIN=40;
+  $('cbox').classList.add('pop');sfx('pop');haptic('success');await new Promise(r=>setTimeout(r,380));
+  const items=Array.from({length:N},()=>caseRoll(CW[kind]));items[WIN]=g.k;
+  if(GR[g.k]!=='l'&&GR[g.k]!=='m'&&Math.random()<0.45){const t=Object.keys(GR).filter(x=>GR[x]==='l'||GR[x]==='m');items[WIN+(Math.random()<.5?1:-1)]=t[(Math.random()*t.length)|0];}  // «почти!»
+  $('overBox').innerHTML=`<h3>${kind==='elite'?'💎 Элитный кейс':'📦 Кейс'}</h3><div class="reelw"><div class="reel" id="reel">${items.map(k=>`<div class="rc r-${GR[k]||'c'}">${giftSVG(k)}</div>`).join('')}</div><i class="rpin"></i></div><div class="md">Крутим…</div>`;
+  const reel=$('reel'),cw=reel.children[0].getBoundingClientRect().width+8,vw=reel.parentElement.getBoundingClientRect().width;
+  const end=WIN*cw-vw/2+cw/2+(Math.random()-.5)*cw*.6,T=4300,t0=performance.now();let last=-1;
+  await new Promise(done=>{const f=t=>{const p=Math.min(1,(t-t0)/T),e=1-Math.pow(1-p,4),x=end*e;reel.style.transform=`translateX(${-x}px)`;
+    const idx=Math.floor((x+vw/2)/cw);if(idx!==last){last=idx;try{if(!MUTE&&AC)tone(900+Math.random()*120,.025,'square',.025);}catch(e){}if(p<.85)haptic('light');}
+    p<1?requestAnimationFrame(f):done();};requestAnimationFrame(f);});
+  const big=g.r==='l'||g.r==='m';haptic(big?'success':'light');
+  reel.children[WIN].classList.add('win');await new Promise(r=>setTimeout(r,big?900:450));
+  if(big){confetti();sfx('win');}else if(g.r==='e'){sfx('win');}else sfx('coin');
+  $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig ${big?'glow':''}" style="--rc:${RCOL[g.r]}">${big?'<i class="rays"></i>':''}${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div>${big?'<div class="md">🔥 Теперь за тобой начнут охотиться. Поставь капкан!</div><button class="btn brag" id="cBrag">📤 Похвастаться</button>':''}<button class="btn coin" id="cOk">Круто, на витрину</button><button class="btn sec" id="cSell">💸 Сразу скупщику за ${fmt(g.sell)} 🪙</button><button class="btn sec" id="cAgain">📦 Ещё кейс</button>`;if($('cBrag'))$('cBrag').onclick=()=>brag('gift',g.k);
   $('cSell').onclick=async()=>{const r=await act('sell',{id:g.id});if(r&&r.sold){haptic('success');sfx('coin');toast(`💸 +${fmt(r.sold)} 🪙`);$('over').hidden=true;}};
   $('cAgain').onclick=()=>{openCase(kind);};
   $('cOk').onclick=()=>{$('over').hidden=true;loadTop();};}
