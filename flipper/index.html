@@ -1167,7 +1167,7 @@ async function loadTop(){try{const t=await api('top');try{renderResp(t.resp);}ca
   $('top').querySelectorAll('[data-u]').forEach(li=>li.onclick=()=>spy(+li.dataset.u));}catch(e){}}
 function apply(j){if(!j||!j.ok)return false;ME=j.me;if('mas' in j){MAS=j.mas;MAS_AT=Date.now();}if(j.taunts)TAUNTS=j.taunts;if(j.news){NEWS=j.news;renderTicker();}if(j.roof){ROOF=j.roof;renderRoof();}HITS=j.hits||HITS;FEED=j.feed||FEED;syncedAt=Date.now();render();renderHits();renderFeed();return true;}
 async function refresh(){try{apply(await api('state'));}catch(e){}}
-function bandInvite(v){const ic=/^b[1-6]$/.test(v.emoji||'')?`<img src="img/band${v.emoji[1]}.webp" alt="" style="width:110px;height:110px;object-fit:contain">`:`<div style="font-size:72px">${v.emoji||'🏴'}</div>`;
+function bandInvite(v){const ic=/^b[1-6]$/.test(v.emoji||'')?`<img src="img/band${v.emoji[1]}.webp" alt="" style="display:block;margin:0 auto;width:110px;height:110px;object-fit:contain">`:`<div style="font-size:72px">${v.emoji||'🏴'}</div>`;
   $('overBox').innerHTML=`<h3>🏴 Тебя зовут в банду</h3>${ic}<h3>${v.name.replace(/[<>&]/g,'')}</h3><div class="md">${v.n}/${v.max} чел. · своих не грабят, за своих вписываются, за цель недели — 💎</div><button class="btn coin" id="biGo" style="font-size:17px;padding:14px">👊 Вступить</button><button class="btn sec" id="biNo">Не сейчас</button>`;$('over').hidden=false;
   $('biNo').onclick=()=>{$('over').hidden=true;};$('biGo').onclick=async()=>{const r=await act('band_join',{id:v.id});$('over').hidden=true;if(r){haptic('success');sfx('win');confetti();toast(`👊 Ты в банде «${v.name}»!`);}};}
 async function firstLoad(){let j=null;try{j=await api('state',{first:1});apply(j);}catch(e){}
