@@ -1,8 +1,32 @@
 {
-  "count": 691,
+  "count": 693,
   "avgRating": 4.82,
   "clients": 75,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "15.12",
+      "name": "@wr***ie",
+      "bought": {
+        "ton": 1.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": "100 тон на балике с помощью бота Михалыча",
+      "date": "15.12",
+      "name": "@X***",
+      "bought": {
+        "ton": 23.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "Шеф опять в прайме",
@@ -1175,30 +1199,6 @@
       "bought": {
         "ton": 0,
         "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "07.12",
-      "name": "@Sy***00",
-      "bought": {
-        "ton": 3.6,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "07.12",
-      "name": "@Sy***00",
-      "bought": {
-        "ton": 2.1,
-        "stars": 0,
         "premium": 0,
         "gifts": 0
       }
