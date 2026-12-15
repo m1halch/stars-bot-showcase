@@ -1004,7 +1004,7 @@ function renderRooms(m){if(!m.rooms)return;const k=JSON.stringify(m.rooms)+'|'+M
   $('roomList').innerHTML=m.rooms.map(r=>{const cap=r.lvl>=r.max;return `<div class="rmrow"><span class="re">${r.e}</span><div class="i"><b>${r.n} · ур. ${r.lvl}</b><small>${r.lvl?eff[r.k](r.lvl)+' → ':''}<span style="color:var(--up)">${eff[r.k](r.lvl+1)}</span></small><span class="pb2"><i style="width:${cap?100:Math.min(100,m.bank/r.cost*100)}%"></i></span></div><button class="btn ${!cap&&m.bank>=r.cost?'coin':'sec'}" data-room="${r.k}" ${cap||m.bank<r.cost?'disabled':''}>${cap?'🔒 лавка ур. '+(r.max+1):fmt(r.cost)+' 🪙'}</button></div>`;}).join('');
   $('roomList').querySelectorAll('[data-room]').forEach(b=>b.onclick=async()=>{const j=await act('room',{k:b.dataset.room});if(j&&j.build_started){haptic('success');sfx('pop');toast(`🏗 Стройка пошла! Готово через ${tfmt(j.build_started)}`);}if(j&&j.room_up){haptic('success');sfx('pop');const r=j.me.rooms.find(x=>x.k===j.room_up.k);toast(`${r.e} ${r.n} ур. ${r.lvl}!`);}});}
 let passKey=null;
-function rwHTML(r){return r.t==='gift'?`<span class="rwg">${giftSVG(r.k)}</span>`:r.t==='gems'?`<b style="color:var(--vio)">${r.v} 💎</b>`:`<b style="color:var(--coin)">${fmt(r.v)} 🪙</b>`;}
+function rwHTML(r){return r.t==='cos'?`<b style="color:var(--vio);font-size:12px;line-height:1.1">${r.k==='sign'?'💜 вывеска':r.n}</b>`:r.t==='gift'?`<span class="rwg">${giftSVG(r.k)}</span>`:r.t==='gems'?`<b style="color:var(--vio)">${r.v} 💎</b>`:`<b style="color:var(--coin)">${fmt(r.v)} 🪙</b>`;}
 function renderPass(m){const P=m.pass;if(!P)return;$('gemN').textContent=fmt(m.gems||0);
   const n=P.levels.filter(x=>x.l<=P.lvl&&(!x.fc||(P.prem&&!x.pc))).length;$('pbadge').hidden=!n;$('pbadge').textContent=n;
   const k=JSON.stringify(P);if(k===passKey)return;passKey=k;
@@ -1015,7 +1015,7 @@ function renderPass(m){const P=m.pass;if(!P)return;$('gemN').textContent=fmt(m.g
     return `<div class="prow ${got?'got':''}"><span class="pl">${x.l}</span>${cell(x.free,x.fc,false)}${cell(x.pr,x.pc,true)}</div>`;}).join('');
   $('pList').querySelectorAll('[data-pl]').forEach(b=>b.onclick=async()=>{const j=await act('pass_claim',{l:+b.dataset.pl,prem:b.dataset.pp==='1'});if(!j)return;haptic('success');
     const r=j.pass_got;if(r.gift){const g=j.case;$('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig">${giftSVG(g.k)}</div><h3>${g.n}</h3><div>Награда пропуска · +${g.inc} 🪙/час</div><button class="btn coin" id="cOk">Круто</button>`;$('over').hidden=false;confetti();sfx('win');$('cOk').onclick=()=>{$('over').hidden=true;};}
-    else{sfx('coin');toast(r.gems?`+${r.gems} 💎`:`+${fmt(r.coins)} 🪙`);}});}
+    else{sfx('coin');toast(r.cos?`${r.n} — теперь твоё 😎`:r.gems?`+${r.gems} 💎`:`+${fmt(r.coins)} 🪙`);}});}
 const CHIMG={gop:'img/gop.webp',babka:'img/babka.webp',cat:'img/cat.webp',hacker:'img/hacker.webp',dog:'img/dog.webp',cop:'img/cop.webp',gypsy:'img/gypsy.webp',taxi:'img/taxi.webp',lock:'img/locksmith.webp',buh:'img/buh.webp',rat:'img/rat.webp'};
 let rankKey=null;
 function renderRank(m){const R=m.rank;if(!R)return;const k=JSON.stringify(R);if(k===rankKey)return;rankKey=k;const el=$('rankC');el.hidden=false;
