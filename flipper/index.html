@@ -730,7 +730,7 @@ moai:`<circle class="glow" cx="50" cy="54" r="44" fill="#ff8a3d" opacity=".25"/>
 };
 const GIMG=new Set(['bear','rose','beer','belyash','duck','frog','slipper','uni','ring','whale','crown','moai','seeds','shawarma','doshik','abibas','radio','iphone','chain','jacket','carpet','lada','toilet','catbag','baltika','lopata','zakrutki','nokia','samokat','barsetka','goldtooth','mers','briefcase','sigs','shells','dvd','rolex','olimpa','boombox','dollarchain','lottery','bmw','ak','euros','throne','vodka','goldgop']);
 function giftSVG(k){if(GIMG.has(k))return `<img class="gimg gi-${k}" src="img/${k}.webp" alt="" draggable="false">`;return GA[k]?`<svg class="gsv" viewBox="0 0 100 100">${GA[k]}</svg>`:'';}
-const blockTxt=(b,w)=>{const m=Math.max(1,Math.ceil((w||0)/60));return b==='repeat'?`⏳ уже обносил его — снова через ${m} мин`:b==='shield'?`🛡 под защитой ещё ${m} мин`:b==='immune'?`🩸 только что отпиздили — через ${m} мин`:'';};
+const blockTxt=(b,w)=>{const m=Math.max(1,Math.ceil((w||0)/60));return b==='repeat'?`⏳ уже обносил его — снова через ${m} мин`:b==='shield'?`🛡 под защитой ещё ${m} мин`:b==='immune'?`🩸 только что отпиздили — через ${m} мин`:b==='truce'?`🤝 перемирие после выхода из банды — ещё ${m} мин`:'';};
 const ROOMI={sklad:1,safe:1,alarm:1,ads:1,cams:1,taynik:1};
 const batya=(k,t)=>`<div class="bline"><img src="img/batya_${k}.webp" alt=""><span>${t}</span></div>`;
 const rkImg=(r,big)=>`<img class="rkb${big?' big':''}" src="img/rank${Math.max(0,Math.min(4,r||0))}.webp" alt="">`;
