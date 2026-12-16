@@ -596,7 +596,7 @@ body.nocta .wrap{padding-bottom:100px!important}
       </div>
       <div class="sec2" data-sec2="mk" hidden>
         <div class="card"><div class="row"><h2>🛒 Барахолка</h2><span class="md" id="mkMy"></span></div>
-          <div class="md">Покупай хлам у корешей и барыг. Продать своё — тапни подарок на витрине → «Выставить на барахолку». Рынок берёт 5%.</div>
+          <div class="md">Покупай хлам у корешей и барыг. Продать своё — тапни подарок на витрине → «Выставить на барахолку». Рынок берёт 5%. <b>Пока вещь на барахолке — её всё ещё могут у тебя украсть</b>, это не сейф 😏</div>
           <div id="mkList" style="display:flex;flex-direction:column;gap:8px"></div></div>
       </div>
 </section>
@@ -841,7 +841,7 @@ function giftInfo(id){const g=(ME.gifts||[]).find(x=>x.id===id);if(!g)return;
   $('overBox').innerHTML=`<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}</div><div class="gbig">${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>Приносит <b style="color:var(--coin)">+${g.inc} 🪙/час</b></div><div class="md">Стоит на витрине — его могут украсть при набеге</div>${(()=>{const n=(ME.gifts||[]).filter(x=>x.k===g.k).length;return g.r==='m'?'':`<button class="btn ${n>=3?'coin':'sec'}" id="gMerge" ${n>=3?'':'disabled'}>🔮 Слить 3 таких → ${RAR[{c:'r',r:'e',e:'l',l:'m'}[g.r]]} (есть ${n}/3)<br><small>шанс ${Math.round(100*((ME.merge_ok||{})[g.r]||1))}% · сорвётся — 2 из 3 сгорят</small></button>`;})()}<button class="btn coin" id="gMk">🛒 Выставить на барахолку</button><button class="btn sec" id="gSell">Продать скупщику за ${fmt(g.sell)} 🪙</button><button class="btn coin" id="gOk">Пусть стоит</button>`;$('over').hidden=false;
   $('gOk').onclick=()=>{$('over').hidden=true;};
   $('gMk').onclick=()=>{const base=g.sell;const opts=[2,3,5].map(k=>Math.round(base*k/10)*10);
-    $('overBox').innerHTML=`<h3>🛒 За сколько продаёшь?</h3><div class="gbig">${giftSVG(g.k)}</div><div class="md">Скупщик даёт ${fmt(base)} 🪙. На барахолке можно дороже (до ${fmt(base*10)} 🪙) — если найдётся лох 😏<br>Лот висит сутки, потом подарок вернётся на витрину, и следующие сутки его нельзя выставить снова.</div>
+    $('overBox').innerHTML=`<h3>🛒 За сколько продаёшь?</h3><div class="gbig">${giftSVG(g.k)}</div><div class="md">Скупщик даёт ${fmt(base)} 🪙. На барахолке можно дороже (до ${fmt(base*10)} 🪙) — если найдётся лох 😏<br>Лот висит сутки, потом подарок вернётся на витрину, и следующие сутки его нельзя выставить снова. Пока лот висит — вещь могут украсть, как с витрины.</div>
     <div class="btns3">${opts.map(v=>`<button class="btn sec" data-pv="${v}">${fmt(v)}</button>`).join('')}</div>
     <input id="mkPrice" type="number" inputmode="numeric" min="${base}" value="${opts[1]}" class="pin"><button class="btn coin" id="mkGo">Выставить</button><button class="btn sec" id="mkNo">Отмена</button>`;
     $('overBox').querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{$('mkPrice').value=b.dataset.pv;});
