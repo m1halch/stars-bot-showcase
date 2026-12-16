@@ -1,8 +1,32 @@
 {
-  "count": 721,
+  "count": 723,
   "avgRating": 4.81,
-  "clients": 71,
+  "clients": 69,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "16.12",
+      "name": "@X***",
+      "bought": {
+        "ton": 19.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "16.12",
+      "name": "@Sa***es",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1174,30 +1198,6 @@
       "name": "@fo***ik",
       "bought": {
         "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "10.12",
-      "name": "@ma***ZE",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "10.12",
-      "name": "@ra***1k",
-      "bought": {
-        "ton": 6.6,
         "stars": 0,
         "premium": 0,
         "gifts": 0
