@@ -815,7 +815,7 @@ function render(){const m=live();if(!m)return;
   $('shield').hidden=m.shield<=0;$('shield').textContent=m.shield>1800?`🛡 Ночной щит: ещё ${Math.floor(m.shield/3600)} ч ${Math.ceil(m.shield%3600/60)} мин — тебя не грабят`:`🛡 Ты под защитой новичка ещё ${Math.ceil(m.shield/60)} мин — тебя не грабят`;}
 const RAR={c:'обычный',r:'редкий',e:'эпический',l:'легендарный',m:'мифический'},RCOL={c:'#a79fc4',r:'#4aa3ff',e:'#b98bff',l:'#ffcf4a',m:'#ff8a3d'};
 let vitKey='';
-function renderVit(m){const sale=m.event&&m.event.k==='sale',cb=sale?120:150,ce=sale?720:900;$('cbP').innerHTML=sale?'<s>150</s> 120 🪙':'150 🪙';$('ceP').innerHTML=sale?'<s>900</s> 720 🪙':'900 🪙';const g=m.gifts||[];$('vitN').textContent=`${g.length}/${m.slots}`;$('vitInc').textContent=`+${fmt(g.reduce((a,x)=>a+x.inc,0))} 🪙/ч`;
+function renderVit(m){if(window.CASE_ANIM)return;const sale=m.event&&m.event.k==='sale',cb=sale?120:150,ce=sale?720:900;$('cbP').innerHTML=sale?'<s>150</s> 120 🪙':'150 🪙';$('ceP').innerHTML=sale?'<s>900</s> 720 🪙':'900 🪙';const g=m.gifts||[];$('vitN').textContent=`${g.length}/${m.slots}`;$('vitInc').textContent=`+${fmt(g.reduce((a,x)=>a+x.inc,0))} 🪙/ч`;
   const full=g.length>=m.slots;$('caseB').disabled=full||m.bank<cb;{const lk=((m.rank&&m.rank.cur)||0)<3;$('caseE').disabled=full||m.bank<ce||lk;if(lk)$('ceP').innerHTML='🔒 с Авторитета';else $('caseE').querySelector('em').innerHTML=m.pity_left<=1?'<b style="color:var(--coin)">следующий — легенда!</b>':`гарант легенды через ${m.pity_left}`;}
   const k=g.map(x=>x.id).join(',')+'|'+m.slots;if(k===vitKey)return;vitKey=k;
   const cnt={};g.forEach(x=>cnt[x.k]=(cnt[x.k]||0)+1);
@@ -840,10 +840,10 @@ function giftInfo(id){const g=(ME.gifts||[]).find(x=>x.id===id);if(!g)return;
 const GR={bear:'c',rose:'c',beer:'c',belyash:'c',seeds:'c',shawarma:'c',doshik:'c',catbag:'c',baltika:'c',lopata:'c',duck:'r',frog:'r',slipper:'r',abibas:'r',radio:'r',iphone:'r',zakrutki:'r',nokia:'r',samokat:'r',uni:'e',ring:'e',chain:'e',jacket:'e',carpet:'e',barsetka:'e',goldtooth:'e',whale:'l',crown:'l',lada:'l',mers:'l',moai:'m',toilet:'m',briefcase:'m',sigs:'c',shells:'c',dvd:'r',rolex:'r',olimpa:'r',boombox:'e',dollarchain:'e',lottery:'e',bmw:'l',ak:'l',euros:'l',throne:'m',vodka:'m',goldgop:'m'};
 const CW={basic:{c:62,r:28,e:8,l:2},elite:{r:45,e:35,l:14,m:6}};   // веса ТОЛЬКО для картинки ленты (чтобы мелькали редкие); шанс выпадения — на сервере
 function caseRoll(w){const t=Object.values(w).reduce((a,b)=>a+b,0);let x=Math.random()*t;for(const k in w){if((x-=w[k])<0){const p=Object.keys(GR).filter(g=>GR[g]===k);return p[(Math.random()*p.length)|0];}}return 'bear';}
-async function openCase(kind){if(busy)return;const img=kind==='elite'?'case_elite':'case_basic';
+async function openCase(kind){if(busy)return;window.CASE_ANIM=true;setTimeout(()=>{if(window.CASE_ANIM){window.CASE_ANIM=false;vitKey=null;renderVit(live());}},15000);const img=kind==='elite'?'case_elite':'case_basic';
   $('overBox').innerHTML=`<h3>${kind==='elite'?'💎 Элитный кейс':'📦 Кейс'}</h3><div class="cbox" id="cbox"><img src="img/${img}.webp" alt=""></div><div class="md" id="cTxt">Вскрываем…</div>`;$('over').hidden=false;haptic('light');
   const [j]=await Promise.all([act('case',{case:kind}),new Promise(r=>setTimeout(r,900))]);
-  if(!j||!j.case){$('over').hidden=true;return;}const g=j.case,N=48,WIN=40;
+  if(!j||!j.case){window.CASE_ANIM=false;$('over').hidden=true;return;}const g=j.case,N=48,WIN=40;
   $('cbox').classList.add('pop');sfx('pop');haptic('success');await new Promise(r=>setTimeout(r,380));
   const items=Array.from({length:N},()=>caseRoll(CW[kind]));items[WIN]=g.k;
   if(GR[g.k]!=='l'&&GR[g.k]!=='m'&&Math.random()<0.45){const t=Object.keys(GR).filter(x=>GR[x]==='l'||GR[x]==='m');items[WIN+(Math.random()<.5?1:-1)]=t[(Math.random()*t.length)|0];}  // «почти!»
@@ -855,6 +855,7 @@ async function openCase(kind){if(busy)return;const img=kind==='elite'?'case_elit
     p<1?requestAnimationFrame(f):done();};requestAnimationFrame(f);});
   const big=g.r==='l'||g.r==='m';haptic(big?'success':'light');
   reel.children[WIN].classList.add('win');await new Promise(r=>setTimeout(r,big?900:450));
+  window.CASE_ANIM=false;vitKey=null;renderVit(live());   // 12-16 dixie: выигрыш появлялся на витрине раньше, чем лента докрутится
   if(big){confetti();sfx('win');}else if(g.r==='e'){sfx('win');}else sfx('coin');
   $('overBox').innerHTML=`${j.pity_hit?'<div class="md" style="color:var(--coin)">🎯 Гарант сработал!</div>':''}<div class="rar" style="color:${RCOL[g.r]}">${RAR[g.r].toUpperCase()}!</div><div class="gbig ${big?'glow':''}" style="--rc:${RCOL[g.r]}">${big?'<i class="rays"></i>':''}${giftSVG(g.k)||g.e}</div><h3>${g.n}</h3><div>+${g.inc} 🪙/час на витрину</div>${big?'<div class="md">🔥 Теперь за тобой начнут охотиться. Поставь капкан!</div><button class="btn brag" id="cBrag">📤 Похвастаться</button>':''}<button class="btn coin" id="cOk">Круто, на витрину</button><button class="btn sec" id="cSell">💸 Сразу скупщику за ${fmt(g.sell)} 🪙</button><button class="btn sec" id="cAgain">📦 Ещё кейс</button>`;if($('cBrag'))$('cBrag').onclick=()=>brag('gift',g.k);
   $('cSell').onclick=async()=>{const r=await act('sell',{id:g.id});if(r&&r.sold){haptic('success');sfx('coin');toast(`💸 +${fmt(r.sold)} 🪙`);$('over').hidden=true;}};
