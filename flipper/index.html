@@ -521,7 +521,7 @@ body.nocta .wrap{padding-bottom:100px!important}
       <div class="card fold" id="qCard"><div class="row fh" data-fold="qCard"><h2>📋 Задания на сегодня</h2><span class="md" id="qInfo"></span></div><div id="qList" style="display:flex;flex-direction:column;gap:6px"></div></div>
       <div class="cases">
         <button class="case" id="caseB"><span class="ce"><img src="img/case_basic.webp" alt="" style="width:46px;height:46px;object-fit:contain"></span><b>Кейс</b><small id="cbP">150 🪙</small><em>обычные · редкие</em></button>
-        <button class="case gold" id="caseE"><span class="ce"><img src="img/case_elite.webp" alt="" style="width:46px;height:46px;object-fit:contain"></span><b>Элитный</b><small id="ceP">900 🪙</small><em>шанс легенды</em></button>
+        <button class="case gold" id="caseE"><span class="ce"><img src="img/case_elite.webp" alt="" style="width:46px;height:46px;object-fit:contain"></span><b>Элитный</b><small id="ceP">900 🪙</small><em>минимум эпик</em></button>
       </div>
     </section>
 
@@ -823,7 +823,7 @@ function render(){const m=live();if(!m)return;
 const RAR={c:'обычный',r:'редкий',e:'эпический',l:'легендарный',m:'мифический'},RCOL={c:'#a79fc4',r:'#4aa3ff',e:'#b98bff',l:'#ffcf4a',m:'#ff8a3d'};
 let vitKey='';
 function renderVit(m){if(window.CASE_ANIM)return;const sale=m.event&&m.event.k==='sale',E0=m.elite_cost||900,cb=sale?120:150,ce=sale?Math.floor(E0*0.8):E0;$('cbP').innerHTML=sale?'<s>150</s> 120 🪙':'150 🪙';$('ceP').innerHTML=sale?`<s>${fmt(E0)}</s> ${fmt(ce)} 🪙`:`${fmt(E0)} 🪙`;const g=m.gifts||[];$('vitN').textContent=`${g.length}/${m.slots}`;$('vitInc').textContent=`+${fmt(g.reduce((a,x)=>a+x.inc,0))} 🪙/ч`;
-  const full=g.length>=m.slots;$('caseB').disabled=full||m.bank<cb;{const lk=((m.rank&&m.rank.cur)||0)<3;$('caseE').disabled=full||m.bank<ce||lk;if(lk)$('ceP').innerHTML='🔒 с Авторитета';else $('caseE').querySelector('em').innerHTML=m.pity_left<=1?'<b style="color:var(--coin)">следующий — легенда!</b>':`гарант легенды через ${m.pity_left}`;}
+  const full=g.length>=m.slots;$('caseB').disabled=full||m.bank<cb;{const lk=((m.rank&&m.rank.cur)||0)<3;$('caseE').disabled=full||m.bank<ce||lk;if(lk)$('ceP').innerHTML='🔒 с Авторитета';else $('caseE').querySelector('em').innerHTML=m.pity_left<=1?'<b style="color:var(--coin)">следующий — легенда!</b>':`минимум эпик · лега через ${m.pity_left}`;}
   const k=g.map(x=>x.id).join(',')+'|'+m.slots;if(k===vitKey)return;vitKey=k;
   const cnt={};g.forEach(x=>cnt[x.k]=(cnt[x.k]||0)+1);
   $('vit').innerHTML=g.map(x=>`<button class="slot r-${x.r}" data-g="${x.id}">${cnt[x.k]>=3&&x.r!=='m'?'<b class="mg">🔮</b>':''}<span class="e gi">${giftSVG(x.k)||x.e}</span><small>+${x.inc}</small></button>`).join('')+Array.from({length:m.slots-g.length},()=>'<div class="slot empty">+</div>').join('')+Array.from({length:Math.min(1,Math.max(0,10-m.slots))},()=>'<div class="slot empty" style="opacity:.35">🔒</div>').join('');
