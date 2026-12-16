@@ -790,7 +790,13 @@ function sfx(k){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webki
 }catch(e){}}
 function haptic(k){try{TG&&TG.HapticFeedback&&(k==='light'?TG.HapticFeedback.impactOccurred('medium'):TG.HapticFeedback.notificationOccurred(k));}catch(e){}
   sfx(k==='light'?'click':k==='success'?'coin':k==='error'?'fail':'click');}
-async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({init:TG.initData},body||{}))});return r.json();}
+async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({init:TG.initData},body||{}))});const j=await r.json();if(j&&j.error==='sub')subGate(j.channel);return j;}
+// 12-16: играть можно только подписчикам канала
+let SUBG=false;function subGate(ch){if(SUBG)return;SUBG=true;const url='https://t.me/'+(ch||'barygi_channel');busy=false;
+  $('overBox').innerHTML=`<h3>📢 Сначала подпишись</h3>${batya('ok','Слышь, на районе свои правила: сначала подпишись на канал — там сезоны, призы и движ. Потом пущу')}<button class="btn coin" id="sgGo">📢 Подписаться на канал</button><button class="btn sec" id="sgOk">✅ Я подписался</button><div class="md" id="sgMsg"></div>`;$('over').hidden=false;
+  $('sgGo').onclick=()=>{try{TG.openTelegramLink(url);}catch(e){location.href=url;}};
+  $('sgOk').onclick=async()=>{$('sgMsg').textContent='Проверяю…';SUBG=false;const r=await fetch(API+'state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:TG.initData,first:1})}).then(x=>x.json()).catch(()=>null);
+    if(r&&r.ok){$('over').hidden=true;haptic('success');firstLoad();}else{SUBG=true;$('sgMsg').textContent=r&&r.error==='sub'?'Не вижу подписки — подпишись и жми ещё раз':'Сервер не ответил, попробуй ещё';haptic('error');}};}
 function live(){if(!ME)return ME;const dt=(Date.now()-syncedAt)/1000,m=Object.assign({},ME);
   m.stash=Math.min(m.cap,m.stash+m.income*dt/3600);m.energy=Math.min(m.e_max,m.energy+dt/m.e_regen);m.shield=Math.max(0,m.shield-dt);return m;}
 function render(){const m=live();if(!m)return;
@@ -1169,7 +1175,7 @@ function renderSeason(S){if(!S)return;$('seaCard').hidden=false;$('seaNo').textC
   $('seaCrown').innerHTML=K.uid?`<div class="shield" style="margin:8px 0;text-align:left">👑 <b>Корона района:</b> ${K.me?'<b>у тебя!</b>':`<b>${(K.name||'???').replace(/[<>&]/g,'')}</b>`} · держит ${kh?kh+' ч ':''}${km} мин<br><span class="md">${K.me?`Капает +${K.ph} очков/час. Щит тебя не спасает — кто обнесёт, заберёт корону 😬`:`Король получает +${K.ph} очков в час. Обнеси его — корона твоя и +${S.crown_take} очков. Щит короля не спасает`}</span>${K.me?'':`<button class="btn coin" id="crownGo" style="margin-top:6px">👑 Сорвать корону</button>`}</div>`:'';
   if($('crownGo'))$('crownGo').onclick=()=>spy(K.uid);
   $('seaHow').innerHTML=`<div class="wr"><span>Всё уважение (наезды, защита, капканы)</span><b>= очки</b></div><div class="wr"><span>👑 Держишь корону</span><b>+${S.crown?S.crown.ph:8}/час</b></div><div class="wr"><span>👑 Сорвал корону</span><b>+${S.crown_take||20}</b></div><div class="wr"><span>🏪 Прокачал лавку</span><b>+${S.up_pts||10} × уровень</b></div><div style="margin-top:6px">Один и тот же человек даёт очки не больше ${S.farm||3} раз в сутки — твинков фармить бесполезно. Лавка, банда и шмотки не обнуляются — только гонка.</div>`;
-  $('seaMy').innerHTML=S.my?`Ты <b>#${S.place}</b> · <b style="color:var(--coin)">${fmt(S.my)}</b> очков`:`Ты ещё не в гонке — наезжай или качай лавку`;
+  $('seaMy').innerHTML=S.place===-1?`🎩 Ты организатор — играешь вне зачёта (${fmt(S.my||0)} очков). Приз и корона — для игроков`:S.my?`Ты <b>#${S.place}</b> · <b style="color:var(--coin)">${fmt(S.my)}</b> очков`:`Ты ещё не в гонке — наезжай или качай лавку`;
   $('seaTop').innerHTML=S.top.map((x,i)=>`<li data-u="${x.uid}" class="${x.me?'me':''}"><span class="n">${PE[i]||'#'+(i+1)} ${x.uid===K.uid?'👑 ':''}${x.name.replace(/[<>&]/g,'')}</span><b>${fmt(x.pts)}</b></li>`).join('')||'<li class="md">Пока пусто</li>';
   $('seaTop').querySelectorAll('[data-u]').forEach(li=>li.onclick=()=>{if(!li.classList.contains('me'))spy(+li.dataset.u);});}
 function renderResp(R){if(!R)return;try{renderSeason(R.season);}catch(e){}$('respCard').hidden=false;const d=Math.floor(R.left/86400),h=Math.floor(R.left%86400/3600);$('respLeft').textContent=`ещё ${d?d+'д ':''}${h}ч`;
