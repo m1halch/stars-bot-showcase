@@ -1177,9 +1177,23 @@ async function refresh(){try{apply(await api('state'));}catch(e){}}
 function bandInvite(v){const ic=/^b[1-6]$/.test(v.emoji||'')?`<img src="img/band${v.emoji[1]}.webp" alt="" style="display:block;margin:0 auto;width:110px;height:110px;object-fit:contain">`:`<div style="font-size:72px">${v.emoji||'🏴'}</div>`;
   $('overBox').innerHTML=`<h3>🏴 Тебя зовут в банду</h3>${ic}<h3>${v.name.replace(/[<>&]/g,'')}</h3><div class="md">${v.n}/${v.max} чел. · своих не грабят, за своих вписываются, за цель недели — 💎</div><button class="btn coin" id="biGo" style="font-size:17px;padding:14px">👊 Вступить</button><button class="btn sec" id="biNo">Не сейчас</button>`;$('over').hidden=false;
   $('biNo').onclick=()=>{$('over').hidden=true;};$('biGo').onclick=async()=>{const r=await act('band_join',{id:v.id});$('over').hidden=true;if(r){haptic('success');sfx('win');confetti();toast(`👊 Ты в банде «${v.name}»!`);}};}
+/* 12-16: «Батя: завезли обнову» — один раз на версию, после всех стартовых окон (localStorage — только удобство) */
+const WN_VER='2026-12-16a';
+const WN=[['🗺','<b>Районы и стрелки</b> — банда держит район = +5% к доходу всем. Чужой район — забей стрелку и отожми'],
+ ['🎯','<b>Заказ на голову</b> — в витрине любого игрока. Кто обнесёт — забирает награду'],
+ ['🏴','<b>Банды с первого звания</b> — эмблемы, цель недели с 💎, можно глянуть, кто в какой банде'],
+ ['🎁','<b>+14 новых шмоток</b>, три новых мифа. В элитном кейсе — гарант легенды'],
+ ['🔮','<b>Слияние может сорваться</b> — шанс видно на кнопке'],
+ ['🩸','<b>Новая Пиздилка</b> — патроны капают весь час, за голову лидера +20, финал ×2']];
+function whatsNew(tries){let seen='';try{seen=localStorage.getItem('wn')||'';}catch(e){}if(seen===WN_VER)return;const m=live();if(!m||(m.tut||0)<3)return;
+  if(!$('over').hidden){if((tries||0)<90)setTimeout(()=>whatsNew((tries||0)+1),1000);return;}
+  try{localStorage.setItem('wn',WN_VER);}catch(e){}
+  $('overBox').innerHTML=`<h3>🍺 Батя: завезли обнову!</h3>${batya('ok','Слышь, пока ты спал — на районе движ. Смотри, чё нового:')}<ul class="unl" style="text-align:left;list-style:none;padding-left:4px">${WN.map(x=>`<li>${x[0]} ${x[1]}</li>`).join('')}</ul><button class="btn coin" id="wnGo">🗺 Глянуть районы</button><button class="btn sec" id="wnOk">Понял, бать</button>`;$('over').hidden=false;
+  $('wnOk').onclick=()=>{$('over').hidden=true;};$('wnGo').onclick=()=>{$('over').hidden=true;go('top');setTimeout(()=>{const b=document.querySelector('[data-s2=bd]');if(b)b.click();},150);};}
 async function firstLoad(){let j=null;try{j=await api('state',{first:1});apply(j);}catch(e){}
   if(j&&j.invite){bandInvite(j.invite);return;}
-  if(j&&j.away&&(j.away.earned>5||j.away.robbed.length||j.away.blocked.length))showAway(j.away);else if(((j&&j.me&&j.me.tut)||0)>=3)daily();}   // 12-16: календарь — после обучения, не первым окном
+  if(j&&j.away&&(j.away.earned>5||j.away.robbed.length||j.away.blocked.length))showAway(j.away);else if(((j&&j.me&&j.me.tut)||0)>=3)daily();
+  setTimeout(()=>whatsNew(0),1500);}   // 12-16: календарь — после обучения, не первым окном
 function showAway(a){const m0=live()||{},shIt=(m0.gem_shop||[]).find(x=>x.k==='shield'),canSh=!!shIt&&(a.robbed||[]).length>=2&&((m0.gem_left||{}).shield>0)&&!(m0.shield>3600);const h=a.min>=60?Math.floor(a.min/60)+' ч '+(a.min%60)+' мин':a.min+' мин';
   $('overBox').innerHTML=`<h3>👋 С возвращением!</h3><div class="md">Тебя не было ${h}</div>${(a.robbed||[]).length?batya('cry',(a.robbed.length>1?'Батя рыдает: «пока тебя не было, нас обнесли '+a.robbed.length+' раза…»':'Батя рыдает: «нас обнесли, сынок…»')):''}
   ${a.earned>0?`<div class="awrow"><span>💰</span><div>Касса накопила<div class="big" style="font-size:30px">+${fmt(a.earned)} 🪙</div>${a.full?'<b style="color:var(--down)">Касса полная — забирай, пока не украли!</b>':''}</div></div>`:''}
