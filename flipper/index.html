@@ -70,7 +70,7 @@ h2{font:800 15px var(--f-disp);margin:0}
 .list li .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .list li.me{outline:1px solid var(--coin)}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
-.vit{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
 .slot{aspect-ratio:1;border-radius:12px;background:var(--panel2);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0;color:var(--ink);font:inherit}
 .slot .e{font-size:26px;line-height:1}.slot .gi{width:72%;height:62%;display:block}.slot small{font:700 10px var(--f-num);color:var(--coin);margin-top:2px}
 .slot.empty{border-style:dashed;color:var(--dim);font-size:18px;cursor:default}
