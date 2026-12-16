@@ -1282,6 +1282,14 @@ function seg2(k){curS2=k;document.querySelectorAll('#seg2 button').forEach(b=>b.
 document.addEventListener('click',e=>{const b=e.target.closest('#seg2 button');if(b){seg2(b.dataset.s2);haptic('light');}});
 let bdEmo='b1';
 const bIco=(e,sz)=>/^b[1-6]$/.test(e||'')?`<img src="img/band${e[1]}.webp" alt="" style="width:${sz||26}px;height:${sz||26}px;object-fit:contain;vertical-align:middle">`:(e||'🏴');
+async function bandView(id,J){const bd=J.bands.find(x=>x.id===id);if(!bd)return;$('overBox').innerHTML='<h3>🏴 Смотрим банду…</h3>';$('over').hidden=false;
+  let r=null;try{r=await api('bands',{view:id});}catch(e){}if(!r||!r.view){$('over').hidden=true;return;}const ms=r.view.members;
+  const pc=Math.min(100,Math.round(100*bd.wpts/Math.max(1,bd.goal)));
+  $('overBox').innerHTML=`<div style="text-align:center">${bIco(bd.emoji,90)}</div><h3>${bd.name.replace(/[<>&]/g,'')}</h3><div class="md">${bd.n}/${J.max} чел. · за неделю <b style="color:var(--coin)">${fmt(bd.wpts)} / ${fmt(bd.goal)}</b> уважения</div><div class="bar" style="margin:6px 0"><i style="width:${pc}%;background:linear-gradient(90deg,#7be38a,#ffcf4a)"></i></div>
+  <ul class="list">${ms.map(m=>`<li class="${m.me?'me':''}" ${m.me?'':`data-su="${m.uid}"`} style="${m.me?'':'cursor:pointer'}"><span>${rkImg(m.rank)}</span><span class="n">${m.name.replace(/[<>&]/g,'')}${m.boss?' 👑':''}${m.fd?' 🎖':''}${m.me?' (ты)':''}</span><span class="md">ур.${m.lvl}</span><b class="num" style="color:var(--coin)">+${fmt(m.wpts)}</b></li>`).join('')}</ul>
+  ${!J.my&&bd.n<J.max?`<button class="btn coin" id="bvJoin">👊 Вступить</button>`:''}<button class="btn sec" id="bvNo">Назад</button>`;
+  $('bvNo').onclick=()=>{$('over').hidden=true;};if($('bvJoin'))$('bvJoin').onclick=async()=>{const x=await act('band_join',{id});$('over').hidden=true;if(x){haptic('success');toast('👊 Ты в банде!');loadBands();}};
+  $('overBox').querySelectorAll('[data-su]').forEach(li=>li.onclick=()=>spy(+li.dataset.su));}
 async function loadBands(){try{const j=await api('bands');if(!j.ok)return;const my=j.bands.find(x=>x.id===j.my);
   const d=Math.floor(j.left/86400),hh=Math.floor(j.left%86400/3600);let h='';
   if(my){const pc=Math.min(100,Math.round(100*my.wpts/Math.max(1,my.goal)));
@@ -1295,12 +1303,13 @@ async function loadBands(){try{const j=await api('bands');if(!j.ok)return;const 
   else{h+=`<div class="card"><h2>🏴 Своя банда</h2><div class="md">Собери корешей: своих не грабят, за обиженного кореша вписывается любой из банды, а за общую цель недели каждому — <b style="color:var(--vio)">+${j.goal_gems} 💎</b>. Создать — ${fmt(j.cost)} 🪙</div>
     <div class="md" style="text-align:left;font-weight:700">Эмблема:</div><div class="emos">${j.emoji.filter(e=>/^b[1-6]$/.test(e)).map(e=>`<button class="${e===bdEmo?'on':''}" data-emo="${e}" style="width:58px;height:58px">${bIco(e,46)}</button>`).join('')}</div>
     <input id="bdName" class="pin" maxlength="20" placeholder="Название банды"><button class="btn coin" id="bdMake">Создать банду</button></div>`;}
-  h+=`<div class="card"><h2>🏆 Банды недели</h2><div class="md">По уважению, которое банда набила за неделю</div><ul class="list">${j.bands.map((x,i)=>`<li class="${x.mine?'me':''}"><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n">${bIco(x.emoji)} ${x.name.replace(/[<>&]/g,'')} <span class="md">· ${x.n} чел.</span></span><b class="num" style="color:var(--coin)">${fmt(x.wpts)}</b>${!j.my&&x.n<j.max?`<button class="btn coin" data-join="${x.id}" style="padding:5px 9px;font-size:14px!important">Вступить</button>`:''}</li>`).join('')||'<li class="empty">Банд пока нет. Будь первым 😎</li>'}</ul></div>`;
+  h+=`<div class="card"><h2>🏆 Банды недели</h2><div class="md">По уважению, которое банда набила за неделю</div><ul class="list">${j.bands.map((x,i)=>`<li class="${x.mine?'me':''}" data-bv="${x.id}" style="cursor:pointer"><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n">${bIco(x.emoji)} ${x.name.replace(/[<>&]/g,'')} <span class="md">· ${x.n} чел. ›</span></span><b class="num" style="color:var(--coin)">${fmt(x.wpts)}</b>${!j.my&&x.n<j.max?`<button class="btn coin" data-join="${x.id}" style="padding:5px 9px;font-size:14px!important">Вступить</button>`:''}</li>`).join('')||'<li class="empty">Банд пока нет. Будь первым 😎</li>'}</ul></div>`;
   $('bdBox').innerHTML=h;
   $('bdBox').querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{bdEmo=b.dataset.emo;$('bdBox').querySelectorAll('[data-emo]').forEach(x=>x.classList.toggle('on',x===b));});
   if($('bdMake'))$('bdMake').onclick=async()=>{const r=await act('band_create',{name:$('bdName').value,emoji:bdEmo});if(r){haptic('success');sfx('win');confetti();toast('🏴 Банда создана! Зови корешей');loadBands();}};
   $('bdBox').querySelectorAll('[data-join]').forEach(b=>b.onclick=async()=>{const r=await act('band_join',{id:+b.dataset.join});if(r){haptic('success');toast('👊 Ты в банде!');loadBands();}});
   $('bdBox').querySelectorAll('[data-bh]').forEach(b=>b.onclick=()=>{$('over').hidden=true;raid('revenge',+b.dataset.bh);});
+  $('bdBox').querySelectorAll('[data-bv]').forEach(li=>li.onclick=e=>{if(e.target.closest('[data-join]'))return;bandView(+li.dataset.bv,j);});
   if($('bdLeave'))$('bdLeave').onclick=async()=>{const r=await act('band_leave');if(r){toast('Свалил из банды');loadBands();}};
 if($('bdInv'))$('bdInv').onclick=()=>{const myId=(TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||'';const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/barygi_game_bot?startapp=b'+j.my+'_r'+myId)+'&text='+encodeURIComponent(`Го в мою банду «${my.name}» в Барыгах 😈 Будем вместе грабить лохов`);try{TG.openTelegramLink(u);}catch(e){window.open(u);}};
 }catch(e){}}
