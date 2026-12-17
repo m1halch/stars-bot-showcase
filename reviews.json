@@ -1,8 +1,56 @@
 {
-  "count": 741,
+  "count": 745,
   "avgRating": 4.81,
   "clients": 67,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "17.12",
+      "name": "@qa***pd",
+      "bought": {
+        "ton": 3.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "17.12",
+      "name": "@ma***ZE",
+      "bought": {
+        "ton": 0,
+        "stars": 75,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "17.12",
+      "name": "@tr***xx",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "17.12",
+      "name": "@tr***xx",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1148,54 +1196,6 @@
       "comment": null,
       "date": "11.12",
       "name": "@sn***hh",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "11.12",
-      "name": "@sn***hh",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "11.12",
-      "name": "@Sa***es",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "11.12",
-      "name": "@Sa***es",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "11.12",
-      "name": "@m1***1k",
       "bought": {
         "ton": 1.0,
         "stars": 0,
