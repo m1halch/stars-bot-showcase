@@ -34,7 +34,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rc.win{animation:rwin .5s ease-out 2 alternate;box-shadow:0 0 18px currentColor}@keyframes rwin{to{transform:scale(1.15)}}
 .rpin{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ff5f7e;box-shadow:0 0 8px #ff5f7e;z-index:2}.rpin::before,.rpin::after{content:"";position:absolute;left:-6px;border:7px solid transparent}.rpin::before{top:-2px;border-top-color:#ff5f7e}.rpin::after{bottom:-2px;border-bottom-color:#ff5f7e}
 .gbig.glow{filter:drop-shadow(0 0 16px var(--rc))}
-.bline{display:flex;align-items:center;gap:10px;margin:8px auto;max-width:320px;text-align:left}.bline img{width:62px;height:62px;object-fit:contain;flex:0 0 62px;animation:bbob 1.2s ease-in-out infinite alternate}.bline span{font-size:14px;line-height:1.3;color:var(--ink)}@keyframes bbob{to{transform:translateY(-3px) rotate(-3deg)}}
+.bline{display:flex;align-items:center;gap:10px;margin:8px auto;max-width:320px;text-align:left}.bline img{width:62px;height:62px;object-fit:contain;flex:0 0 62px;transform-origin:50% 100%;animation:breathe 2.6s ease-in-out infinite,bbob 1.2s ease-in-out infinite alternate}
+/* 12-18: «оживление» персонажей кодом поверх готового арта */
+@keyframes breathe{0%,100%{scale:1 1}50%{scale:1.035 .97}}
+@keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+@keyframes shine{0%,72%{background-position:-160% 0}100%{background-position:260% 0}}
+@keyframes glowp{0%,100%{filter:drop-shadow(0 0 3px var(--rc,#ffcf4a))}50%{filter:drop-shadow(0 0 10px var(--rc,#ffcf4a))}}
+@keyframes hit{0%{translate:0 0}20%{translate:-6px 0;rotate:-4deg}40%{translate:6px 0;rotate:4deg}60%{translate:-4px 0}80%{translate:3px 0}100%{translate:0 0;rotate:0deg}}
+@keyframes zzz{0%{opacity:0;translate:0 0;scale:.6}25%{opacity:1}100%{opacity:0;translate:26px -60px;scale:1.3}}
+@keyframes snore{0%,100%{scale:1 1}45%{scale:1.05 .955}55%{scale:1.05 .955}}
+@keyframes wake{0%,100%{translate:0 0;rotate:0deg}15%{translate:0 -14px;rotate:-6deg}30%{translate:0 0;rotate:5deg}45%{translate:0 -6px;rotate:-3deg}60%{rotate:2deg}}
+.npci{transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite}
+.npci:nth-child(2n){animation-delay:-1.1s}
+.slot.r-e .gimg{animation:breathe 3.4s ease-in-out infinite}
+.slot.r-l,.slot.r-m{position:relative;overflow:hidden}
+.slot.r-l .gimg,.slot.r-m .gimg{animation:bob 2s ease-in-out infinite,glowp 2.4s ease-in-out infinite}
+.slot.r-l::after,.slot.r-m::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);background-size:220% 100%;animation:shine 3.8s ease-in-out infinite}
+.slot.r-m::after{animation-duration:2.6s}
+.gbig img,.gbig svg{animation:breathe 2.4s ease-in-out infinite}
+.anim-hit{animation:hit .5s ease-in-out!important}
+/* бухой Дед: храпит на лавке, над ним Z-z-z; .awake — проснулся и трясётся */
+.santa{position:relative;width:min(300px,86%);margin:4px auto}
+.santa img{width:100%;display:block;transform-origin:45% 90%;animation:snore 3.2s ease-in-out infinite}
+.santa .z{position:absolute;left:30%;top:10%;font:800 28px var(--f-disp,sans-serif);color:#fff;-webkit-text-stroke:1.5px #1a1230;text-shadow:2px 2px 0 #1a1230;opacity:0;animation:zzz 3.2s ease-out infinite;pointer-events:none}
+.santa .z:nth-of-type(2){animation-delay:1.05s;font-size:22px}.santa .z:nth-of-type(3){animation-delay:2.1s;font-size:34px}
+.santa.awake img{animation:wake .7s ease-in-out 3}.santa.awake .z{display:none}
+@media (prefers-reduced-motion:reduce){.bline img,.npci,.slot .gimg,.slot::after,.gbig img,.gbig svg,.santa img,.santa .z{animation:none!important}}.bline span{font-size:14px;line-height:1.3;color:var(--ink)}@keyframes bbob{to{transform:translateY(-3px) rotate(-3deg)}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font:800 24px/1 var(--f-disp);margin:0;letter-spacing:.5px}
 h1 span{color:var(--hot)}
@@ -1143,6 +1168,8 @@ function warInfo(){if(!WAR)return;const left=Math.max(0,WAR.left-(Date.now()-WAR
   <div style="text-align:left;line-height:1.35"><b>Как набрать очки банде:</b><ul class="unl"><li>😈 обнёс игрока вражеской банды — <b>+10</b></li><li>🎁 утащил у него подарок — ещё <b>+5</b></li><li>🛡 враг полез к тебе и не смог — <b>+3</b></li><li>🚫 на стрелке щиты врагов не работают</li><li>⚡ наезд на врага на стрелке — <b>без энергии</b></li><li>⏱ одного и того же врага — раз в ${WAR.repeat||5} мин, бей по очереди</li></ul>Наезды на всех остальных очков стрелки не дают. У кого больше очков — того и район (+5% дохода всей банде). ${tie}</div>
   <button class="btn sec" id="wOk">Закрыть</button>`;$('over').hidden=false;$('wOk').onclick=()=>{$('over').hidden=true;};
   document.querySelectorAll('#overBox [data-wf]').forEach(b=>b.onclick=()=>{$('over').hidden=true;spy(+b.dataset.wf);});}
+function shakeEl(el){if(!el)return;el.classList.remove('anim-hit');void el.offsetWidth;el.classList.add('anim-hit');setTimeout(()=>el.classList.remove('anim-hit'),600);}
+function santaHTML(){return '<div class="santa" id="santaBox"><img src="img/drunksanta.webp" alt="Бухой Дед Мороз"><b class="z">Z</b><b class="z">z</b><b class="z">Z</b></div>';}
 function renderMas(){const el=$('masb');if(!MAS){el.hidden=true;return;}const dt=(Date.now()-MAS_AT)/1000;
   if(MAS.active&&MAS.left-dt>0){el.hidden=false;el.className='masb on';
     el.innerHTML=`<b>🩸 ${MAS.rush?'КРОВАВЫЙ ФИНАЛ ×2':'ПИЗДИЛКА'}</b> · ${tfmt(MAS.left-dt)} · 🔫 ${MAS.ammo}${MAS.next_ammo?` (+1 через ${tfmt(Math.max(0,MAS.next_ammo-dt))})`:''} · ${MAS.pts} очк.${MAS.place?` · ты #${MAS.place}`:''}`;el.onclick=()=>masTop();}
