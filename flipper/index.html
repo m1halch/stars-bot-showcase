@@ -529,7 +529,7 @@ body.nocta .wrap{padding-bottom:100px!important}
 @media (prefers-reduced-motion:reduce){.warb.live{animation:none}}
 .masb.on{background:linear-gradient(90deg,#8b0000,#ff2d2d,#8b0000);color:#fff;animation:evp 1s ease-in-out infinite;box-shadow:0 0 24px rgba(255,40,40,.6)}.masb b{font:400 17px var(--f-disp)}
 .raid.mas{background:#8b0000!important;box-shadow:0 0 30px rgba(255,30,30,.7)!important}
-.ttl{font-size:11px;color:#ff6b6b;white-space:nowrap}
+.ttl{font-size:11px;color:#ff6b6b;white-space:nowrap;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
 /* 12-14: узкие телефоны (360–420px) — шапка не влезала при 3-значных кристаллах и 5-значных монетах */
 @media (max-width:420px){h1{font-size:24px!important;padding:2px 8px!important}.top>div{gap:5px!important}.shopbtn{width:32px;height:34px;font-size:15px}.gemb{padding:0 7px!important}.coins{font-size:17px!important}.pill{padding:4px 7px!important}}
 .shelf::after{display:none!important}
@@ -1549,6 +1549,15 @@ async function daily(){const m=live();if(!m||!m.daily_ready)return;const D=m.dai
   ${D.save?`<div class="md" style="color:var(--down)">Ты пропустил день — серия ${D.save.streak-1} дн. сгорела 😭</div><button class="btn coin" id="dSave">🔥 Спасти серию · ${D.save.cost} 💎</button><button class="btn sec" id="dOk">Начать с 1-го дня</button>`:`<button class="btn coin" id="dOk" style="font-size:17px;padding:14px">Забрать день ${D.day+1}</button>`}`;$('over').hidden=false;
   const done=j=>{$('over').hidden=true;if(j&&j.daily){haptic('success');sfx('win');const d=j.daily,it=d.it;toast(`🔥 День ${d.day+1}/7: `+(it.t==='coins'?`+${fmt(it.v)} 🪙`:it.t==='gems'?`+${it.v} 💎`:`${d.gift.e} ${d.gift.n}`+(d.fenced?` (витрина полная — сбыл за ${fmt(d.fenced)} 🪙)`:'')+(it.t==='big'?` и +${it.v} 💎`:''))+` · ⚡ бак полный · завтра день ${(d.day+1)%7+1}`);}};
   $('dOk').onclick=async()=>done(await act('daily'));if($('dSave'))$('dSave').onclick=async()=>{const j=await act('daily',{save:1});if(j)done(j);};}
+// 12-19: тап по титулу в топе — что это за титул и как его получить
+function titleInfo(t){const M=[[/Мясник недели/,'🥇 1 место в Пиздилке — часовой бойне, где грабят всех и всех'],[/Головорез/,'🥈 2 место в Пиздилке'],[/Отморозок/,'🥉 3 место в Пиздилке'],
+  [/Самый уважаемый/,'🥇 1 место по уважению за неделю'],[/^🔥 Уважаемый/,'🥈 2 место по уважению за неделю'],[/Свой пацан/,'🥉 3 место по уважению за неделю'],
+  [/Король сезона/,'🥇 Победитель сезона — самый редкий титул в игре'],[/Барон сезона/,'🥈 2 место за сезон'],[/Пахан сезона/,'🥉 3 место за сезон'],
+  [/Деда Мороза/,'🎅 Больше всех обнёс бухого Деда Мороза в Новый год 2027'],[/Блатной/,'🎫 10 уровень пропуска']];
+  const m=M.find(x=>x[0].test(t));return m?m[1]:'Особый титул';}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.ttl');if(!el)return;e.stopPropagation();e.preventDefault();const t=el.textContent.trim();
+  $('overBox').innerHTML=`<h3>${t.replace(/[<>&]/g,'')}</h3><div class="md" style="font-size:15px">${titleInfo(t)}</div><div class="md">Титулы копятся в коллекцию — какой носить, выбираешь в «Район → 🏷 Мои титулы»</div><button class="btn coin" id="ttlOk">Понял</button>`;
+  $('over').hidden=false;$('ttlOk').onclick=()=>{$('over').hidden=true;};},true);
 // 12-19: коллекция титулов — носишь какой хочешь
 let TTL=null,ttlKey='';
 function renderTitles(){const c=$('ttlCard');if(!c)return;if(!TTL||!TTL.all.length){c.hidden=true;return;}const k=JSON.stringify(TTL);if(k===ttlKey)return;ttlKey=k;c.hidden=false;const esc=t=>String(t).replace(/[<>&"]/g,'');
