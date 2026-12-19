@@ -1,8 +1,56 @@
 {
-  "count": 772,
+  "count": 776,
   "avgRating": 4.81,
-  "clients": 66,
+  "clients": 64,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "19.12",
+      "name": "@sn***hh",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "19.12",
+      "name": "@sn***hh",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "19.12",
+      "name": "@sn***hh",
+      "bought": {
+        "ton": 0,
+        "stars": 55,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "19.12",
+      "name": "@sn***hh",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1151,54 +1199,6 @@
       "bought": {
         "ton": 0,
         "stars": 75,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "13.12",
-      "name": "@ge***ed",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "13.12",
-      "name": "@sn***hh",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "13.12",
-      "name": "@m1***1k",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "12.12",
-      "name": "@NC***ev",
-      "bought": {
-        "ton": 0,
-        "stars": 150,
         "premium": 0,
         "gifts": 0
       }
