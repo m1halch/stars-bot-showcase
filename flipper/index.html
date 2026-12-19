@@ -1325,6 +1325,10 @@ const m=live();if(!m||(m.tut||0)<3)return;
   $('wnOk').onclick=()=>{$('over').hidden=true;};$('wnGo').onclick=()=>{$('over').hidden=true;go('shop');setTimeout(()=>{const c=$('nyC');if(c&&!c.hidden)c.scrollIntoView({behavior:'smooth',block:'center'});},200);};}
 async function firstLoad(){let j=null;try{j=await api('state',{first:1});apply(j);}catch(e){}
   if(j&&j.invite){bandInvite(j.invite);return;}
+  {const g=new URLSearchParams(location.search).get('go')||'';   // 12-19: кнопка из уведомления — сразу к цели (раньше открывала просто главный экран)
+   const m=g.match(/^(spy|rev)(\d+)$/);if(m){try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]go=[^&]*/,''));}catch(e){}
+     if(m[1]==='spy'){go('raid');setTimeout(()=>spy(+m[2]),300);}else{const h=(HITS||[]).find(x=>x.id===+m[2]);if(h&&h.ok===1&&!h.rev&&!h.mate)setTimeout(()=>raid('revenge',+m[2]),300);else{go('raid');}}
+     return;}}
   if(j&&j.away&&(j.away.earned>5||j.away.robbed.length||j.away.blocked.length))showAway(j.away);else if(((j&&j.me&&j.me.tut)||0)>=3)daily();
   setTimeout(()=>whatsNew(0),1500);setTimeout(()=>holdAsk(0),2500);}   // 12-16: календарь — после обучения, не первым окном
 function showAway(a){const m0=live()||{},shIt=(m0.gem_shop||[]).find(x=>x.k==='shield'),canSh=!!shIt&&(a.robbed||[]).length>=2&&((m0.gem_left||{}).shield>0)&&!(m0.shield>3600);const h=a.min>=60?Math.floor(a.min/60)+' ч '+(a.min%60)+' мин':a.min+' мин';
