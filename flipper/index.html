@@ -107,6 +107,13 @@ h2{font:800 15px var(--f-disp);margin:0}
 .list li.hrow{padding:7px 10px}.hrow .n{display:flex;flex-direction:column;gap:1px;line-height:1.15}.hrow .n b{overflow:hidden;text-overflow:ellipsis}.hrow .n small{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis}
 .btn.ttlb{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .slot.vlt::after{content:"🔐";position:absolute;left:3px;top:1px;font-size:12px;z-index:2}.slot.vlt{box-shadow:0 0 0 2px #8fd0ff inset!important}
+.stabs{display:flex;gap:6px}.stabs .btn{flex:1;padding:9px 6px!important;font-size:15px!important}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:62vh;overflow-y:auto;padding:2px}
+.stile{position:relative;display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 8px}
+.stile.best{border-color:var(--coin)}.stile .si{font-size:28px;line-height:1}.stile b{font-size:15px;line-height:1.1}
+.stile small{font-size:12px;color:var(--dim);line-height:1.2;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.stile .btn{width:100%!important;padding:7px 4px!important;font-size:16px!important;margin-top:4px}
+.sbest{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--coin);color:#222;font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;white-space:nowrap}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
@@ -954,17 +961,22 @@ function noEnergy(){const m=live();if(!m)return;const it=(m.gem_shop||[]).find(x
   <button class="btn sec" id="neNo">Подожду</button>`;
   $('over').hidden=false;$('neNo').onclick=()=>{$('over').hidden=true;};
   if($('neBuy'))$('neBuy').onclick=async()=>{const j=await act('gem',{item:'energy'});if(j){haptic('success');sfx('pop');toast('⚡ Полный бак! Погнали');$('over').hidden=true;pickTarget();}};
-  if($('neShop'))$('neShop').onclick=()=>openShop();}
-function openShop(){const m=live();if(!m||!m.shop)return;
+  if($('neShop'))$('neShop').onclick=()=>openShop('star');}
+let SHOP_TAB='gem';
+function openShop(tab){const m=live();if(!m||!m.shop)return;if(tab)SHOP_TAB=tab;   // 12-19: вкладки + плитки 2 в ряд — раньше длинный список, неудобно листать
   const owned=k=>(k==='neon'&&m.skin==='gold')||(k==='pass'&&m.pass&&m.pass.prem);
-  $('overBox').innerHTML=`<h3>💎 Лавка барыги</h3><div class="row"><span class="md">У тебя</span><b class="num" style="color:var(--vio)">${fmt(m.gems)} 💎</b></div>
-  <div class="md" style="text-align:left;font-weight:700">За кристаллы 💎</div>
-  ${m.gem_shop.map(x=>{const lim=(m.gem_lim||{})[x.k],left=(m.gem_left||{})[x.k],out=!!lim&&!(left>0);return `<div class="tg"><div class="i"><b>${x.t}</b><small>${x.d}${lim?` · сегодня ещё ${Math.max(0,left||0)} из ${lim}`:''}</small></div><button class="btn sec" data-gem="${x.k}" style="padding:9px 12px;white-space:nowrap" ${m.gems<x.gems||out?'disabled':''}>${out?'завтра':x.gems+' 💎'}</button></div>`;}).join('')}
-  <div class="md" style="text-align:left;font-weight:700">За звёзды Telegram ⭐</div>
-  ${m.shop.filter(x=>!x.k.startsWith('nycase')).map(x=>`<div class="tg"><div class="i"><b>${x.t}</b><small>${x.d}</small>${owned(x.k)?'<small style="color:var(--up)">✅ уже есть</small>':''}</div><button class="btn coin" data-buy="${x.k}" style="padding:9px 12px;white-space:nowrap" ${owned(x.k)?'disabled':''}>${x.stars} ⭐</button></div>`).join('')}
+  const split=t=>{const p=String(t).split(' ');return /\p{Extended_Pictographic}/u.test(p[0])?[p[0],p.slice(1).join(' ')]:['',t];};
+  const gemT=m.gem_shop.map(x=>{const lim=(m.gem_lim||{})[x.k],left=(m.gem_left||{})[x.k],out=!!lim&&!(left>0),[ic,nm]=split(x.t);
+    return `<div class="stile"><div class="si">${ic||'💎'}</div><b>${nm}</b><small>${x.d}${lim?` · ещё ${Math.max(0,left||0)}/${lim} сегодня`:''}</small><button class="btn sec" data-gem="${x.k}" ${m.gems<x.gems||out?'disabled':''}>${out?'завтра':x.gems+' 💎'}</button></div>`;}).join('');
+  const starT=m.shop.filter(x=>!x.k.startsWith('nycase')).sort((a,b)=>(b.k.startsWith('gems')?1:0)-(a.k.startsWith('gems')?1:0)).map(x=>{const [ic,nm]=split(x.t),best=x.k==='gems300';
+    return `<div class="stile${best?' best':''}">${best?'<i class="sbest">выгоднее всего</i>':''}<div class="si">${ic||'⭐'}</div><b>${nm}</b><small>${x.d}</small>${owned(x.k)?'<small style="color:var(--up)">✅ уже есть</small>':''}<button class="btn coin" data-buy="${x.k}" ${owned(x.k)?'disabled':''}>${x.stars} ⭐</button></div>`;}).join('');
+  $('overBox').innerHTML=`<div class="row"><h3 style="margin:0">💎 Лавка барыги</h3><b class="num" style="color:var(--vio)">${fmt(m.gems)} 💎</b></div>
+  <div class="stabs"><button class="btn ${SHOP_TAB==='gem'?'coin':'sec'}" data-st="gem">Потратить 💎</button><button class="btn ${SHOP_TAB==='star'?'coin':'sec'}" data-st="star">Купить за ⭐</button></div>
+  <div class="sgrid">${SHOP_TAB==='gem'?gemT:starT}</div>
   <button class="btn sec" id="shopNo">Закрыть</button>`;
+  $('overBox').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>openShop(b.dataset.st));
   $('over').hidden=false;$('shopNo').onclick=()=>{$('over').hidden=true;};
-  $('overBox').querySelectorAll('[data-gem]').forEach(b=>b.onclick=async()=>{const j=await act('gem',{item:b.dataset.gem});if(j){haptic('success');sfx('pop');toast(`${j.gem_used} — готово!`);openShop();}});
+  $('overBox').querySelectorAll('[data-gem]').forEach(b=>b.onclick=async()=>{const j=await act('gem',{item:b.dataset.gem});if(j){haptic('success');sfx('pop');toast(`${j.gem_used} — готово!`);openShop('gem');}});
   $('overBox').querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{const j=await act('buy',{item:b.dataset.buy});if(!j||!j.invoice)return;
     try{TG.openInvoice(j.invoice,st=>{if(st==='paid'){haptic('success');sfx('win');confetti();toast('✅ Оплачено! Выдаём…');$('over').hidden=true;setTimeout(refresh,1500);setTimeout(refresh,4000);}});}catch(e){toast('Обнови Telegram, чтобы платить звёздами');}});}
 /* Барыги OST: 10 оригинальных треков разных жанров. Всё синтезируется WebAudio (без сэмплов и чужих прав). */
