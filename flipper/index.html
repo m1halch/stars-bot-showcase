@@ -116,12 +116,16 @@ h2{font:800 15px var(--f-disp);margin:0}
 .sbest{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--coin);color:#222;font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;white-space:nowrap}
 .jgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.jcell{aspect-ratio:1;font-size:40px;border-radius:12px;border:3px solid var(--line);background:var(--panel2);color:var(--ink);touch-action:manipulation}
 .btns4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.btns4 .btn{padding:8px 2px!important;font-size:14px!important}
-.cstage{position:relative;height:150px;margin:8px 0;width:100%}.ctable{position:absolute;left:-4%;right:-4%;bottom:0;height:46px;border-radius:8px;border:3px solid #1a1a1a;
- background:repeating-linear-gradient(90deg,#b98a52 0 14px,#a97c47 14px 16px),#b98a52;box-shadow:inset 0 6px 0 rgba(255,255,255,.18)}
-.ccup{position:absolute;bottom:26px;width:33.33%;height:110px;background:none;border:none;padding:0 6%;cursor:pointer;transition:left .22s ease-in-out,transform .28s ease-out;z-index:2;touch-action:manipulation}
-.ccup .cupsvg{width:100%;height:100%;display:block}.ccup.lift{transform:translateY(-52px) rotate(-8deg)}.ccup.miss{filter:grayscale(.55) brightness(.8)}
+.cstage{position:relative;height:265px;margin:4px 0;width:100%}
+.cman{position:absolute;left:50%;top:0;height:185px;pointer-events:none;transform:translateX(-50%);z-index:0;transform-origin:50% 100%}
+.cman.mix{animation:cmix .23s ease-in-out infinite alternate}.cman.smirk{animation:csmirk .5s ease-out 2}.cman.mad{animation:hit .4s ease-in-out 2}
+@keyframes cmix{from{transform:translateX(-52%) rotate(-2deg)}to{transform:translateX(-48%) rotate(2deg)}}
+@keyframes csmirk{50%{transform:translateX(-50%) translateY(-8px) scale(1.04)}}
+.ctable{position:absolute;left:-3%;right:-3%;bottom:0;height:92px;background:url(img/cups_table.webp) center/100% 100% no-repeat;z-index:1}
+.ccup{position:absolute;bottom:26px;width:33.33%;height:96px;background:none;border:none;padding:0 7%;cursor:pointer;transition:left .22s ease-in-out,transform .28s ease-out;z-index:3;touch-action:manipulation}
+.ccup .cupsvg{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 2px rgba(0,0,0,.45))}.ccup.lift{transform:translateY(-46px) rotate(-8deg)}.ccup.miss{filter:grayscale(.55) brightness(.8)}
 .ccup:not(:disabled):active{transform:scale(.94)}
-.cball{position:absolute;bottom:28px;width:33.33%;display:flex;justify-content:center;z-index:1;transition:left .2s}.cball .ballsvg{width:30px;height:30px}
+.cball{position:absolute;bottom:30px;width:33.33%;display:flex;justify-content:center;z-index:2;transition:left .2s}.cball .ballsvg{width:30px;height:30px}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
@@ -1600,12 +1604,12 @@ async function jobGame(){const s0=await act('job_start');if(!s0||!s0.job)return;
     $('overBox').innerHTML=`<h3>🔧 Смена окончена</h3><div class="big">+${fmt(g.coins)} 🪙</div><div class="md">Перетаскал ${g.score} коробок${g.score<SIDE.job_full?` · за ${SIDE.job_full}+ платят полностью`:''}</div>${g.energy?'<div class="big">+1 ⚡ бригадир налил энергетик!</div>':''}<div class="md">Смен сегодня осталось: ${g.left}</div><button class="btn coin" id="jbOk">Норм</button>`;
     haptic('success');sfx('win');if(g.energy)confetti();$('jbOk').onclick=()=>{$('over').hidden=true;};},1000);}
 // 12-19: напёрстки — рисованные стаканы на коробке, напёрсточник мешает, потом выбираешь
-const CUP_SVG=`<svg viewBox="0 0 80 84" class="cupsvg"><ellipse cx="40" cy="78" rx="30" ry="5" fill="rgba(0,0,0,.35)"/><path d="M14 74 L22 14 Q40 6 58 14 L66 74 Q40 82 14 74 Z" fill="#c9372c" stroke="#1a1a1a" stroke-width="3.5" stroke-linejoin="round"/><path d="M16 60 Q40 67 64 60" fill="none" stroke="#1a1a1a" stroke-width="3"/><path d="M18 46 Q40 52 62 46" fill="none" stroke="#7a1d16" stroke-width="2.5"/><path d="M25 18 L20 66" stroke="#ff8f7a" stroke-width="4" stroke-linecap="round" opacity=".8"/><ellipse cx="40" cy="14" rx="18" ry="5" fill="#e2574a" stroke="#1a1a1a" stroke-width="3"/></svg>`;
-const BALL_SVG=`<svg viewBox="0 0 30 30" class="ballsvg"><circle cx="15" cy="15" r="11" fill="#f4efe6" stroke="#1a1a1a" stroke-width="3"/><circle cx="11" cy="11" r="3.5" fill="#fff"/></svg>`;
+const CUP_SVG=`<img class="cupsvg" src="img/cup.webp" alt="" draggable="false">`;   // 12-19: арт владельца (Gemini)
+const BALL_SVG=`<img class="ballsvg" src="img/cups_ball.webp" alt="" draggable="false">`;
 function cupsGame(bet){const S=SIDE,mx=S.cups_bet,opts=[...new Set([50,Math.round(mx/4/10)*10,Math.round(mx/2/10)*10,mx])].filter(v=>v>=50);bet=bet||opts[1]||opts[0];
   $('overBox').innerHTML=`<h3>🎲 Напёрстки у ларька</h3><div class="md">Следи за шариком. Угадаешь — ставка ×${S.cups_mult}. Сегодня ещё ${S.cups_left}</div>
   <div class="btns4">${opts.map(v=>`<button class="btn ${v===bet?'coin':'sec'}" data-cb="${v}">${fmt(v)}</button>`).join('')}</div>
-  <div class="cstage" id="cStage"><div class="ctable"></div><div class="cball" id="cBall" hidden>${BALL_SVG}</div>${[0,1,2].map(i=>`<button class="ccup" data-cp="${i}" style="left:${i*33.33}%">${CUP_SVG}</button>`).join('')}</div>
+  <div class="cstage" id="cStage"><img class="cman" id="cMan" src="img/cups_man.webp" alt="" draggable="false"><div class="ctable"></div><div class="cball" id="cBall" hidden>${BALL_SVG}</div>${[0,1,2].map(i=>`<button class="ccup" data-cp="${i}" style="left:${i*33.33}%">${CUP_SVG}</button>`).join('')}</div>
   <div class="md" id="cHint">Ставка <b style="color:var(--coin)">${fmt(bet)} 🪙</b></div><button class="btn coin" id="cGo">🎲 Крути, напёрсточник!</button><button class="btn sec" id="cpNo">Хватит</button>`;
   $('over').hidden=false;$('cpNo').onclick=()=>{$('over').hidden=true;};
   $('overBox').querySelectorAll('[data-cb]').forEach(b=>b.onclick=()=>cupsGame(+b.dataset.cb));
@@ -1615,12 +1619,14 @@ function cupsGame(bet){const S=SIDE,mx=S.cups_bet,opts=[...new Set([50,Math.roun
   $('cGo').onclick=async()=>{$('cGo').disabled=true;$('overBox').querySelectorAll('[data-cb]').forEach(b=>b.disabled=true);
     const st=Math.floor(Math.random()*3);ball.style.left=(st*33.33)+'%';ball.hidden=false;cups[st].classList.add('lift');sfx('pop');
     await new Promise(r=>setTimeout(r,900));cups[st].classList.remove('lift');await new Promise(r=>setTimeout(r,350));ball.hidden=true;
+    $('cMan').classList.add('mix');
     for(let k=0;k<7;k++){const a=Math.floor(Math.random()*3),b=(a+1+Math.floor(Math.random()*2))%3;const ia=pos.indexOf(a),ib=pos.indexOf(b);pos[ia]=b;pos[ib]=a;place();haptic('light');await new Promise(r=>setTimeout(r,230));}
-    ready=true;cups.forEach(c=>c.disabled=false);$('cHint').innerHTML='👇 <b>Где шарик?</b> Тапни стакан';};
+    $('cMan').classList.remove('mix');ready=true;cups.forEach(c=>c.disabled=false);$('cHint').innerHTML='👇 <b>Где шарик?</b> Тапни стакан';};
   cups.forEach((c,i)=>c.onclick=async()=>{if(!ready)return;ready=false;cups.forEach(x=>x.disabled=true);const pick=pos[i];
     const j=await act('cups',{bet,pick});if(!j||!j.cups){$('over').hidden=true;return;}const r=j.cups;
     const under=pos.indexOf(r.ball);ball.style.left=(r.ball*33.33)+'%';ball.hidden=false;cups[under].classList.add('lift');
     if(!r.win)setTimeout(()=>c.classList.add('lift','miss'),250);
+    $('cMan').classList.add(r.win?'mad':'smirk');
     if(r.win){haptic('success');sfx('win');confetti();$('cHint').innerHTML=`🎉 <b style="color:var(--up)">Угадал! +${fmt(r.got)} 🪙</b>`;}
     else{haptic('error');sfx('alarm');$('cHint').innerHTML=`😏 Мимо — напёрсточник забрал <b style="color:var(--down)">${fmt(bet)} 🪙</b>`;}
     $('cGo').textContent=r.left>0?'🎲 Ещё раз':'На сегодня всё';$('cGo').disabled=r.left<1;$('cGo').onclick=()=>cupsGame(bet);});}
