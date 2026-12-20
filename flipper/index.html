@@ -1045,8 +1045,8 @@ const TRACKS=[
  {n:'Погоня',g:'dnb',bpm:172,key:52,prog:[0,8,10,7]},
 ];
 // 12-20: новогодние — «Бухой Дед» (Jingle Bells, 1857, общественное достояние) и «Ёлка на районе»; играют до 14.01, первыми
-const NYMUS=false&&Date.now()<new Date(2027,0,14).getTime();   // TODO: включить после ✅ владельца
-if(NYMUS)TRACKS.unshift({n:'Бухой Дед',g:'jingle',bpm:112,key:60,maj:1,prog:[0,0,0,0,5,0,2,7]},{n:'Ёлочка на хардбассе',g:'yolka',bpm:132,key:60,maj:1,prog:[0,7,5,0]});
+const NYMUS=Date.now()<new Date(2027,0,14).getTime();
+if(NYMUS)TRACKS.unshift({n:'Бухой Дед',g:'jingle',bpm:112,key:60,maj:1,prog:[0,0,0,0,5,0,2,7]});
 function makeTrack(ctx,dest,T){
   const G=T.g,N=n=>440*Math.pow(2,(n-69)/12),BEATS=G==='waltz'?3:4,SPB=BEATS*4,S=60/T.bpm/4;
   let seed=[...T.n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);const rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
@@ -1145,15 +1145,6 @@ function makeTrack(ctx,dest,T){
       if(jn&&sect!==2)bell(t,jn[1]+tr+12,S*jn[2]*0.95,sect===3?0.07:0.06);
       if(jn&&sect===3)sq(t,jn[1]+tr,S*jn[2]*0.9,0.025,0);
       if(sect===2&&melNote)pluck(t,fit(melNote[1],bar)+12,S*2*melNote[2],0.06,1);break;}
-     case 'yolka': {   // «В лесу родилась ёлочка» (Бекман, 1905 — общественное достояние) на хардбассе
-      const YL=[[0,67,2],[2,76,2],[4,76,2],[6,74,2],[8,76,2],[10,72,2],[12,67,2],[14,67,2],[16,67,2],[18,76,2],[20,76,2],[22,77,2],[24,74,2],[26,79,6],[32,79,2],[34,81,2],[36,81,2],[38,77,2],[40,77,2],[42,76,2],[44,74,2],[46,72,2],[48,67,2],[50,76,2],[52,76,2],[54,74,2],[56,76,2],[58,72,6]];
-      const yn=YL.find(x=>x[0]===step%(SPB*4)),tr=T.key-60;
-      if(full&&s%4===0)kick(t,1.05,1);if(s===4||s===12)clap(t,0.32);if(s%4===2)hat(t,0.16,true);
-      if(sect>=1&&s%2===0)jbell(t,s%4===0?0.09:0.05);
-      if(s%4!==0)saw(t,R+12+(s%4===3?12:0),S*0.85,0.2,1500,9);
-      if(drop&&s===0)pad(t,C.map(x=>x+12),S*16,0.022,2600);
-      if(yn&&sect>=1)bell(t,yn[1]+tr,S*yn[2]*0.95,0.06);if(yn&&(sect===3||drop))sq(t,yn[1]+tr-12,S*yn[2]*0.9,0.035,0);
-      if(sect===0&&melNote)sq(t,fit(melNote[1],bar)+12,S*1.5*melNote[2],0.03);break;}
      case 'dnb':
       if(full&&(s===0||s===10))kick(t,0.9);if(s===4||s===12)snare(t,0.55);if(s===7&&bar%2)snare(t,0.25);if(s%2===0)hat(t,0.07);
       if(s===0)sub(t,R,S*15,0.45);if(s===0)pad(t,C.map(x=>x+12),S*16,0.02,1600);
@@ -1167,7 +1158,7 @@ let MUS=true;try{MUS=localStorage.getItem('bg_mus')!=='0';}catch(e){}
 const Player={cur:null,gain:null,idx:-1,timer:null,started:false,
   ctx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;},
   play(){if(!MUS||this.cur)return;try{const c=this.ctx();if(!this.gain){this.gain=c.createGain();this.gain.gain.value=0.0001;this.gain.connect(c.destination);}
-    if(this.keep!=null){this.idx=this.keep;this.keep=null;}else this.idx=(this.idx<0?(NYMUS?Math.floor(Math.random()*2):Math.floor(Math.random()*TRACKS.length)):(this.idx+1+Math.floor(Math.random()*(TRACKS.length-1)))%TRACKS.length);
+    if(this.keep!=null){this.idx=this.keep;this.keep=null;}else this.idx=(this.idx<0?(NYMUS?0:Math.floor(Math.random()*TRACKS.length)):(this.idx+1+Math.floor(Math.random()*(TRACKS.length-1)))%TRACKS.length);
     const T=TRACKS[this.idx];this.cur=makeTrack(c,this.gain,T);this.cur.start();this.gain.gain.cancelScheduledValues(c.currentTime);this.gain.gain.setTargetAtTime(0.16,c.currentTime,1.2);
     clearTimeout(this.timer);this.timer=setTimeout(()=>this.next(),this.cur.barSec*32*1000);}catch(e){}},
   next(){const c=this.ctx(),old=this.cur;if(!old)return;this.gain.gain.setTargetAtTime(0.0001,c.currentTime,0.8);setTimeout(()=>{old.stop();this.cur=null;this.play();},2600);},
