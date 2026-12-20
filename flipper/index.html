@@ -154,6 +154,7 @@ body:not([data-tab="top"]):not([data-tab="raid"]) #warb:not(.live){display:none!
 .sheetIn{width:min(560px,100%);max-height:86vh;overflow-y:auto;background:var(--bg,#1e1c22);border:3px solid var(--line);border-bottom:none;border-radius:18px 18px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;animation:shup .22s ease-out}
 @keyframes shup{from{transform:translateY(40px);opacity:.4}}
 #sheetBody>.card{margin:0}#sheetBody>[hidden]{display:block!important}
+.bpline{font-size:13px;color:#ffe28a;text-align:center;margin-top:-2px;text-shadow:0 1px 2px #000}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
@@ -913,6 +914,8 @@ function render(){const m=live();if(!m)return;try{renderWar();}catch(e){}try{ren
   [['upShop',m.shop_cost],['upGuard',m.guard_cost]].forEach(([id,cost])=>{const b=$(id);let pb=b.querySelector('.pb');if(!pb){pb=document.createElement('span');pb.className='pb';pb.innerHTML='<i></i>';b.appendChild(pb);}pb.firstChild.style.width=Math.min(100,m.bank/cost*100)+'%';b.classList.toggle('ready',m.bank>=cost);});
   const st=STALLS[Math.min(STALLS.length-1,Math.floor((m.lvl-1)/2))];const si=Math.min(9,Math.floor((m.lvl-1)/2));if($('stall').dataset.si!=si){$('stall').dataset.si=si;$('stall').innerHTML=stallSVG(si);}$('shopName').textContent=st[1];
   const bb=m.boost>0;$('shopSub').textContent=`Ур. ${m.lvl} · доход: 🏪 ${fmt(m.income-(m.gifts||[]).reduce((a,x)=>a+x.inc,0))}${bb?' 🚀×2':''} + 🎁 ${fmt((m.gifts||[]).reduce((a,x)=>a+x.inc,0))} = ${fmt(m.income)} 🪙/ч`;
+  {const bp=m.bperk||{},L={inc:'💰 доход +',regen:'⚡ энергия быстрее на ',luck:'🍀 шанс +',def:'🛡 враги −',loot:'🎒 добыча +'},txt=Object.keys(L).filter(k=>bp[k]).map(k=>L[k]+bp[k]+'%').join(' · ');
+   let el=$('bpLine');if(!el){el=document.createElement('div');el.id='bpLine';el.className='md bpline';$('shopSub').after(el);}el.hidden=!txt;el.textContent=txt?'🏴 Бонусы банды: '+txt:'';}
   renderVit(m);renderGang(m);renderQuests(m);renderLayout(m);renderTut(m);renderRooms(m);renderPass(m);renderRank(m);renderHooks(m);renderCrew(m);applyUnlocks(m);renderMas();
   document.querySelector('.sign').classList.toggle('gold',m.skin==='gold');document.querySelector('.sign').classList.toggle('violet',m.skin==='violet');
   if(lastAuth&&m.auth>lastAuth){haptic('success');confetti();sfx('win');toast(`👑 Авторитет ур. ${m.auth}! Банду можно качать до ур. ${m.gang_cap}`);}lastAuth=m.auth;
@@ -1041,6 +1044,9 @@ const TRACKS=[
  {n:'Барахолка регги',g:'reggae',bpm:78,key:45,prog:[0,5,0,7]},
  {n:'Погоня',g:'dnb',bpm:172,key:52,prog:[0,8,10,7]},
 ];
+// 12-20: новогодние — «Бухой Дед» (Jingle Bells, 1857, общественное достояние) и «Ёлка на районе»; играют до 14.01, первыми
+const NYMUS=false&&Date.now()<new Date(2027,0,14).getTime();   // TODO: включить после ✅ владельца
+if(NYMUS)TRACKS.unshift({n:'Бухой Дед',g:'jingle',bpm:112,key:60,maj:1,prog:[0,0,0,0,5,0,2,7]},{n:'Ёлочка на хардбассе',g:'yolka',bpm:132,key:60,maj:1,prog:[0,7,5,0]});
 function makeTrack(ctx,dest,T){
   const G=T.g,N=n=>440*Math.pow(2,(n-69)/12),BEATS=G==='waltz'?3:4,SPB=BEATS*4,S=60/T.bpm/4;
   let seed=[...T.n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);const rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
@@ -1058,6 +1064,7 @@ function makeTrack(ctx,dest,T){
   const clap=(t,v=0.45)=>{[0,0.012,0.024].forEach(d=>nz(t+d,0.14,1400,v,'bandpass',1.5));};
   const hat=(t,v=0.12,open)=>nz(t,open?0.22:0.035,8000,v);
   const rim=(t,v=0.3)=>nz(t,0.03,3000,v,'bandpass',4);
+  const jbell=(t,v=0.1)=>{nz(t,0.07,7200,v,'bandpass',7);nz(t+0.012,0.06,9400,v*0.7,'bandpass',8);nz(t+0.026,0.05,6100,v*0.5,'bandpass',7);};
   // ── басы
   function sub(t,n,dur,v=0.42){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=N(n);env(g,t,0.02,v,dur);o.connect(g);out(g);o.start(t);o.stop(t+dur+0.05);}
   function saw(t,n,dur,v=0.28,cut=900,q=6,glide){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';if(glide){o.frequency.setValueAtTime(N(glide),t);o.frequency.exponentialRampToValueAtTime(N(n),t+0.08);}else o.frequency.value=N(n);
@@ -1077,8 +1084,8 @@ function makeTrack(ctx,dest,T){
   function organ(t,notes,dur,v=0.03){notes.forEach(n=>[1,2,4].forEach(h=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=N(n)*h;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v/h,t+0.01);g.gain.setValueAtTime(v/h,t+dur*0.7);g.gain.linearRampToValueAtTime(0.0001,t+dur);o.connect(g);out(g);o.start(t);o.stop(t+dur+0.05);}));}
   function skank(t,notes,v=0.05){notes.forEach(n=>{const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='square';o.frequency.value=N(n+12);f.type='highpass';f.frequency.value=900;env(g,t,0.002,v,0.12);o.connect(f);f.connect(g);out(g,1);o.start(t);o.stop(t+0.15);});}
   // ── гармония и мелодия
-  const MIN=[0,2,3,5,7,8,10];
-  const chord=deg=>{const r=T.key+deg;const third=[3,8,10].includes(deg%12)?4:3;return[r,r+third,r+7];};   // мажор на III, VI, VII ступенях
+  const MIN=T.maj?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
+  const chord=deg=>{const r=T.key+deg;const third=T.maj?([0,2,5,7].includes(deg%12)?4:3):([3,8,10].includes(deg%12)?4:3);return[r,r+third,r+7];};   // мажор на III, VI, VII ступенях
   const CH=T.prog.map(chord);
   const scale=[];for(let o=-12;o<=24;o+=12)MIN.forEach(x=>scale.push(T.key+o+x));
   function phrase(len,dens){const ph=[];let idx=scale.indexOf(T.key+12)+Math.floor(rnd()*3);for(let s=0;s<len;s++){if(rnd()<dens){idx=Math.max(7,Math.min(scale.length-3,idx+Math.round((rnd()-0.5)*4)));ph.push([s,scale[idx],1+Math.floor(rnd()*3)]);}}return ph;}
@@ -1128,6 +1135,25 @@ function makeTrack(ctx,dest,T){
       if(s===8)kick(t,0.9);if(s===8)rim(t,0.35);if(s%4===2&&full)hat(t,0.08);
       if(s===4||s===12)skank(t,C);if(s===0||s===6||s===10)sub(t,R+(s===6?7:0),S*3,0.4);
       if(s===0)organ(t,C,S*3,0.015);if(melNote&&sect>=1)pluck(t,fit(melNote[1],bar)+12,S*2*melNote[2],0.06,1);break;
+     case 'jingle': {   // «Бухой Дед»: бит у ларька + бубенцы, мелодия Jingle Bells (8 тактов)
+      const JB=[[0,64,4],[4,64,4],[8,64,8],[16,64,4],[20,64,4],[24,64,8],[32,64,4],[36,67,4],[40,60,6],[46,62,2],[48,64,16],[64,65,4],[68,65,4],[72,65,6],[78,65,2],[80,65,4],[84,64,4],[88,64,4],[92,64,2],[94,64,2],[96,64,4],[100,62,4],[104,62,4],[108,64,4],[112,62,8],[120,67,8]];
+      const b8i=Math.floor(step/SPB)%8,C8=chord(T.prog[b8i]),R8=C8[0]-24,p8=step%(SPB*8),jn=JB.find(x=>x[0]===p8),tr=T.key-60;
+      if(sect>0&&(s===0||s===10||(s===7&&b8i%2)))kick(t,0.9);if(sect>0&&(s===4||s===12))snare(t,0.42);
+      if(s%2===0)jbell(t,s%4===0?0.11:0.06);if(s===14&&sect===3)hat(t,0.1,true);
+      if(s===0)sub(t,R8,S*7,0.4);if(s===8)sub(t,R8+7,S*7,0.34);
+      if(s===0||s===8)organ(t,C8,S*7,sect===2?0.016:0.01);
+      if(jn&&sect!==2)bell(t,jn[1]+tr+12,S*jn[2]*0.95,sect===3?0.07:0.06);
+      if(jn&&sect===3)sq(t,jn[1]+tr,S*jn[2]*0.9,0.025,0);
+      if(sect===2&&melNote)pluck(t,fit(melNote[1],bar)+12,S*2*melNote[2],0.06,1);break;}
+     case 'yolka': {   // «В лесу родилась ёлочка» (Бекман, 1905 — общественное достояние) на хардбассе
+      const YL=[[0,67,2],[2,76,2],[4,76,2],[6,74,2],[8,76,2],[10,72,2],[12,67,2],[14,67,2],[16,67,2],[18,76,2],[20,76,2],[22,77,2],[24,74,2],[26,79,6],[32,79,2],[34,81,2],[36,81,2],[38,77,2],[40,77,2],[42,76,2],[44,74,2],[46,72,2],[48,67,2],[50,76,2],[52,76,2],[54,74,2],[56,76,2],[58,72,6]];
+      const yn=YL.find(x=>x[0]===step%(SPB*4)),tr=T.key-60;
+      if(full&&s%4===0)kick(t,1.05,1);if(s===4||s===12)clap(t,0.32);if(s%4===2)hat(t,0.16,true);
+      if(sect>=1&&s%2===0)jbell(t,s%4===0?0.09:0.05);
+      if(s%4!==0)saw(t,R+12+(s%4===3?12:0),S*0.85,0.2,1500,9);
+      if(drop&&s===0)pad(t,C.map(x=>x+12),S*16,0.022,2600);
+      if(yn&&sect>=1)bell(t,yn[1]+tr,S*yn[2]*0.95,0.06);if(yn&&(sect===3||drop))sq(t,yn[1]+tr-12,S*yn[2]*0.9,0.035,0);
+      if(sect===0&&melNote)sq(t,fit(melNote[1],bar)+12,S*1.5*melNote[2],0.03);break;}
      case 'dnb':
       if(full&&(s===0||s===10))kick(t,0.9);if(s===4||s===12)snare(t,0.55);if(s===7&&bar%2)snare(t,0.25);if(s%2===0)hat(t,0.07);
       if(s===0)sub(t,R,S*15,0.45);if(s===0)pad(t,C.map(x=>x+12),S*16,0.02,1600);
@@ -1141,7 +1167,7 @@ let MUS=true;try{MUS=localStorage.getItem('bg_mus')!=='0';}catch(e){}
 const Player={cur:null,gain:null,idx:-1,timer:null,started:false,
   ctx(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;},
   play(){if(!MUS||this.cur)return;try{const c=this.ctx();if(!this.gain){this.gain=c.createGain();this.gain.gain.value=0.0001;this.gain.connect(c.destination);}
-    if(this.keep!=null){this.idx=this.keep;this.keep=null;}else this.idx=(this.idx<0?Math.floor(Math.random()*TRACKS.length):(this.idx+1+Math.floor(Math.random()*(TRACKS.length-1)))%TRACKS.length);
+    if(this.keep!=null){this.idx=this.keep;this.keep=null;}else this.idx=(this.idx<0?(NYMUS?Math.floor(Math.random()*2):Math.floor(Math.random()*TRACKS.length)):(this.idx+1+Math.floor(Math.random()*(TRACKS.length-1)))%TRACKS.length);
     const T=TRACKS[this.idx];this.cur=makeTrack(c,this.gain,T);this.cur.start();this.gain.gain.cancelScheduledValues(c.currentTime);this.gain.gain.setTargetAtTime(0.16,c.currentTime,1.2);
     clearTimeout(this.timer);this.timer=setTimeout(()=>this.next(),this.cur.barSec*32*1000);}catch(e){}},
   next(){const c=this.ctx(),old=this.cur;if(!old)return;this.gain.gain.setTargetAtTime(0.0001,c.currentTime,0.8);setTimeout(()=>{old.stop();this.cur=null;this.play();},2600);},
