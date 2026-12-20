@@ -133,6 +133,15 @@ h2{font:800 15px var(--f-disp);margin:0}
 .spc{position:relative;border:2px solid var(--coin)!important;background:linear-gradient(180deg,rgba(255,207,74,.14),transparent 70%),var(--panel)!important}
 .sprow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.sprow>div{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px 2px}.sprow b{display:block;font-size:17px}.sprow small{color:var(--dim);font-size:12px}
 .obsh{border:2px solid var(--coin);border-radius:12px;padding:10px;margin:8px 0;background:linear-gradient(180deg,rgba(255,207,74,.10),transparent 60%)}
+/* 12-20 разгрузка экранов */
+body:not([data-tab="shop"]) #rank{display:none!important}
+body:not([data-tab="top"]):not([data-tab="raid"]) #warb:not(.live){display:none!important}
+#rank{font-size:13px!important;padding:5px 10px!important}#warb:not(.live){font-size:13px;padding:6px 10px}
+#hits:not(.all) li:nth-child(n+4),#feed:not(.all) li:nth-child(n+6){display:none}
+.morebtn{display:block;width:100%;margin-top:6px;background:none;border:none;color:var(--coin);font:700 14px var(--f-body);cursor:pointer;padding:4px}
+#hits:not(:has(li:nth-child(4)))+.morebtn,#feed:not(:has(li:nth-child(6)))+.morebtn{display:none}
+.sidemini{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center;gap:6px;padding:8px 10px!important}.sidemini .btn{width:auto!important;flex:1;padding:7px 4px!important;font-size:15px!important;min-height:0!important}
+.fold .fh h2::after{content:''}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
@@ -576,10 +585,6 @@ body.nocta .wrap{padding-bottom:100px!important}
     <section class="pane" data-pane="shop">
       <div class="shield" id="shield" hidden></div>
       <div class="tut" id="tut" hidden></div>
-      <div class="card nyc" id="nyC" hidden></div>
-      <div class="card" id="starterC" hidden style="border:2px solid var(--up)"></div>
-      <div class="card spc" id="spC" hidden></div>
-      <div class="card rankc" id="rankC" hidden></div>
       <div class="scene">
         <div class="stars"></div><div class="moon"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="sun"></div>
         <div class="sign"><b id="shopName">Ларёк на барахолке</b></div>
@@ -592,6 +597,10 @@ body.nocta .wrap{padding-bottom:100px!important}
         <div class="bar"><i id="stashBar"></i></div>
         <button class="btn coin" id="collect">Забрать выручку</button>
       </div>
+      <div class="card nyc" id="nyC" hidden></div>
+      <div class="card" id="starterC" hidden style="border:2px solid var(--up)"></div>
+      <div class="card spc" id="spC" hidden></div>
+      <div class="card rankc" id="rankC" hidden></div>
       <div class="hooks"><button class="hk" id="wheelBtn"><span class="he">🎡</span><b>Колесо</b><small id="wheelT"></small></button><div class="hk bld" id="bldBox" hidden></div></div>
       <div class="card fold" id="ordC"><div class="row fh" data-fold="ordC"><h2>📦 Заказы барыг</h2><span class="md" id="ordN"></span></div><div id="ordList" style="display:flex;flex-direction:column;gap:8px"></div></div>
       <div class="card fold" id="qCard"><div class="row fh" data-fold="qCard"><h2>📋 Задания на сегодня</h2><span class="md" id="qInfo"></span></div><div id="qList" style="display:flex;flex-direction:column;gap:6px"></div></div>
@@ -635,8 +644,8 @@ body.nocta .wrap{padding-bottom:100px!important}
       <button class="raid" id="raidBtn"><div class="ninja"><img src="img/ninja.webp" alt="" draggable="false"></div><div class="t">НАЕХАТЬ</div><div class="s" id="raidSub">Грабануть лавку · 1 ⚡</div><div class="en" id="en"></div></button>
       <div class="md" style="text-align:center">Удачный наезд = монеты из кассы + подарок с витрины</div>
       <div class="card" id="sideC" hidden></div>
-      <div class="card"><h2>😡 Тебя грабили</h2><ul class="list" id="hits"></ul></div>
-      <div class="card"><h2>📰 Лента района</h2><ul class="list" id="feed"></ul></div>
+      <div class="card"><h2>😡 Тебя грабили</h2><ul class="list" id="hits"></ul><button class="morebtn" data-all="hits">показать всех ▾</button></div>
+      <div class="card"><h2>📰 Лента района</h2><ul class="list" id="feed"></ul><button class="morebtn" data-all="feed">вся лента ▾</button></div>
     </section>
 
     <section class="pane" data-pane="pass" hidden>
@@ -655,9 +664,9 @@ body.nocta .wrap{padding-bottom:100px!important}
       <div class="card" id="seaCard" hidden style="border:2px solid var(--coin)"><div class="row"><h2>🏆 Сезон <span id="seaNo"></span></h2><span class="md" id="seaLeft"></span></div><div id="seaPrize" class="md" style="font-size:14px"></div><div id="seaCrown"></div><div class="md" id="seaMy"></div><ul class="list" id="seaTop"></ul><details class="why"><summary>❓ как получить очки сезона</summary><div class="md" id="seaHow"></div></details></div>
       <div class="card" id="respCard" hidden><div class="row"><h2>🤝 Уважение недели</h2><span class="md" id="respLeft"></span></div><div class="md" id="respMy"></div><ul class="list" id="respTop"></ul><details class="why"><summary>❓ как получить уважение</summary><div class="md"><div class="wr"><span>Обнёс игрока</span><b>+10</b></div><div class="wr"><span>…он богаче тебя</span><b>+5</b></div><div class="wr"><span>…утащил подарок</span><b>+5</b></div><div class="wr"><span>…это была месть</span><b>+5</b></div><div class="wr"><span>Отбился от вора</span><b>+3</b></div><div class="wr"><span>Вор попал в твой капкан</span><b>+4</b></div><div class="wr"><span>Обнёс NPC</span><b>+2</b></div><div class="wr"><span>🩸 В Пиздилку</span><b>×2</b></div><div style="margin-top:6px">В понедельник в 00:00 топ-3 получают 💎 и титул, гонка начинается заново. Лавка, банда и подарки — остаются навсегда</div></div></details></div>
       <div class="card" id="capCard"><div class="row"><h2>💰 Самые богатые</h2><button class="btn coin" id="invite" style="padding:8px 11px;font-size:12px">👥 Позвать</button></div><div class="md">Место — по капиталу: 🪙 монеты (кошелёк + касса) + 🎁 стоимость подарков на витрине. Жми на игрока — посмотришь витрину и сможешь наехать</div><ul class="list" id="top"></ul></div>
-      <div class="card" id="ttlCard" hidden></div>
-      <div class="card" id="refCard" hidden style="border:2px solid var(--coin)"></div>
-      <div class="card" id="bntCard" hidden><div class="row"><h2>🎯 Заказы на голову</h2></div><div class="md">Обнеси цель — забери награду. На голову или на конкретный подарок — заказ делается в витрине игрока</div><ul class="list" id="bntList"></ul><div id="bntMy"></div></div>
+      <div class="card fold" id="ttlCard" hidden></div>
+      <div class="card fold" id="refCard" hidden style="border:2px solid var(--coin)"></div>
+      <div class="card fold" id="bntCard" hidden><div class="row fh" data-fold="bntCard"><h2>🎯 Заказы на голову ▾</h2></div><div class="md">Обнеси цель — забери награду. На голову или на конкретный подарок — заказ делается в витрине игрока</div><ul class="list" id="bntList"></ul><div id="bntMy"></div></div>
     </div>
       <div class="sec2" data-sec2="bd" hidden><div id="bdBox" style="display:flex;flex-direction:column;gap:12px"></div></div>
       <div class="sec2" data-sec2="al" hidden>
@@ -1188,6 +1197,7 @@ async function spinWheel(){if(wheelBusy)return;const m=live();if(!m||m.wheel>((D
     $('wres').innerHTML=`${r.g?`<div class="gbig">${giftSVG(r.g.k)}</div>`:''}<div class="big" style="font-size:30px">${r.t}</div>${!r.jp&&(r.i===6||r.i===0)?'<div class="md">Бля, чуть-чуть до джекпота не дотянул 😩 Через 4 часа ещё</div>':'<div class="md">Следующий раз — через 4 часа</div>'}<button class="btn coin" id="wOk">Забрать</button>`;
     $('wOk').onclick=()=>{$('over').hidden=true;};wheelBusy=false;},4400);}
 $('wheelBtn').onclick=()=>spinWheel();
+document.addEventListener('click',e=>{const m=e.target.closest('[data-all]');if(m){const l=$(m.dataset.all);l.classList.toggle('all');m.textContent=l.classList.contains('all')?'свернуть ▴':(m.dataset.all==='hits'?'показать всех ▾':'вся лента ▾');return;}});
 document.addEventListener('click',e=>{const h=e.target.closest('[data-fold]');if(h){$(h.dataset.fold).classList.toggle('fold');haptic('light');}});
 const UNL={gang:1,orders:1,rooms:2,market:2,roof:2,pass:2,gems:2,bands:1,album:3};
 const UNL_RU={gang:'🥷 Банда',orders:'📦 Заказы барыг',rooms:'🏗 Комнаты лавки',market:'🛒 Барахолка',roof:'🏠 Крыша',pass:'🎫 Пропуск',gems:'💎 Кристаллы',bands:'🏴 Банды',album:'📖 Альбом'};
@@ -1589,7 +1599,8 @@ async function loadMarket(){try{const j=await api('market');if(!j.ok)return;$('m
   $('mkList').innerHTML=j.lots.map(x=>`<div class="mk r-${x.g.r}"><span class="mi">${giftSVG(x.g.k)}</span><div class="i"><b>${x.g.n}</b><small style="color:${RCOL[x.g.r]}">${RAR[x.g.r]} · +${x.g.inc} 🪙/ч</small><small>продаёт ${x.mine?'<b>ты</b>':x.seller.replace(/[<>&]/g,'')}${x.mine&&x.left!=null?' · снимется через '+tfmt(x.left):''}</small></div><div class="pr"><b>${fmt(x.price)} 🪙</b>${x.mine?`<button class="btn sec" data-unl="${x.mid}">Снять</button>`:`<button class="btn coin" data-buy2="${x.mid}">Купить</button>`}</div></div>`).join('')||'<div class="empty">Пусто. Выстави что-нибудь первым 😏</div>';
   $('mkList').querySelectorAll('[data-buy2]').forEach(b=>b.onclick=async()=>{const r=await act('m_buy',{mid:+b.dataset.buy2});if(r&&r.bought){haptic('success');sfx('coin');confetti();toast(`🛒 Купил ${r.bought.n}! Уже на витрине`);loadMarket();}else loadMarket();});
   $('mkList').querySelectorAll('[data-unl]').forEach(b=>b.onclick=async()=>{const r=await act('m_unlist',{mid:+b.dataset.unl});if(r){toast('Снял с продажи, подарок вернулся на витрину');loadMarket();}});}catch(e){}}
-function go(t,sg){if(sg)setTimeout(()=>seg(sg),0);document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));window.scrollTo(0,0);haptic('light');if(t==='top'){loadTop();if(curS2==='mk')loadMarket();}}
+document.body.dataset.tab=document.body.dataset.tab||'shop';
+function go(t,sg){document.body.dataset.tab=t;if(sg)setTimeout(()=>seg(sg),0);document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));window.scrollTo(0,0);haptic('light');if(t==='top'){loadTop();if(curS2==='mk')loadMarket();}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.go));
 function floatCoins(n){const f=$('floaters');for(let i=0;i<5;i++){const e=document.createElement('span');e.textContent=i?'🪙':'+'+fmt(n);e.style.setProperty('--dx',(i?(Math.random()*120-60):0)+'px');e.style.animationDelay=i*60+'ms';f.appendChild(e);setTimeout(()=>e.remove(),1500);}}
 async function pickTarget(){if(busy)return;const m=live();if(!m||(m.energy<1&&!masOn())){if(m&&!masOn())noEnergy();else if(m)toast('Патроны кончились 🔫');return;}
@@ -1609,7 +1620,10 @@ async function daily(){const m=live();if(!m||!m.daily_ready)return;const D=m.dai
 // 12-19: «нет энергии — есть чем заняться»: шабашка, напёрстки, помойка, прицел
 let SIDE=null,SIDE_AT=0,sideKey='';
 function renderSide(){const c=$('sideC');if(!c||!SIDE){if(c)c.hidden=true;return;}const S=SIDE,dl=Math.max(0,S.dump_in-(Date.now()-SIDE_AT)/1000);
-  const k=JSON.stringify([S.job_left,S.cups_left,Math.ceil(dl/60),dl>0]);if(k===sideKey)return;sideKey=k;c.hidden=false;
+  const hasE=((live()||{}).energy||0)>=1,k=JSON.stringify([S.job_left,S.cups_left,Math.ceil(dl/60),dl>0,hasE]);if(k===sideKey)return;sideKey=k;c.hidden=false;
+  if(hasE){c.className='card sidemini';c.innerHTML=`<span class="md">Без энергии:</span><button class="btn sec" id="sdJob" ${S.job_left<1?'disabled':''}>🔧 ${S.job_left}</button><button class="btn sec" id="sdCups" ${S.cups_left<1?'disabled':''}>🎲 ${S.cups_left}</button><button class="btn ${dl>0?'sec':'coin'}" id="sdDump" ${dl>0?'disabled':''}>📦${dl>0?' '+Math.ceil(dl/60)+'м':''}</button>`;
+    $('sdJob').onclick=jobGame;$('sdCups').onclick=()=>cupsGame();$('sdDump').onclick=dumpGo;return;}
+  c.className='card';
   c.innerHTML=`<div class="row"><h2>😴 Нет энергии? Займись делом</h2></div>
   <div class="sgrid" style="max-height:none;grid-template-columns:repeat(3,minmax(0,1fr))">
   <div class="stile"><div class="si">🔧</div><b>Шабашка</b><small>таскай коробки ${S.job_sec} сек · до ${fmt(S.job_pay)} 🪙, иногда ⚡</small><button class="btn coin" id="sdJob" ${S.job_left<1?'disabled':''}>${S.job_left<1?'завтра':'Работать · '+S.job_left}</button></div>
@@ -1677,12 +1691,12 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 // 12-19: коллекция титулов — носишь какой хочешь
 let TTL=null,ttlKey='';
 function renderTitles(){const c=$('ttlCard');if(!c)return;if(!TTL||!TTL.all.length){c.hidden=true;return;}const k=JSON.stringify(TTL);if(k===ttlKey)return;ttlKey=k;c.hidden=false;const esc=t=>String(t).replace(/[<>&"]/g,'');
-  c.innerHTML=`<div class="row"><h2>🏷 Мои титулы</h2><span class="md">${TTL.all.length} шт.</span></div><div class="md">Тапни, какой носить — его видно возле ника в топах</div>
+  c.innerHTML=`<div class="row fh" data-fold="ttlCard"><h2>🏷 Мои титулы ▾</h2><span class="md">${TTL.all.length} шт.</span></div><div class="md">Тапни, какой носить — его видно возле ника в топах</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px">${TTL.all.map((t,i)=>`<button class="btn ${t===TTL.cur?'coin':'sec'} ttlb" data-ti="${i}">${t===TTL.cur?'✓ ':''}${esc(t)}</button>`).join('')}${TTL.cur?'<button class="btn sec ttlb" data-ti="-1">снять</button>':''}</div>`;
   c.querySelectorAll('[data-ti]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.ti,t=i<0?'':TTL.all[i];if(t===TTL.cur)return;const r=await act('title_set',{t});if(r){haptic('success');toast(t?'🏷 Теперь ты «'+t+'»':'Титул снят');loadTop();}});}
 // 12-19: «Приведи кореша» — награда, когда друг реально заиграл, и конкурс до Нового года
 function renderRef(R){const c=$('refCard');if(!c||!R){if(c)c.hidden=true;return;}c.hidden=false;const esc=t=>String(t).replace(/[<>&]/g,'');
-  c.innerHTML=`<div class="row"><h2>👥 Приведи кореша</h2>${R.on?`<span class="md">до НГ ${Math.ceil(R.left/86400)} дн.</span>`:''}</div>
+  c.innerHTML=`<div class="row fh" data-fold="refCard"><h2>👥 Приведи кореша ▾</h2>${R.on?`<span class="md">до НГ ${Math.ceil(R.left/86400)} дн.</span>`:''}</div>
   <div class="md">Кореш дошёл до <b>ур. ${R.q_lvl}</b> и сделал <b>${R.q_won} удачных наездов</b> — тебе <b style="color:var(--coin)">+${fmt(R.pay[0])} 🪙 и +${R.pay[1]} 💎</b></div>
   ${R.on?`<div class="md">🏆 Кто приведёт больше всех до Нового года: ${R.prize.map((p,i)=>['🥇','🥈','🥉'][i]+' '+p).join(' · ')}</div>`:''}
   <div class="row"><span class="md">Ты привёл: <b style="color:var(--coin)">${R.n}</b>${R.wait?` · ещё ${R.wait} разгоняются`:''}</span></div>
