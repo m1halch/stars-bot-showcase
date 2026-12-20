@@ -224,7 +224,7 @@ body:not([data-tab="top"]):not([data-tab="raid"]) #warb:not(.live){display:none!
 .raid>*{position:relative}
 .ninja{font-size:64px;line-height:1;animation:bob 1.6s ease-in-out infinite}
 .raid .t{font-size:30px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
   padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:rgba(18,15,28,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 .tabs button{position:relative;border:0;background:none;color:var(--dim);font:700 11px var(--f-body);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:12px;cursor:pointer}
 .tabs button span{font-size:22px;line-height:1;transition:transform .15s}
@@ -612,6 +612,7 @@ body.nocta .wrap{padding-bottom:100px!important}
       <div class="hub" id="hub"></div>
       <div class="hooks"><div class="hk bld" id="bldBox" hidden></div></div>
       <div id="hubStore" hidden>
+        <i class="badge" id="pbadge" hidden></i>
       <div class="card nyc" id="nyC" hidden></div>
       <div class="card" id="starterC" hidden style="border:2px solid var(--up)"></div>
       <div class="card spc" id="spC" hidden></div>
@@ -703,7 +704,6 @@ body.nocta .wrap{padding-bottom:100px!important}
   <button data-go="shop" class="on"><span>🏪</span>Лавка</button>
   <button data-go="up"><span>🔧</span>Прокачка<i class="badge" id="ubadge" hidden></i></button>
   <button data-go="raid"><span>😈</span>Наезд<i class="badge" id="badge" hidden></i></button>
-  <button data-go="pass"><span>🎫</span>Пропуск<i class="badge" id="pbadge" hidden></i></button>
   <button data-go="top"><span>🏙</span>Район</button>
 </nav>
 <div class="sheet" id="sheet" hidden><div class="sheetIn"><div id="sheetBody"></div><button class="btn sec" id="sheetX">Закрыть</button></div></div>
@@ -1232,7 +1232,7 @@ function applyUnlocks(m,force){const st={};for(const k in UNL)st[k]=unlocked(m,k
   const vis=(sel,ok)=>{document.querySelectorAll(sel).forEach(e=>e.hidden=!ok);};
   vis('#seg [data-seg=gang]',st.gang);vis('#seg [data-seg=rooms]',st.rooms);vis('#ordC',st.orders);vis('#roofC',st.roof);
   vis('#tabs [data-go=pass]',st.pass);vis('#shopBtn',st.gems);vis('#seg2 [data-s2=mk]',st.market);vis('#seg2 [data-s2=al]',st.album);vis('#seg2 [data-s2=bd]',st.bands);
-  document.getElementById('tabs').style.gridTemplateColumns=`repeat(${st.pass?5:4},1fr)`;}
+  document.getElementById('tabs').style.gridTemplateColumns='repeat(4,1fr)';}
 let MAS=null,MAS_AT=0;
 function masOn(){return !!(MAS&&MAS.active&&MAS.left-(Date.now()-MAS_AT)/1000>0);}
 // 12-16: стрелка банд — баннер на главном и понятное окно: счёт, таймер, кого бить, правила
@@ -1424,7 +1424,7 @@ function flyCoins(from){const a=from.getBoundingClientRect(),b=$('coins').getBou
   setTimeout(()=>{$('coins').parentNode.classList.remove('bump');void $('coins').offsetWidth;$('coins').parentNode.classList.add('bump');},700);}
 let shownBank=null;
 // 12-20 «много кнопок, непонятно куда жать»: вторичные штуки — круглые иконки с «!», тап открывает лист
-const HUB=[{id:'nyC',e:'🎅',t:'Дед Мороз'},{id:'spC',e:'🎁',t:'Набор'},{id:'starterC',e:'🗓',t:'3 дня'},{id:'wheel',e:'🎡',t:'Колесо'},{id:'ordC',e:'📦',t:'Заказы'},{id:'qCard',e:'📋',t:'Задания'},{id:'casesC',e:'🎰',t:'Кейсы'},{id:'rankC',e:'🎖',t:'Ранг'}];
+const HUB=[{id:'nyC',e:'🎅',t:'Дед Мороз'},{id:'spC',e:'🎁',t:'Набор'},{id:'starterC',e:'🗓',t:'3 дня'},{id:'wheel',e:'🎡',t:'Колесо'},{id:'ordC',e:'📦',t:'Заказы'},{id:'qCard',e:'📋',t:'Задания'},{id:'casesC',e:'🎰',t:'Кейсы'},{id:'pass',e:'🎫',t:'Пропуск'},{id:'rankC',e:'🎖',t:'Ранг'}];
 let hubKey='',hubOpen=null;
 function hubBadge(id,m){const el=(Date.now()-syncedAt)/1000;
   if(id==='wheel'){const wl=m.wheel==null?null:Math.max(0,m.wheel-el);return wl===0?'!':wl==null?'':tfmt(wl);}
@@ -1433,12 +1433,13 @@ function hubBadge(id,m){const el=(Date.now()-syncedAt)/1000;
   if(id==='starterC')return STARTER&&STARTER.days.some(x=>x.open&&!x.claimed&&x.have>=x.goal)?'!':'';
   if(id==='rankC')return m.rank&&m.rank.next&&m.rank.next.ready?'!':'';
   if(id==='nyC')return NY&&NY.pool>0&&Math.max(0,NY.cd-(Date.now()-NY_AT)/1000)<=0?'!':'';
-  if(id==='spC')return '−70%';return '';}
-function renderHub(m){const h=$('hub');if(!h)return;const vis=HUB.filter(x=>x.id==='wheel'?m.wheel!=null:x.id==='casesC'||($(x.id)&&!$(x.id).hidden));
+  if(id==='spC')return '−70%';
+  if(id==='pass'){const b=$('pbadge');return b&&!b.hidden?b.textContent:'';}return '';}
+function renderHub(m){const h=$('hub');if(!h)return;const vis=HUB.filter(x=>x.id==='wheel'?m.wheel!=null:x.id==='casesC'||(x.id==='pass'&&unlocked(m,'pass'))||($(x.id)&&!$(x.id).hidden));
   const items=vis.map(x=>[x.id,x.e,x.t,hubBadge(x.id,m)]);const k=JSON.stringify(items);if(k===hubKey)return;hubKey=k;
   h.innerHTML=items.map(([id,e,t,b])=>`<button class="hubi${b&&b!=='−70%'&&!/\d:\d/.test(b)&&!/^\d+[чмс]/.test(b)?' hot':''}" data-hub="${id}"><span class="hue">${e}</span><small>${t}</small>${b?`<i class="${/^[!\d]+$/.test(b)?'hb':'ht'}">${b}</i>`:''}</button>`).join('');
   h.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>openHub(b.dataset.hub));}
-function openHub(id){haptic('light');if(id==='wheel'){const m=live();const wl=m&&m.wheel!=null?Math.max(0,m.wheel-(Date.now()-syncedAt)/1000):1;if(wl<=0)spinWheel();else toast('🎡 Колесо крутится раз в день — ещё '+tfmt(wl));return;}
+function openHub(id){haptic('light');if(id==='pass'){closeHub();go('pass');return;}if(id==='wheel'){const m=live();const wl=m&&m.wheel!=null?Math.max(0,m.wheel-(Date.now()-syncedAt)/1000):1;if(wl<=0)spinWheel();else toast('🎡 Колесо крутится раз в день — ещё '+tfmt(wl));return;}
   const el=$(id);if(!el)return;closeHub();hubOpen=id;el.classList.remove('fold');$('sheetBody').appendChild(el);$('sheet').hidden=false;}
 function closeHub(){if(!hubOpen)return;const el=$(hubOpen);if(el)$('hubStore').appendChild(el);hubOpen=null;$('sheet').hidden=true;}
 $('sheetX').onclick=closeHub;$('sheet').onclick=e=>{if(e.target.id==='sheet')closeHub();};
