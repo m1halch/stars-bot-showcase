@@ -1,8 +1,92 @@
 {
-  "count": 798,
+  "count": 805,
   "avgRating": 4.81,
-  "clients": 62,
+  "clients": 59,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "20.12",
+      "name": "@fi***ir",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "20.12",
+      "name": "@fi***ir",
+      "bought": {
+        "ton": 0,
+        "stars": 247,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "20.12",
+      "name": "@fi***ir",
+      "bought": {
+        "ton": 0,
+        "stars": 115,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "20.12",
+      "name": "@fi***ir",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "20.12",
+      "name": "@fi***ir",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "20.12",
+      "name": "@ma***ts",
+      "bought": {
+        "ton": 1.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "20.12",
+      "name": "@ma***ts",
+      "bought": {
+        "ton": 8.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1115,90 +1199,6 @@
       "bought": {
         "ton": 0,
         "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "15.12",
-      "name": "@X***",
-      "bought": {
-        "ton": 17.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "15.12",
-      "name": "@m1***1k",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "15.12",
-      "name": "@Fo***ER",
-      "bought": {
-        "ton": 0,
-        "stars": 127,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "15.12",
-      "name": "@Co***tr",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "15.12",
-      "name": "@wr***ie",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "100 тон на балике с помощью бота Михалыча",
-      "date": "15.12",
-      "name": "@X***",
-      "bought": {
-        "ton": 23.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Шеф опять в прайме",
-      "date": "15.12",
-      "name": "@Dr***17",
-      "bought": {
-        "ton": 50.0,
-        "stars": 0,
         "premium": 0,
         "gifts": 0
       }
