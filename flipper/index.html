@@ -638,6 +638,7 @@ body.nocta .wrap{padding-bottom:100px!important}
           <button class="btn sec up" id="upShop"><b>🏪 Лавка</b><small id="upShopC">160 🪙</small></button>
           <button class="btn sec up" id="upGuard"><b>🧓 Охрана · ур. <span id="gl">0</span></b><small id="upGuardC">80 🪙</small></button>
         </div>
+        <button class="btn sec up" id="hireB"><b>👷 Прорабы · <span id="hireN">2</span></b><small id="hireC">сколько строек идёт одновременно</small></button>
         <button class="btn sec up" id="trap"><b>🪤 Капкан · стоит <span id="trN">0</span>/3</b><small id="trapC">— 🪙</small></button>
         <div class="trapinfo"><b>🪤 Как работает капкан</b>Работает сам, пока тебя нет. Когда кто-то лезет к тебе, на его замке появляется <span style="color:var(--down)">красная зона</span>. Она стоит сразу за зелёной: опоздал с нажатием и попал в красную — попался, платит штраф тебе и теряет ⚡. Не попал в красную — капкан ждёт следующего. Держать можно до 3.</div>
 <div class="md">🏪 Лавка — больше дохода и мест на витрине. 🧓 Охрана — врагам сложнее вскрыть замок.</div>
@@ -924,6 +925,8 @@ function render(){const m=live();if(!m)return;try{renderWar();}catch(e){}try{ren
   $('stashTxt').textContent=`${fmt(m.stash)} / ${fmt(m.cap)}`;$('stashBar').style.width=Math.min(100,m.stash/m.cap*100)+'%';
   $('collect').classList.toggle('pulse',m.stash>=m.cap*.9);$('collect').disabled=m.stash<1;
   $('upShopC').innerHTML=`${fmt(m.shop_cost)} 🪙<br>доход ${fmt(m.base)}→${fmt(20*Math.pow(m.lvl+1,1.5))}/ч${m.slots<10?' · +1 место':''}`;$('upShop').disabled=m.bank<m.shop_cost||(m.builds||[]).some(x=>x.k==='shop')||(m.builds||[]).length>=(m.builders||2);
+  {const hb=$('hireB');$('hireN').textContent=`${(m.builds||[]).length} заняты из ${m.builders||2}`;$('hireC').innerHTML=m.builder_cost?`нанять ещё одного · <b>${m.builder_cost} 💎</b> (у тебя ${fmt(m.gems||0)})`:'✅ максимум прорабов';hb.disabled=!m.builder_cost||(m.gems||0)<m.builder_cost;
+   hb.onclick=async()=>{const j=await act('buy_builder');if(j&&j.builder_hired){haptic('success');sfx('win');confetti();toast(`👷 Теперь у тебя ${j.builder_hired} прораба — строй больше сразу`);}};}
   $('trN').textContent=m.traps||0;$('trapC').textContent=`${fmt(m.trap_cost)} 🪙 · вор платит тебе до ${fmt(50+10*m.lvl)} 🪙 и теряет ⚡`;$('trap').disabled=m.bank<m.trap_cost||(m.traps||0)>=3;
   $('gl').textContent=m.guard;$('upGuardC').innerHTML=`${fmt(m.guard_cost)} 🪙<br>врагам −7% к шансу`;$('upGuard').disabled=m.bank<m.guard_cost||m.guard>=(m.guard_cap||99);if(m.guard>=(m.guard_cap||99))$('upGuardC').innerHTML=`🔒 охрана не выше лавки<br>качни лавку до ${m.guard+1} ур.`;
   const e=Math.floor(m.energy);$('en').innerHTML=Array.from({length:m.e_max},(_,i)=>`<i class="${i<e?'on':''}"></i>`).join('');
