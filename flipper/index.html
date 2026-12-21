@@ -60,8 +60,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nyrow{display:flex;gap:8px}.nyrow>.btn{flex:1}
 .slot.ny::before{content:"❄";position:absolute;right:3px;top:1px;font-size:11px;color:#bfe6ff;z-index:2;text-shadow:0 0 4px #7cc8ff}
 .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.snow i{position:absolute;top:-12px;color:#fff;opacity:.75;font-style:normal;animation:snowf linear infinite}
-@keyframes snowf{to{transform:translate(30px,105vh) rotate(240deg)}}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff 45%,rgba(255,255,255,0) 72%);animation:snowf linear infinite;will-change:transform}
+@keyframes snowf{0%{transform:translate(0,0)}50%{transform:translate(var(--dx,20px),52vh)}100%{transform:translate(0,105vh)}}
 @media (prefers-reduced-motion:reduce){.snow{display:none}}
 /* бухой Дед: храпит на лавке, над ним Z-z-z; .awake — проснулся и трясётся */
 .santa{position:relative;width:min(300px,86%);margin:4px auto}
@@ -1385,7 +1385,7 @@ function renderStarter(){const el=$('starterC');if(!el)return;if(!STARTER){el.hi
 // 12-19: Новый год — бухой Дед Мороз и эксклюзивный кейс
 let NY=null,NY_AT=0,nyKey='',nyShown=false;
 function nySnow(on){let el=document.querySelector('.snow');if(!on){if(el)el.remove();return;}if(el)return;el=document.createElement('div');el.className='snow';
-  el.innerHTML=Array.from({length:22},()=>`<i style="left:${Math.random()*100}%;font-size:${8+Math.random()*10}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s">❄</i>`).join('');document.body.appendChild(el);}
+  el.innerHTML=Array.from({length:30},()=>{const sz=2+Math.random()*4.5,far=sz<3.5;return `<i style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;opacity:${far?0.18+Math.random()*0.15:0.3+Math.random()*0.2};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(far?14:9)+Math.random()*8}s;animation-delay:-${Math.random()*20}s;${far?'filter:blur(.6px)':''}"></i>`;}).join('');   // 12-21: мягкие полупрозрачные хлопья вместо ❄document.body.appendChild(el);}
 function renderNY(){const el=$('nyC');if(!el)return;if(!NY){el.hidden=true;nySnow(false);return;}nySnow(true);
   const cd=Math.max(0,NY.cd-(Date.now()-NY_AT)/1000),k=JSON.stringify([NY.pool,NY.case_left,NY.top,cd>0,NY.pity]);if(k===nyKey)return;nyKey=k;el.hidden=false;
   const pc=Math.round(100*NY.pool/Math.max(1,NY.size)),m=live()||{};
