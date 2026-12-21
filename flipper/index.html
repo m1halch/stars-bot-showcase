@@ -1412,17 +1412,17 @@ async function santaHit(){if(busy)return;const m=live();if(!m||m.energy<1){noEne
   const rel=e=>{if(e)e.preventDefault();if(down===null)return;holds.push([Math.round(down),Math.round(performance.now()-t0)]);down=null;H.classList.remove('on');};
   H.addEventListener('pointerdown',press);['pointerup','pointercancel','pointerleave'].forEach(ev=>H.addEventListener(ev,rel));
   let prev=0;const tick=()=>{if(ended)return;const now=performance.now()-t0,k=ph(now);
-    if(k!==lastK){lastK=k;if(k==='quiet')qStart=now;const B=$('sgB'),S=$('santaBox');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'👁 …';B.className='sgbub '+k;}if(S){S.classList.toggle('stir',k==='warn');S.classList.toggle('light',k==='quiet');}if(k==='warn')haptic('medium');
+    if(k!==lastK){lastK=k;if(k==='quiet')qStart=now;const B=$('sgB'),S=$('overBox').querySelector('.santa');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'👁 …';B.className='sgbub '+k;}if(S){S.classList.toggle('stir',k==='warn');S.classList.toggle('light',k==='quiet');}if(k==='warn')haptic('medium');
       const BR=$('sgBar');if(BR){BR.className='sgbar '+k;BR.textContent=k==='loud'?'🟢 ХРАПИТ — ТАЩИ!':k==='warn'?'🟡 ВОРОЧАЕТСЯ — ОТПУСКАЙ!':'👁 СМОТРИТ — НЕ ТРОГАЙ!';}}
     if(down!==null){const dt=(now-prev)/1000;if(k==='loud')coins+=dt*G.rate;else if(k==='warn')coins+=dt*G.rate*0.5;else if(now-Math.max(down,qStart)>250){dead=true;rel();}}
     prev=now;$('sgC').textContent=fmt(Math.min(G.pool,coins));$('sgT').textContent=Math.max(0,Math.ceil((L-now)/1000))+' с';$('sgP').style.width=Math.min(100,now/L*100)+'%';
     if(dead||now>=L){finish();return;}requestAnimationFrame(tick);};
-  async function finish(){if(ended)return;ended=true;rel();H.disabled=true;if(dead){const S=$('santaBox');if(S){S.classList.remove('stir','light');S.classList.add('awake');}haptic('error');sfx('alarm');}
+  async function finish(){if(ended)return;ended=true;rel();H.disabled=true;if(dead){const S=$('overBox').querySelector('.santa');if(S){S.classList.remove('stir','light');S.classList.add('awake');}haptic('error');sfx('alarm');}
     const wait=dead?Math.max(0,L-(performance.now()-t0)):0;if(dead)$('overBox').querySelector('h3').textContent='😱 Проснулся!';
     await new Promise(r=>setTimeout(r,dead?600:300));
     const [j]=await Promise.all([act('santa_done',{holds}),new Promise(r=>setTimeout(r,Math.min(wait,0)))]);
     const r=j&&j.santa;if(!r){$('over').hidden=true;return;}
-    if(!r.ok){$('overBox').innerHTML=`<h3>${r.caught?'😱 Дед проснулся!':'🤷 Ничего не утащил'}</h3>${santaHTML()}<div class="md">${r.caught?'…и дал тебе пизды. Всё, что успел вытащить, — отобрал. Через 10 мин опять уснёт':'Ты так и не сунул руку в мешок. Через 10 мин — ещё попытка'}</div><button class="btn sec" id="nyOk">Ну ёпта</button>`;const sb=$('santaBox');if(sb&&r.caught)sb.classList.add('awake');}
+    if(!r.ok){$('overBox').innerHTML=`<h3>${r.caught?'😱 Дед проснулся!':'🤷 Ничего не утащил'}</h3>${santaHTML()}<div class="md">${r.caught?'…и дал тебе пизды. Всё, что успел вытащить, — отобрал. Через 10 мин опять уснёт':'Ты так и не сунул руку в мешок. Через 10 мин — ещё попытка'}</div><button class="btn sec" id="nyOk">Ну ёпта</button>`;const sb=$('overBox').querySelector('.santa');if(sb&&r.caught)sb.classList.add('awake');}
     else{$('overBox').innerHTML=`<h3>🎅 Утащил у Деда!</h3>${santaHTML()}<div class="big">+${fmt(r.coins)} 🪙</div>${r.gift?`<div class="gbig">${giftSVG(r.gift.k)||r.gift.e}</div><div>и подарок: <b style="color:${RCOL[r.gift.r]}">${r.gift.n}</b> ❄</div>`:''}<div class="md">в мешке осталось ${fmt(r.pool)} 🪙 · следующий заход через 10 мин</div><button class="btn coin" id="nyOk">Красава</button>`;haptic('success');sfx('win');if(r.gift)confetti();}
     $('nyOk').onclick=()=>{$('over').hidden=true;};}
   requestAnimationFrame(tick);}
