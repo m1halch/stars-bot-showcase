@@ -163,8 +163,11 @@ body:not([data-tab="top"]):not([data-tab="raid"]) #warb:not(.live){display:none!
 .sgbar{font:800 20px var(--f-disp);text-align:center;padding:10px;border-radius:12px;border:3px solid #1a1a1a;margin-bottom:6px;transition:background .15s}
 .sgbar.loud{background:#3ccf6b;color:#0b2a14}.sgbar.warn{background:#ffcf4a;color:#2a1d00;animation:sgblink .35s infinite}.sgbar.quiet{background:#ff4d4d;color:#fff}
 @keyframes sgblink{50%{filter:brightness(1.4);transform:scale(1.03)}}
-.santa.stir img{animation:sgshake .18s infinite}@keyframes sgshake{25%{transform:rotate(-2deg) translateX(-3px)}75%{transform:rotate(2deg) translateX(3px)}}
-.santa.light img{filter:saturate(.7) brightness(.85)}.santa.light .z{display:none}
+.santa .s2,.santa .s3{position:absolute;left:0;bottom:0;opacity:0;animation:none!important}
+.santa.stir .s1,.santa.light .s1,.santa.awake .s1{opacity:0}.santa.stir .s2,.santa.light .s2{opacity:1}.santa.awake .s3{opacity:1;animation:wake .7s ease-in-out 3!important}
+.santa.stir .s2{animation:sgshake .18s infinite!important}@keyframes sgshake{25%{transform:rotate(-2deg) translateX(-3px)}75%{transform:rotate(2deg) translateX(3px)}}
+.santa.stir .z,.santa.light .z,.santa.awake .z{display:none}
+.sgs .santa .s1{animation:snore 1.6s ease-in-out infinite}.sgs .santa .z{animation-duration:1.6s}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
@@ -1287,7 +1290,7 @@ function warInfo(){if(!WAR)return;const left=Math.max(0,WAR.left-(Date.now()-WAR
   <button class="btn sec" id="wOk">Закрыть</button>`;$('over').hidden=false;$('wOk').onclick=()=>{$('over').hidden=true;};
   document.querySelectorAll('#overBox [data-wf]').forEach(b=>b.onclick=()=>{$('over').hidden=true;spy(+b.dataset.wf);});}
 function shakeEl(el){if(!el)return;el.classList.remove('anim-hit');void el.offsetWidth;el.classList.add('anim-hit');setTimeout(()=>el.classList.remove('anim-hit'),600);}
-function santaHTML(){return '<div class="santa" id="santaBox"><img src="img/drunksanta.webp" alt="Бухой Дед Мороз"><b class="z">Z</b><b class="z">z</b><b class="z">Z</b></div>';}
+function santaHTML(){return '<div class="santa" id="santaBox"><img class="s1" src="img/drunksanta.webp" alt="Бухой Дед Мороз"><img class="s2" src="img/santa_stir.webp" alt=""><img class="s3" src="img/santa_angry.webp" alt=""><b class="z">Z</b><b class="z">z</b><b class="z">Z</b></div>';}   // 12-21: спит / ворочается / проснулся злой (арт владельца)
 function renderMas(){const el=$('masb');if(!MAS){el.hidden=true;return;}const dt=(Date.now()-MAS_AT)/1000;
   if(MAS.active&&MAS.left-dt>0){el.hidden=false;el.className='masb on';
     el.innerHTML=`<b>🩸 ${MAS.rush?'КРОВАВЫЙ ФИНАЛ ×2':'ПИЗДИЛКА'}</b> · ${tfmt(MAS.left-dt)} · 🔫 ${MAS.ammo}${MAS.next_ammo?` (+1 через ${tfmt(Math.max(0,MAS.next_ammo-dt))})`:''} · ${MAS.pts} очк.${MAS.place?` · ты #${MAS.place}`:''}`;el.onclick=()=>masTop();}
@@ -1410,7 +1413,7 @@ async function santaHit(){if(busy)return;const m=live();if(!m||m.energy<1){noEne
     if(down!==null){const dt=(now-prev)/1000;if(k==='loud')coins+=dt*G.rate;else if(k==='warn')coins+=dt*G.rate*0.5;else if(now-Math.max(down,qStart)>250){dead=true;rel();}}
     prev=now;$('sgC').textContent=fmt(Math.min(G.pool,coins));$('sgT').textContent=Math.max(0,Math.ceil((L-now)/1000))+' с';$('sgP').style.width=Math.min(100,now/L*100)+'%';
     if(dead||now>=L){finish();return;}requestAnimationFrame(tick);};
-  async function finish(){if(ended)return;ended=true;rel();H.disabled=true;if(dead){const S=$('santaBox');if(S)S.classList.add('awake');haptic('error');sfx('alarm');}
+  async function finish(){if(ended)return;ended=true;rel();H.disabled=true;if(dead){const S=$('santaBox');if(S){S.classList.remove('stir','light');S.classList.add('awake');}haptic('error');sfx('alarm');}
     const wait=dead?Math.max(0,L-(performance.now()-t0)):0;if(dead)$('overBox').querySelector('h3').textContent='😱 Проснулся!';
     await new Promise(r=>setTimeout(r,dead?600:300));
     const [j]=await Promise.all([act('santa_done',{holds}),new Promise(r=>setTimeout(r,Math.min(wait,0)))]);
