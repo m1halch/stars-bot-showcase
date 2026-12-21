@@ -160,6 +160,11 @@ body:not([data-tab="top"]):not([data-tab="raid"]) #warb:not(.live){display:none!
 .sgs{position:relative}.sgbub{position:absolute;top:2px;right:0;max-width:55%;background:#fff;color:#1a1a1a;font:700 16px var(--f-body);padding:6px 10px;border-radius:14px;border:3px solid #1a1a1a;transform:rotate(4deg)}
 .sgbub.warn{background:#ffcf4a;animation:hit .4s infinite}.sgbub.quiet{background:#ff6b6b;color:#fff}
 .btn.sgh{font-size:22px!important;padding:20px!important;user-select:none;-webkit-user-select:none;touch-action:none}.btn.sgh.on{transform:scale(.96);filter:brightness(1.15);box-shadow:0 0 0 4px rgba(255,207,74,.5)!important}
+.sgbar{font:800 20px var(--f-disp);text-align:center;padding:10px;border-radius:12px;border:3px solid #1a1a1a;margin-bottom:6px;transition:background .15s}
+.sgbar.loud{background:#3ccf6b;color:#0b2a14}.sgbar.warn{background:#ffcf4a;color:#2a1d00;animation:sgblink .35s infinite}.sgbar.quiet{background:#ff4d4d;color:#fff}
+@keyframes sgblink{50%{filter:brightness(1.4);transform:scale(1.03)}}
+.santa.stir img{animation:sgshake .18s infinite}@keyframes sgshake{25%{transform:rotate(-2deg) translateX(-3px)}75%{transform:rotate(2deg) translateX(3px)}}
+.santa.light img{filter:saturate(.7) brightness(.85)}.santa.light .z{display:none}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
@@ -1390,7 +1395,7 @@ function renderNY(){const el=$('nyC');if(!el)return;if(!NY){el.hidden=true;nySno
 // 12-21 «Пока храпит»: держи палец, пока Дед храпит — тащишь бабло; затих — отпусти, иначе проснётся
 async function santaHit(){if(busy)return;const m=live();if(!m||m.energy<1){noEnergy();return;}
   const st=await act('santa_start');if(!st||!st.sg)return;const G=st.sg,P=G.pat,L=G.len*1000;
-  $('overBox').innerHTML=`<h3>🎅 Пока храпит — тащи!</h3><div class="sgs" id="sgS">${santaHTML()}<div class="sgbub" id="sgB">ХРРР…</div></div>
+  $('overBox').innerHTML=`<h3>🎅 Пока храпит — тащи!</h3><div class="sgbar loud" id="sgBar">🟢 ХРАПИТ — ТАЩИ!</div><div class="sgs" id="sgS">${santaHTML()}<div class="sgbub" id="sgB">ХРРР…</div></div>
    <div class="row"><span>🪙 <b id="sgC">0</b></span><span class="md" id="sgT">${G.len} с</span></div><div class="nybar"><i id="sgP" style="width:0%"></i></div>
    <div class="md">Держи палец, пока он <b>храпит</b>. Заворочался — <b>отпускай</b>! Тронешь в тишине — проснётся и всё отберёт</div>
    <button class="btn coin sgh" id="sgH">🤲 ДЕРЖИ — ТАЩИ</button>`;$('over').hidden=false;
@@ -1400,7 +1405,8 @@ async function santaHit(){if(busy)return;const m=live();if(!m||m.energy<1){noEne
   const rel=e=>{if(e)e.preventDefault();if(down===null)return;holds.push([Math.round(down),Math.round(performance.now()-t0)]);down=null;H.classList.remove('on');};
   H.addEventListener('pointerdown',press);['pointerup','pointercancel','pointerleave'].forEach(ev=>H.addEventListener(ev,rel));
   let prev=0;const tick=()=>{if(ended)return;const now=performance.now()-t0,k=ph(now);
-    if(k!==lastK){lastK=k;if(k==='quiet')qStart=now;const B=$('sgB'),S=$('santaBox');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'😶 …';B.className='sgbub '+k;}if(S)S.classList.toggle('awake',k==='quiet');if(k==='warn')haptic('medium');}
+    if(k!==lastK){lastK=k;if(k==='quiet')qStart=now;const B=$('sgB'),S=$('santaBox');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'😶 …';B.className='sgbub '+k;}if(S){S.classList.toggle('stir',k==='warn');S.classList.toggle('light',k==='quiet');}if(k==='warn')haptic('medium');
+      const BR=$('sgBar');if(BR){BR.className='sgbar '+k;BR.textContent=k==='loud'?'🟢 ХРАПИТ — ТАЩИ!':k==='warn'?'🟡 ВОРОЧАЕТСЯ — ОТПУСКАЙ!':'🔴 ЧУТКО СПИТ — НЕ ТРОГАЙ!';}}
     if(down!==null){const dt=(now-prev)/1000;if(k==='loud')coins+=dt*G.rate;else if(k==='warn')coins+=dt*G.rate*0.5;else if(now-Math.max(down,qStart)>250){dead=true;rel();}}
     prev=now;$('sgC').textContent=fmt(Math.min(G.pool,coins));$('sgT').textContent=Math.max(0,Math.ceil((L-now)/1000))+' с';$('sgP').style.width=Math.min(100,now/L*100)+'%';
     if(dead||now>=L){finish();return;}requestAnimationFrame(tick);};
