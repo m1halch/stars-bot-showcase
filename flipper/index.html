@@ -167,6 +167,10 @@ body:not([data-tab="top"]):not([data-tab="raid"]) #warb:not(.live){display:none!
 .santa.stir .s1,.santa.light .s1,.santa.awake .s1{opacity:0}.santa.stir .s2,.santa.light .s2{opacity:1}.santa.awake .s3{opacity:1;animation:wake .7s ease-in-out 3!important}
 .santa.stir .s2{animation:sgshake .18s infinite!important}@keyframes sgshake{25%{transform:rotate(-2deg) translateX(-3px)}75%{transform:rotate(2deg) translateX(3px)}}
 .santa.stir .z,.santa.light .z,.santa.awake .z{display:none}
+.santa .seye{position:absolute;left:22%;top:-6%;font:800 30px var(--f-disp);font-style:normal;color:#ff3b3b;-webkit-text-stroke:1.5px #1a1a1a;text-shadow:0 0 12px rgba(255,60,60,.8);opacity:0;pointer-events:none;transition:opacity .1s}
+.santa.light .seye{opacity:1;animation:sgeye .5s ease-in-out infinite}.santa.stir .seye{opacity:.55;font-size:22px}
+@keyframes sgeye{50%{transform:scale(1.25)}}
+.santa.light .s2{transform:translateY(-6px) scale(1.04);filter:drop-shadow(0 0 14px rgba(255,60,60,.7))}
 .sgs .santa .s1{animation:snore 1.6s ease-in-out infinite}.sgs .santa .z{animation-duration:1.6s}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
@@ -1290,7 +1294,7 @@ function warInfo(){if(!WAR)return;const left=Math.max(0,WAR.left-(Date.now()-WAR
   <button class="btn sec" id="wOk">Закрыть</button>`;$('over').hidden=false;$('wOk').onclick=()=>{$('over').hidden=true;};
   document.querySelectorAll('#overBox [data-wf]').forEach(b=>b.onclick=()=>{$('over').hidden=true;spy(+b.dataset.wf);});}
 function shakeEl(el){if(!el)return;el.classList.remove('anim-hit');void el.offsetWidth;el.classList.add('anim-hit');setTimeout(()=>el.classList.remove('anim-hit'),600);}
-function santaHTML(){return '<div class="santa" id="santaBox"><img class="s1" src="img/drunksanta.webp" alt="Бухой Дед Мороз"><img class="s2" src="img/santa_stir.webp" alt=""><img class="s3" src="img/santa_angry.webp" alt=""><b class="z">Z</b><b class="z">z</b><b class="z">Z</b></div>';}   // 12-21: спит / ворочается / проснулся злой (арт владельца)
+function santaHTML(){return '<div class="santa" id="santaBox"><img class="s1" src="img/drunksanta.webp" alt="Бухой Дед Мороз"><img class="s2" src="img/santa_stir.webp" alt=""><img class="s3" src="img/santa_angry.webp" alt=""><i class="seye">👁 !!!</i><b class="z">Z</b><b class="z">z</b><b class="z">Z</b></div>';}   // 12-21: спит / ворочается / проснулся злой (арт владельца)
 function renderMas(){const el=$('masb');if(!MAS){el.hidden=true;return;}const dt=(Date.now()-MAS_AT)/1000;
   if(MAS.active&&MAS.left-dt>0){el.hidden=false;el.className='masb on';
     el.innerHTML=`<b>🩸 ${MAS.rush?'КРОВАВЫЙ ФИНАЛ ×2':'ПИЗДИЛКА'}</b> · ${tfmt(MAS.left-dt)} · 🔫 ${MAS.ammo}${MAS.next_ammo?` (+1 через ${tfmt(Math.max(0,MAS.next_ammo-dt))})`:''} · ${MAS.pts} очк.${MAS.place?` · ты #${MAS.place}`:''}`;el.onclick=()=>masTop();}
