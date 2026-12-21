@@ -1419,14 +1419,15 @@ async function santaHit(){if(busy)return;
   H0.disabled=false;H0.textContent='🤲 ДЕРЖИ — ТАЩИ';BR0.className='sgbar loud';BR0.textContent='🟢 ХРАПИТ — ТАЩИ!';
   const t0=performance.now(),holds=[];let down=null,coins=0,dead=false,ended=false,lastK='',qStart=0;
   const ph=ms=>{const t=ms/1000;return (P.find(p=>t>=p[1]&&t<p[2])||['quiet'])[0];};
-  const H=$('sgH');const press=e=>{e.preventDefault();if(dead||ended||down!==null)return;down=performance.now()-t0;H.classList.add('on');haptic('light');};
+  const H=$('sgH');const press=e=>{e.preventDefault();if(dead||ended||down!==null)return;down=performance.now()-t0;H.classList.add('on');haptic('light');
+    if(lastK==='quiet'&&down-qStart>250){dead=true;rel();finish();}};
   const rel=e=>{if(e)e.preventDefault();if(down===null)return;holds.push([Math.round(down),Math.round(performance.now()-t0)]);down=null;H.classList.remove('on');};
   H.addEventListener('pointerdown',press);['pointerup','pointercancel','pointerleave'].forEach(ev=>H.addEventListener(ev,rel));
   let prev=0;const tick=()=>{if(ended)return;const now=performance.now()-t0,k=ph(now);
     if(k!==lastK){lastK=k;if(k==='quiet'){qStart=now;buzz('warning');setTimeout(()=>buzz('heavy'),120);$('overBox').classList.add('sgalarm');}else $('overBox').classList.remove('sgalarm');const B=$('sgB'),S=$('overBox').querySelector('.santa');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'👁 …';B.className='sgbub '+k;}if(S){S.classList.toggle('stir',k==='warn');S.classList.toggle('light',k==='quiet');}if(k==='warn')buzz('heavy');
       const BR=$('sgBar');if(BR){BR.className='sgbar '+k;BR.textContent=k==='loud'?'🟢 ХРАПИТ — ТАЩИ!':k==='warn'?'🟡 ВОРОЧАЕТСЯ — ОТПУСКАЙ!':'👁 СМОТРИТ — НЕ ТРОГАЙ!';}}
     if(down!==null&&k==='quiet'&&now-(window._sgLastBuzz||0)>90){window._sgLastBuzz=now;buzz('rigid');}   /* держишь палец, когда смотрит — трясёт как бешеный */
-    if(down!==null){const dt=(now-prev)/1000;if(k==='loud')coins+=dt*G.rate;else if(k==='warn')coins+=dt*G.rate*0.5;else if(now-Math.max(down,qStart)>250){dead=true;rel();}}
+    if(down!==null){const dt=(now-prev)/1000;if(k==='loud')coins+=dt*G.rate;else if(k==='warn')coins+=dt*G.rate*0.5;else if(now-qStart>250){dead=true;rel();}}   /* 12-21 (Авалаку): как на сервере — любое касание после 0.25 с «смотрит» = спалился, сразу */
     prev=now;$('sgC').textContent=fmt(Math.min(G.pool,coins));$('sgT').textContent=Math.max(0,Math.ceil((L-now)/1000))+' с';$('sgP').style.width=Math.min(100,now/L*100)+'%';
     if(dead||now>=L){finish();return;}requestAnimationFrame(tick);};
   async function finish(){if(ended)return;ended=true;rel();$('overBox').classList.remove('sgalarm');H.disabled=true;if(dead){const S=$('overBox').querySelector('.santa');if(S){S.classList.remove('stir','light');S.classList.add('awake');}haptic('error');sfx('alarm');}
