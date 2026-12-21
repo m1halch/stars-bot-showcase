@@ -175,6 +175,9 @@ body:not([data-tab="top"]):not([data-tab="raid"]) #warb:not(.live){display:none!
 .nyquick{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 6px;padding:8px 12px;border:3px solid #1a1a1a;border-radius:14px;background:linear-gradient(90deg,#c9372c,#e2574a);color:#fff;box-shadow:var(--sh);cursor:pointer;text-align:left;font-family:var(--f-body)}
 .nyquick img{width:58px;height:50px;object-fit:contain;flex:none}.nyquick b{display:block;font-size:17px}.nyquick small{font-size:13px;opacity:.9}.nyquick:disabled{filter:grayscale(.5) brightness(.8)}
 .nyquick:not(:disabled){animation:hubp 1.6s ease-in-out infinite}
+.sgalarm{animation:sgal .45s ease-in-out infinite;box-shadow:0 0 0 4px #ff3b3b,0 0 40px rgba(255,40,40,.55)!important}
+@keyframes sgal{50%{box-shadow:0 0 0 6px #ff3b3b,0 0 70px rgba(255,40,40,.85)}}
+.sgalarm .btn.sgh{background:#ff4d4d!important;color:#fff!important}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
@@ -917,6 +920,7 @@ function sfx(k){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webki
   else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.14,'square',.06,i*.08));}
   else if(k==='pop'){tone(400,.08,'sine',.12,0,900);}
 }catch(e){}}
+function buzz(k){try{TG&&TG.HapticFeedback&&(k==='heavy'||k==='rigid'?TG.HapticFeedback.impactOccurred(k):TG.HapticFeedback.notificationOccurred(k));}catch(e){}}   /* 12-21: вибрация без звука */
 function haptic(k){try{TG&&TG.HapticFeedback&&(k==='light'?TG.HapticFeedback.impactOccurred('medium'):TG.HapticFeedback.notificationOccurred(k));}catch(e){}
   sfx(k==='light'?'click':k==='success'?'coin':k==='error'?'fail':'click');}
 async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({init:TG.initData},body||{}))});const j=await r.json();if(j&&j.error==='sub')subGate(j.channel);return j;}
@@ -1419,12 +1423,13 @@ async function santaHit(){if(busy)return;
   const rel=e=>{if(e)e.preventDefault();if(down===null)return;holds.push([Math.round(down),Math.round(performance.now()-t0)]);down=null;H.classList.remove('on');};
   H.addEventListener('pointerdown',press);['pointerup','pointercancel','pointerleave'].forEach(ev=>H.addEventListener(ev,rel));
   let prev=0;const tick=()=>{if(ended)return;const now=performance.now()-t0,k=ph(now);
-    if(k!==lastK){lastK=k;if(k==='quiet')qStart=now;const B=$('sgB'),S=$('overBox').querySelector('.santa');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'👁 …';B.className='sgbub '+k;}if(S){S.classList.toggle('stir',k==='warn');S.classList.toggle('light',k==='quiet');}if(k==='warn')haptic('medium');
+    if(k!==lastK){lastK=k;if(k==='quiet'){qStart=now;buzz('warning');setTimeout(()=>buzz('heavy'),120);$('overBox').classList.add('sgalarm');}else $('overBox').classList.remove('sgalarm');const B=$('sgB'),S=$('overBox').querySelector('.santa');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'👁 …';B.className='sgbub '+k;}if(S){S.classList.toggle('stir',k==='warn');S.classList.toggle('light',k==='quiet');}if(k==='warn')buzz('heavy');
       const BR=$('sgBar');if(BR){BR.className='sgbar '+k;BR.textContent=k==='loud'?'🟢 ХРАПИТ — ТАЩИ!':k==='warn'?'🟡 ВОРОЧАЕТСЯ — ОТПУСКАЙ!':'👁 СМОТРИТ — НЕ ТРОГАЙ!';}}
+    if(down!==null&&k==='quiet'&&now-(window._sgLastBuzz||0)>90){window._sgLastBuzz=now;buzz('rigid');}   /* держишь палец, когда смотрит — трясёт как бешеный */
     if(down!==null){const dt=(now-prev)/1000;if(k==='loud')coins+=dt*G.rate;else if(k==='warn')coins+=dt*G.rate*0.5;else if(now-Math.max(down,qStart)>250){dead=true;rel();}}
     prev=now;$('sgC').textContent=fmt(Math.min(G.pool,coins));$('sgT').textContent=Math.max(0,Math.ceil((L-now)/1000))+' с';$('sgP').style.width=Math.min(100,now/L*100)+'%';
     if(dead||now>=L){finish();return;}requestAnimationFrame(tick);};
-  async function finish(){if(ended)return;ended=true;rel();H.disabled=true;if(dead){const S=$('overBox').querySelector('.santa');if(S){S.classList.remove('stir','light');S.classList.add('awake');}haptic('error');sfx('alarm');}
+  async function finish(){if(ended)return;ended=true;rel();$('overBox').classList.remove('sgalarm');H.disabled=true;if(dead){const S=$('overBox').querySelector('.santa');if(S){S.classList.remove('stir','light');S.classList.add('awake');}haptic('error');sfx('alarm');}
     const wait=dead?Math.max(0,L-(performance.now()-t0)):0;if(dead)$('overBox').querySelector('h3').textContent='😱 Проснулся!';
     await new Promise(r=>setTimeout(r,dead?600:300));
     const [j]=await Promise.all([act('santa_done',{holds}),new Promise(r=>setTimeout(r,Math.min(wait,0)))]);
