@@ -1400,7 +1400,7 @@ async function santaHit(){if(busy)return;const m=live();if(!m||m.energy<1){noEne
   const st=await act('santa_start');if(!st||!st.sg)return;const G=st.sg,P=G.pat,L=G.len*1000;
   $('overBox').innerHTML=`<h3>🎅 Пока храпит — тащи!</h3><div class="sgbar loud" id="sgBar">🟢 ХРАПИТ — ТАЩИ!</div><div class="sgs" id="sgS">${santaHTML()}<div class="sgbub" id="sgB">ХРРР…</div></div>
    <div class="row"><span>🪙 <b id="sgC">0</b></span><span class="md" id="sgT">${G.len} с</span></div><div class="nybar"><i id="sgP" style="width:0%"></i></div>
-   <div class="md">Держи палец, пока он <b>храпит</b>. Заворочался — <b>отпускай</b>! Тронешь в тишине — проснётся и всё отберёт</div>
+   <div class="md">Держи палец, пока он <b>храпит</b>. Заворочался — <b>отпускай</b>! Тронешь, когда он <b>смотрит</b> одним глазом — проснётся и всё отберёт</div>
    <button class="btn coin sgh" id="sgH">🤲 ДЕРЖИ — ТАЩИ</button>`;$('over').hidden=false;
   const t0=performance.now(),holds=[];let down=null,coins=0,dead=false,ended=false,lastK='',qStart=0;
   const ph=ms=>{const t=ms/1000;return (P.find(p=>t>=p[1]&&t<p[2])||['quiet'])[0];};
@@ -1408,8 +1408,8 @@ async function santaHit(){if(busy)return;const m=live();if(!m||m.energy<1){noEne
   const rel=e=>{if(e)e.preventDefault();if(down===null)return;holds.push([Math.round(down),Math.round(performance.now()-t0)]);down=null;H.classList.remove('on');};
   H.addEventListener('pointerdown',press);['pointerup','pointercancel','pointerleave'].forEach(ev=>H.addEventListener(ev,rel));
   let prev=0;const tick=()=>{if(ended)return;const now=performance.now()-t0,k=ph(now);
-    if(k!==lastK){lastK=k;if(k==='quiet')qStart=now;const B=$('sgB'),S=$('santaBox');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'😶 …';B.className='sgbub '+k;}if(S){S.classList.toggle('stir',k==='warn');S.classList.toggle('light',k==='quiet');}if(k==='warn')haptic('medium');
-      const BR=$('sgBar');if(BR){BR.className='sgbar '+k;BR.textContent=k==='loud'?'🟢 ХРАПИТ — ТАЩИ!':k==='warn'?'🟡 ВОРОЧАЕТСЯ — ОТПУСКАЙ!':'🔴 ЧУТКО СПИТ — НЕ ТРОГАЙ!';}}
+    if(k!==lastK){lastK=k;if(k==='quiet')qStart=now;const B=$('sgB'),S=$('santaBox');if(B){B.textContent=k==='loud'?'ХРРР… ХРРР…':k==='warn'?'…м-м… *ворочается*':'👁 …';B.className='sgbub '+k;}if(S){S.classList.toggle('stir',k==='warn');S.classList.toggle('light',k==='quiet');}if(k==='warn')haptic('medium');
+      const BR=$('sgBar');if(BR){BR.className='sgbar '+k;BR.textContent=k==='loud'?'🟢 ХРАПИТ — ТАЩИ!':k==='warn'?'🟡 ВОРОЧАЕТСЯ — ОТПУСКАЙ!':'👁 СМОТРИТ — НЕ ТРОГАЙ!';}}
     if(down!==null){const dt=(now-prev)/1000;if(k==='loud')coins+=dt*G.rate;else if(k==='warn')coins+=dt*G.rate*0.5;else if(now-Math.max(down,qStart)>250){dead=true;rel();}}
     prev=now;$('sgC').textContent=fmt(Math.min(G.pool,coins));$('sgT').textContent=Math.max(0,Math.ceil((L-now)/1000))+' с';$('sgP').style.width=Math.min(100,now/L*100)+'%';
     if(dead||now>=L){finish();return;}requestAnimationFrame(tick);};
