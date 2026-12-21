@@ -172,6 +172,9 @@ body:not([data-tab="top"]):not([data-tab="raid"]) #warb:not(.live){display:none!
 @keyframes sgeye{50%{transform:scale(1.25)}}
 .santa.light .s2{transform:translateY(-6px) scale(1.04);filter:drop-shadow(0 0 14px rgba(255,60,60,.7))}
 .sgs .santa .s1{animation:snore 1.6s ease-in-out infinite}.sgs .santa .z{animation-duration:1.6s}
+.nyquick{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 6px;padding:8px 12px;border:3px solid #1a1a1a;border-radius:14px;background:linear-gradient(90deg,#c9372c,#e2574a);color:#fff;box-shadow:var(--sh);cursor:pointer;text-align:left;font-family:var(--f-body)}
+.nyquick img{width:58px;height:50px;object-fit:contain;flex:none}.nyquick b{display:block;font-size:17px}.nyquick small{font-size:13px;opacity:.9}.nyquick:disabled{filter:grayscale(.5) brightness(.8)}
+.nyquick:not(:disabled){animation:hubp 1.6s ease-in-out infinite}
 .btn.hbtn{width:auto!important;flex:none;padding:6px 10px!important;font-size:14px!important;min-height:0!important}
 .list .pl{font:800 13px var(--f-num);width:26px;color:var(--dim)}
 .vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.vit .slot{min-width:0;overflow:hidden}.vit .slot .gi{max-width:90%;max-height:78%;display:flex;align-items:center;justify-content:center}.vit .slot .gi img,.vit .slot .gi svg{max-width:100%;max-height:100%;object-fit:contain}.vit .slot small{font-size:10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}.over .box{overflow-x:hidden;box-sizing:border-box}
@@ -627,6 +630,7 @@ body.nocta .wrap{padding-bottom:100px!important}
         <div class="bar"><i id="stashBar"></i></div>
         <button class="btn coin" id="collect">Забрать выручку</button>
       </div>
+      <button class="nyquick" id="nyQuick" hidden></button>
       <div class="hub" id="hub"></div>
       <div class="hooks"><div class="hk bld" id="bldBox" hidden></div></div>
       <div id="hubStore" hidden>
@@ -1393,14 +1397,14 @@ function renderNY(){const el=$('nyC');if(!el)return;if(!NY){el.hidden=true;nySno
   ${santaHTML()}
   <div class="row"><span class="md">${NY.final?'🔥 ФИНАЛЬНЫЙ мешок':'Мешок'}</span><b class="num" style="color:var(--coin)">${fmt(NY.pool)} 🪙</b></div><div class="nybar"><i style="width:${pc}%"></i></div>
   <div class="md">Спит на лавке — пока храпит, тащи из мешка. Заворочался — отпускай, иначе проснётся 😅 Шанс утащить новогодний подарок. Новый мешок каждый вечер в ${NY.refill_h}:00</div>
-  <button class="btn coin" id="nyHit" ${NY.pool<1||cd>0?'disabled':''}>${NY.pool<1?'Мешок пуст — жди вечера':cd>0?'😴 Дед ворочается · '+Math.ceil(cd/60)+' мин':'🤲 Тащить из мешка · 1 ⚡'}</button>
+  <button class="btn coin" id="nyHit" ${NY.pool<1||cd>0?'disabled':''}>${NY.pool<1?'Мешок пуст — жди вечера':cd>0?'😴 Дед ворочается · '+Math.ceil(cd/60)+' мин':'🤲 Тащить из мешка · бесплатно'}</button>
   <div class="row" style="margin-top:4px"><h2 style="font-size:17px">🎄 Новогодний кейс</h2><span class="md">осталось <b style="color:var(--coin)">${NY.case_left}</b> из ${NY.case_total}</span></div>
   <div class="md">Только новогодние подарки — больше их не будет никогда. Каждый 10-й кейс — минимум эпик${NY.pity<10?` (тебе ещё ${NY.pity})`:''}</div>
   <div class="nyrow"><button class="btn sec" id="nyB1" ${NY.case_left<1?'disabled':''}>1 кейс · 25 ⭐</button><button class="btn coin" id="nyB5" ${NY.case_left<5?'disabled':''}>5 кейсов · 100 ⭐</button></div>
   ${NY.top.length?`<details class="why"><summary>🏆 Кто больше всех обнёс Деда</summary><ul class="list">${NY.top.map((x,i)=>`<li class="${x.me?'me':''}"><span class="pl">${['🥇','🥈','🥉'][i]||i+1}</span><span class="n">${x.name.replace(/[<>&]/g,'')}</span><b class="num" style="color:var(--coin)">${fmt(x.coins)}</b></li>`).join('')}</ul><div class="md">После Нового года топ-3 получат 💎, а первый — титул «🎅 Ограбил Деда Мороза»</div></details>`:''}`;
   $('nyHit').onclick=santaHit;$('nyB1').onclick=()=>nyBuy('nycase');$('nyB5').onclick=()=>nyBuy('nycase5');}
 // 12-21 «Пока храпит»: держи палец, пока Дед храпит — тащишь бабло; затих — отпусти, иначе проснётся
-async function santaHit(){if(busy)return;const m=live();if(!m||m.energy<1){noEnergy();return;}
+async function santaHit(){if(busy)return;
   const st=await act('santa_start');if(!st||!st.sg)return;const G=st.sg,P=G.pat,L=G.len*1000;
   $('overBox').innerHTML=`<h3>🎅 Пока храпит — тащи!</h3><div class="sgbar loud" id="sgBar">🟢 ХРАПИТ — ТАЩИ!</div><div class="sgs" id="sgS">${santaHTML()}<div class="sgbub" id="sgB">ХРРР…</div></div>
    <div class="row"><span>🪙 <b id="sgC">0</b></span><span class="md" id="sgT">${G.len} с</span></div><div class="nybar"><i id="sgP" style="width:0%"></i></div>
@@ -1491,7 +1495,9 @@ function hubBadge(id,m){const el=(Date.now()-syncedAt)/1000;
   if(id==='nyC')return NY&&NY.pool>0&&Math.max(0,NY.cd-(Date.now()-NY_AT)/1000)<=0?'!':'';
   if(id==='spC')return '−70%';
   if(id==='pass'){const b=$('pbadge');return b&&!b.hidden?b.textContent:'';}return '';}
-function renderHub(m){const h=$('hub');if(!h)return;const vis=HUB.filter(x=>x.id==='wheel'?m.wheel!=null:x.id==='casesC'||(x.id==='pass'&&unlocked(m,'pass'))||($(x.id)&&!$(x.id).hidden));
+function renderNyQuick(){const b=$('nyQuick');if(!b)return;if(!NY){b.hidden=true;return;}b.hidden=false;const cd=Math.max(0,NY.cd-(Date.now()-NY_AT)/1000);
+  b.disabled=NY.pool<1||cd>0;b.innerHTML=`<img src="img/drunksanta.webp" alt=""><span><b>${NY.pool<1?'Мешок пуст — новый в 18:00':cd>0?'Дед ворочается · '+Math.ceil(cd/60)+' мин':'🎅 Дед спит — тащи из мешка!'}</b><small>бесплатно · в мешке ${fmt(NY.pool)} 🪙</small></span>`;b.onclick=()=>santaHit();}
+function renderHub(m){try{renderNyQuick();}catch(e){}const h=$('hub');if(!h)return;const vis=HUB.filter(x=>x.id==='wheel'?m.wheel!=null:x.id==='casesC'||(x.id==='pass'&&unlocked(m,'pass'))||($(x.id)&&!$(x.id).hidden));
   const items=vis.map(x=>[x.id,x.e,x.t,hubBadge(x.id,m)]);const k=JSON.stringify(items);if(k===hubKey)return;hubKey=k;
   h.innerHTML=items.map(([id,e,t,b])=>`<button class="hubi${b&&b!=='−70%'&&!/\d:\d/.test(b)&&!/^\d+[чмс]/.test(b)?' hot':''}" data-hub="${id}"><span class="hue">${e}</span><small>${t}</small>${b?`<i class="${/^[!\d]+$/.test(b)?'hb':'ht'}">${b}</i>`:''}</button>`).join('');
   h.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>openHub(b.dataset.hub));}
