@@ -1,8 +1,20 @@
 {
-  "count": 809,
+  "count": 810,
   "avgRating": 4.81,
-  "clients": 61,
+  "clients": 60,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": "лучший бот по продаже тон и звёзд! \n\nвсе идеально, быстро и надежно, автовыдача летает \n\nединственный минус это быстро заканчивается, помимо этого все идеально, спасибо!!!",
+      "date": "21.12",
+      "name": "@ma***ts",
+      "bought": {
+        "ton": 10.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1187,18 +1199,6 @@
       "bought": {
         "ton": 0,
         "stars": 80,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "15.12",
-      "name": "@X***",
-      "bought": {
-        "ton": 13.5,
-        "stars": 0,
         "premium": 0,
         "gifts": 0
       }
