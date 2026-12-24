@@ -1640,7 +1640,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
     <div class="card card-hero">
       <label>К оплате</label>
       <div class="result-value" id="starsTotal">0.00 грн</div>
-      <div class="rate-line" id="starsRateLine">1 <svg class="unit-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92L12 2.8z"/></svg> = 0.74 грн</div>
+      <div class="notice" id="starsDelay" hidden style="margin:8px 0"></div><div class="rate-line" id="starsRateLine">1 <svg class="unit-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.83 5.73 6.32.92-4.57 4.46 1.08 6.3L12 17.24l-5.66 2.97 1.08-6.3L2.85 9.45l6.32-.92L12 2.8z"/></svg> = 0.74 грн</div>
     </div>
 
     <div class="card card-input">
@@ -3371,6 +3371,7 @@ body[data-app="stars"] .rc-spark, body[data-app="stars"] .rc-change, body[data-a
       if (d && d.max) starsMax = d.max;
       starsEnabled = !!(d && d.enabled);
       starsPausedFragment = !!(d && d.reason === 'fragment');
+      const dn = document.getElementById('starsDelay'); if (dn) { dn.textContent = (d && d.delay_note) ? '⏳ ' + d.delay_note : ''; dn.hidden = !(d && d.delay_note); }
     } catch (e) {
       console.error('stars info failed', e);
       starsEnabled = false;
