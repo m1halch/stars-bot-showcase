@@ -954,7 +954,7 @@ function render(){const m=live();if(!m)return;try{renderWar();}catch(e){}try{ren
   $('gl').textContent=m.guard;$('upGuardC').innerHTML=`${fmt(m.guard_cost)} 🪙<br>врагам −7% к шансу`;$('upGuard').disabled=m.bank<m.guard_cost||m.guard>=(m.guard_cap||99);if(m.guard>=(m.guard_cap||99))$('upGuardC').innerHTML=`🔒 охрана не выше лавки<br>качни лавку до ${m.guard+1} ур.`;
   const e=Math.floor(m.energy);$('en').innerHTML=Array.from({length:m.e_max},(_,i)=>`<i class="${i<e?'on':''}"></i>`).join('');
   const nextE=e<m.e_max?Math.ceil((1-(m.energy-e))*m.e_regen):0;
-  $('raidSub').textContent=masOn()?`🩸 ПИЗДИЛКА · патроны ${MAS.ammo}/${MAS.ammo_max} · энергия не нужна`:e>0?`Выбрать, кого грабить · ⚡ ${e}/${m.e_max}`:`Нет энергии · +1 ⚡ через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}${(m.gem_left||{}).energy>0?' · жми — заправим 💎':''}`;
+  $('raidSub').textContent=masOn()?(MAS.ammo>0?`🩸 ПИЗДИЛКА · патроны ${MAS.ammo}/${MAS.ammo_max} · энергия не нужна`:`🔫 Патроны кончились${MAS.next_ammo?' · новый через '+tfmt(Math.max(0,MAS.next_ammo-(Date.now()-MAS_AT)/1000)):''}`):e>0?`Выбрать, кого грабить · ⚡ ${e}/${m.e_max}`:`Нет энергии · +1 ⚡ через ${Math.floor(nextE/60)}:${String(nextE%60).padStart(2,'0')}${(m.gem_left||{}).energy>0?' · жми — заправим 💎':''}`;
   $('raidBtn').disabled=(masOn()?MAS.ammo<1:(e<1&&!((m.gem_left||{}).energy>0)))||busy;$('raidBtn').classList.toggle('mas',masOn());
   $('shield').hidden=m.shield<=0;const sw=m.shield_why||(m.shield>1800?'night':'robbed');$('shield').textContent=sw==='king'?`👑 Ты король — щит не действует, тебя могут обнести`:sw==='night'?`🛡 Ночной щит: ещё ${Math.floor(m.shield/3600)} ч ${Math.ceil(m.shield%3600/60)} мин — тебя не грабят`:sw==='new'?`🛡 Ты под защитой новичка ещё ${Math.ceil(m.shield/60)} мин — тебя не грабят`:`🔒 Тебя только что обнесли — лавка закрыта ещё ${Math.ceil(m.shield/60)} мин`;}
 const RAR={c:'обычный',r:'редкий',e:'эпический',l:'легендарный',m:'мифический'},RCOL={c:'#a79fc4',r:'#4aa3ff',e:'#b98bff',l:'#ffcf4a',m:'#ff8a3d'};
@@ -1523,6 +1523,7 @@ function ctaPick(m){const unrev=HITS.find(h=>h.ok===1&&!h.rev&&!h.mate);
   if(m.rank&&m.rank.next&&m.rank.next.ready)return[`🎖 Получить звание «${m.rank.next.t}»`,'ты это заслужил, барыга',()=>doRankUp()];
   if(qr||(Q&&Q.list.every(x=>x.claimed)&&!Q.bonus))return['📋 Забери награду, ёпта','бабки сами себя не заберут',()=>{go('shop');openHub('qCard');}];
   if(m.stash>=Math.max(20,m.cap*.6))return[`💰 Забрать ${fmt(m.stash)} 🪙`,m.stash>=m.cap*.95?'касса забита — щас спиздят нахуй!':'пока не спиздили',()=>doCollect()];
+  if(masOn()&&!(MAS.ammo>0)){const w=MAS.next_ammo?Math.max(0,MAS.next_ammo-(Date.now()-MAS_AT)/1000):0;return['🔫 Патроны кончились',w?`новый через ${tfmt(w)} · пока забери кассу`:'новый вот-вот будет',()=>masInfo()];}
   if(unrev&&e>=1)return[`😡 Отпиздить ${unrev.name}`,'месть: шанс +15%, добыча ×1.5',()=>raid('revenge',unrev.id)];
   if(e>=m.e_max)return[`😈 Наехать · ⚡${e}/${m.e_max}`,'энергия полная — иди грабь лохов',()=>pickTarget()];
   if(m.daily_ready)return['🎁 Халява дня','забери, не тупи',()=>daily()];
@@ -1553,7 +1554,9 @@ function lockGame(L){return new Promise(done=>{
   // 12-15 Марло: палец и экран запаздывают ~0.1 с → попадание, если стрелка была в зелёном в последние 120 мс; m=6° — скруглённый край дуги
   const inArc=(a0,w,m,a)=>((a-a0+m+720)%360)<w+2*m;
   const end=(res)=>{over=true;cancelAnimationFrame(raf);res.taps=taps.slice();setTimeout(()=>done(res),450);};
-  $('pick').onpointerdown=e=>{e.preventDefault();if(over)return;let tau=Math.round(performance.now()-ts);if(tau<k*DT)tau=k*DT;step(tau);taps.push(tau);
+  try{$('pick').scrollIntoView({block:'nearest'});}catch(_){}
+  const pickVis=()=>{const r=$('pick').getBoundingClientRect();return r.top>=0&&r.bottom<=(window.innerHeight||document.documentElement.clientHeight)+1;};   /* 12-24 Авалаку: тап по кнопке во время прокрутки к ней засчитывался как промах */
+  $('pick').onpointerdown=e=>{e.preventDefault();if(over)return;if(e.currentTarget&&e.currentTarget.id==='pick'&&!pickVis()){try{$('pick').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(_){}return;}let tau=Math.round(performance.now()-ts);if(tau<k*DT)tau=k*DT;step(tau);taps.push(tau);
     const green=inArc(g0,W,6,ang)||HIST.some(h=>tau-h[0]<=120&&inArc(h[2],W,6,h[1]));
     if(L.trap&&inArc(t0,40,0,ang)&&!green){haptic('error');$('lock').classList.add('bad');end({hits,trap_hit:true});return;}
     if(green){hits++;HIST.length=0;haptic('success');sfx('lock');$('pins').children[hits-1].classList.add('on');$('lock').classList.remove('pop');void $('lock').offsetWidth;$('lock').classList.add('pop');
