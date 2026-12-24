@@ -1,8 +1,44 @@
 {
-  "count": 888,
+  "count": 891,
   "avgRating": 4.81,
   "clients": 57,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "24.12",
+      "name": "@sn***hh",
+      "bought": {
+        "ton": 0,
+        "stars": 99,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": "Чому не можна закинути зірки?",
+      "date": "24.12",
+      "name": "@Fo***ER",
+      "bought": {
+        "ton": 0,
+        "stars": 539,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "24.12",
+      "name": "@Fo***ER",
+      "bought": {
+        "ton": 0,
+        "stars": 179,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "Все супер",
@@ -1163,42 +1199,6 @@
       "bought": {
         "ton": 5.0,
         "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "20.12",
-      "name": "@ma***ts",
-      "bought": {
-        "ton": 2.5,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "20.12",
-      "name": "@ma***ts",
-      "bought": {
-        "ton": 17.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "19.12",
-      "name": "@br***nf",
-      "bought": {
-        "ton": 0,
-        "stars": 93,
         "premium": 0,
         "gifts": 0
       }
