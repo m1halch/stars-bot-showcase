@@ -611,7 +611,7 @@ body.nocta .wrap{padding-bottom:100px!important}
 </style>
 
 <div class="wrap">
-  <div class="top"><h1>БАРЫ<span>ГИ</span><b class="beta" id="betaTag">БЕТА</b></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="liteBtn" title="Лёгкий режим">🐢</button><button class="shopbtn" id="musBtn">🎵</button><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn gemb" id="shopBtn">💎 <span id="gemN">0</span><b class="gplus">+</b></button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
+  <div class="top"><h1>БАРЫ<span>ГИ</span><b class="beta" id="betaTag">БЕТА</b></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="musBtn">🎵</button><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn gemb" id="shopBtn">💎 <span id="gemN">0</span><b class="gplus">+</b></button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
 
   <div id="notg" class="notg" hidden><b>Открой игру через бота</b><p class="md">Барыги — игра с друзьями: открой @barygi_game_bot в Telegram и нажми «Играть».</p></div>
 
@@ -726,6 +726,7 @@ body.nocta .wrap{padding-bottom:100px!important}
           <div id="mkList" style="display:flex;flex-direction:column;gap:8px"></div></div>
       </div>
 </section>
+  <div style="text-align:center;margin:22px 0 4px"><button class="btn sec" id="liteBtn" style="width:auto;display:inline-block;padding:8px 16px;font-size:14px">🐢 Лёгкий режим</button></div>
   </div>
 </div>
 <button class="cta" id="cta" hidden><b id="ctaT"></b><small id="ctaS"></small></button>
@@ -1195,11 +1196,11 @@ const Player={cur:null,gain:null,idx:-1,timer:null,started:false,
   next(){const c=this.ctx(),old=this.cur;if(!old)return;this.gain.gain.setTargetAtTime(0.0001,c.currentTime,0.8);setTimeout(()=>{old.stop();this.cur=null;this.play();},2600);},
   stop(){clearTimeout(this.timer);if(this.cur){const c=this.ctx(),old=this.cur;this.gain.gain.setTargetAtTime(0.0001,c.currentTime,0.3);setTimeout(()=>old.stop(),900);this.cur=null;}}};
 let LITE=false;try{LITE=localStorage.getItem('bg_lite')==='1';}catch(e){}
-function liteUI(init){document.body.classList.toggle('lite',LITE);$('liteBtn').classList.toggle('off',!LITE);if(init)return;try{if(LITE)nySnow(false);else renderNY();}catch(e){}}
+function liteUI(init){document.body.classList.toggle('lite',LITE);$('liteBtn').textContent=LITE?'🐢 Лёгкий режим: ВКЛ (нажми — вернуть красоту)':'🐢 Лагает? Лёгкий режим';if(init)return;try{if(LITE)nySnow(false);else renderNY();}catch(e){}}
 function setLite(v,why){LITE=v;try{localStorage.setItem('bg_lite',v?'1':'0');}catch(e){}liteUI();toast(v?(why||'🐢 Лёгкий режим: без снега и анимаций — меньше лагов'):'✨ Красивый режим включён');}
 $('liteBtn').onclick=()=>setLite(!LITE);liteUI(true);
 /* авто: если телефон не тянет (<40 кадров/с), включаем лёгкий режим один раз сами */
-function liteProbe(){try{if(LITE||localStorage.getItem('bg_lite')!==null)return;}catch(e){return;}let n=0;const t0=performance.now();const f=()=>{n++;const dt=performance.now()-t0;if(dt<3000){requestAnimationFrame(f);return;}const fps=n*1000/dt;if(fps<40&&!document.hidden)setLite(true,'🐢 Телефон подтормаживает — включил лёгкий режим. Вернуть красоту — кнопка 🐢 сверху');};requestAnimationFrame(f);}
+function liteProbe(){try{if(LITE||localStorage.getItem('bg_lite')!==null)return;}catch(e){return;}let n=0;const t0=performance.now();const f=()=>{n++;const dt=performance.now()-t0;if(dt<3000){requestAnimationFrame(f);return;}const fps=n*1000/dt;if(fps<40&&!document.hidden)setLite(true,'🐢 Телефон подтормаживает — включил лёгкий режим. Вернуть красоту — кнопка 🐢 внизу страницы');};requestAnimationFrame(f);}
 function musUI(){$('musBtn').textContent=MUS?'🎵':'🔕';$('musBtn').classList.toggle('off',!MUS);}
 musUI();
 $('musBtn').onclick=()=>{MUS=!MUS;try{localStorage.setItem('bg_mus',MUS?'1':'0');}catch(e){}musUI();if(MUS){Player.play();toast('🎵 Музыка района включена');}else{Player.stop();toast('🔕 Музыка выключена');}};
