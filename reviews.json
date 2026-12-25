@@ -1,8 +1,44 @@
 {
-  "count": 915,
-  "avgRating": 4.82,
+  "count": 919,
+  "avgRating": 4.81,
   "clients": 59,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "25.12",
+      "name": "@ma***ts",
+      "bought": {
+        "ton": 25.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "25.12",
+      "name": "@da***54",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "25.12",
+      "name": "@ma***ts",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1163,42 +1199,6 @@
       "bought": {
         "ton": 0,
         "stars": 270,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "21.12",
-      "name": "@zi***34",
-      "bought": {
-        "ton": 0,
-        "stars": 150,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "лучший бот по продаже тон и звёзд! \n\nвсе идеально, быстро и надежно, автовыдача летает \n\nединственный минус это быстро заканчивается, помимо этого все идеально, спасибо!!!",
-      "date": "21.12",
-      "name": "@ma***ts",
-      "bought": {
-        "ton": 10.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "20.12",
-      "name": "@lo***re",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
         "premium": 0,
         "gifts": 0
       }
