@@ -63,6 +63,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .snow i{position:absolute;top:-10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff 45%,rgba(255,255,255,0) 72%);animation:snowf linear infinite;will-change:transform}
 @keyframes snowf{0%{transform:translate(0,0)}50%{transform:translate(var(--dx,20px),52vh)}100%{transform:translate(0,105vh)}}
 @media (prefers-reduced-motion:reduce){.snow{display:none}}
+/* 12-25 Артём (Poco лагает): лёгкий режим — без снега, анимаций, переходов и размытия */
+body.lite .snow{display:none!important}
+body.lite *,body.lite *::before,body.lite *::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* бухой Дед: храпит на лавке, над ним Z-z-z; .awake — проснулся и трясётся */
 .santa{position:relative;width:min(300px,86%);margin:4px auto}
 .santa img{width:100%;display:block;transform-origin:45% 90%;animation:snore 3.2s ease-in-out infinite}
@@ -608,7 +611,7 @@ body.nocta .wrap{padding-bottom:100px!important}
 </style>
 
 <div class="wrap">
-  <div class="top"><h1>БАРЫ<span>ГИ</span><b class="beta" id="betaTag">БЕТА</b></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="musBtn">🎵</button><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn gemb" id="shopBtn">💎 <span id="gemN">0</span><b class="gplus">+</b></button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
+  <div class="top"><h1>БАРЫ<span>ГИ</span><b class="beta" id="betaTag">БЕТА</b></h1><div style="display:flex;gap:8px;align-items:center"><button class="shopbtn" id="liteBtn" title="Лёгкий режим">🐢</button><button class="shopbtn" id="musBtn">🎵</button><button class="shopbtn" id="muteBtn">🔊</button><button class="shopbtn gemb" id="shopBtn">💎 <span id="gemN">0</span><b class="gplus">+</b></button><div class="pill"><span class="coins" id="coins">— 🪙</span></div></div></div>
 
   <div id="notg" class="notg" hidden><b>Открой игру через бота</b><p class="md">Барыги — игра с друзьями: открой @barygi_game_bot в Telegram и нажми «Играть».</p></div>
 
@@ -1191,6 +1194,12 @@ const Player={cur:null,gain:null,idx:-1,timer:null,started:false,
     clearTimeout(this.timer);this.timer=setTimeout(()=>this.next(),this.cur.barSec*32*1000);}catch(e){}},
   next(){const c=this.ctx(),old=this.cur;if(!old)return;this.gain.gain.setTargetAtTime(0.0001,c.currentTime,0.8);setTimeout(()=>{old.stop();this.cur=null;this.play();},2600);},
   stop(){clearTimeout(this.timer);if(this.cur){const c=this.ctx(),old=this.cur;this.gain.gain.setTargetAtTime(0.0001,c.currentTime,0.3);setTimeout(()=>old.stop(),900);this.cur=null;}}};
+let LITE=false;try{LITE=localStorage.getItem('bg_lite')==='1';}catch(e){}
+function liteUI(init){document.body.classList.toggle('lite',LITE);$('liteBtn').classList.toggle('off',!LITE);if(init)return;try{if(LITE)nySnow(false);else renderNY();}catch(e){}}
+function setLite(v,why){LITE=v;try{localStorage.setItem('bg_lite',v?'1':'0');}catch(e){}liteUI();toast(v?(why||'🐢 Лёгкий режим: без снега и анимаций — меньше лагов'):'✨ Красивый режим включён');}
+$('liteBtn').onclick=()=>setLite(!LITE);liteUI(true);
+/* авто: если телефон не тянет (<40 кадров/с), включаем лёгкий режим один раз сами */
+function liteProbe(){try{if(LITE||localStorage.getItem('bg_lite')!==null)return;}catch(e){return;}let n=0;const t0=performance.now();const f=()=>{n++;const dt=performance.now()-t0;if(dt<3000){requestAnimationFrame(f);return;}const fps=n*1000/dt;if(fps<40&&!document.hidden)setLite(true,'🐢 Телефон подтормаживает — включил лёгкий режим. Вернуть красоту — кнопка 🐢 сверху');};requestAnimationFrame(f);}
 function musUI(){$('musBtn').textContent=MUS?'🎵':'🔕';$('musBtn').classList.toggle('off',!MUS);}
 musUI();
 $('musBtn').onclick=()=>{MUS=!MUS;try{localStorage.setItem('bg_mus',MUS?'1':'0');}catch(e){}musUI();if(MUS){Player.play();toast('🎵 Музыка района включена');}else{Player.stop();toast('🔕 Музыка выключена');}};
@@ -1392,7 +1401,7 @@ function renderStarter(){const el=$('starterC');if(!el)return;if(!STARTER){el.hi
   el.querySelectorAll('[data-stc]').forEach(b=>b.onclick=async()=>{const r=await act('starter_claim',{d:+b.dataset.stc});if(r&&r.starter_got){const g=r.starter_got;haptic('success');sfx('win');confetti();toast('🎁 '+[g.coins?'+'+fmt(g.coins)+' 🪙':'',g.gems?'+'+g.gems+' 💎':'',g.gift?g.gift.n:''].filter(Boolean).join(' · '));}});}
 // 12-19: Новый год — бухой Дед Мороз и эксклюзивный кейс
 let NY=null,NY_AT=0,nyKey='',nyShown=false;
-function nySnow(on){let el=document.querySelector('.snow');if(!on){if(el)el.remove();return;}if(el)return;el=document.createElement('div');el.className='snow';
+function nySnow(on){let el=document.querySelector('.snow');if(!on||LITE){if(el)el.remove();return;}if(el)return;el=document.createElement('div');el.className='snow';
   /* 12-21: мягкие полупрозрачные хлопья вместо ❄ */el.innerHTML=Array.from({length:30},()=>{const sz=2+Math.random()*4.5,far=sz<3.5;return `<i style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;opacity:${far?0.18+Math.random()*0.15:0.3+Math.random()*0.2};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(far?14:9)+Math.random()*8}s;animation-delay:-${Math.random()*20}s;${far?'filter:blur(.6px)':''}"></i>`;}).join('');document.body.appendChild(el);}
 function renderNY(){const el=$('nyC');if(!el)return;if(!NY){el.hidden=true;nySnow(false);return;}nySnow(true);
   const cd=Math.max(0,NY.cd-(Date.now()-NY_AT)/1000),k=JSON.stringify([NY.pool,NY.case_left,NY.top,cd>0,NY.pity]);if(k===nyKey)return;nyKey=k;el.hidden=false;
@@ -1823,7 +1832,7 @@ function renderRef(R){const c=$('refCard');if(!c||!R){if(c)c.hidden=true;return;
 $('invite').onclick=()=>{const myId=(TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||'';const u='https://t.me/share/url?url='+encodeURIComponent('https://t.me/barygi_game_bot?startapp=r'+myId)+'&text='+encodeURIComponent('Заходи в Барыги 😈 по моей ссылке — бонус на старт. Будем грабить лавки друг друга');try{TG.openTelegramLink(u);}catch(e){window.open(u);}};
 async function boot(){if(!TG){$('notg').hidden=false;$('coins').textContent='';return;}
   try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#1e1c22');TG.setBackgroundColor&&TG.setBackgroundColor('#1e1c22');}catch(e){}
-  $('game').hidden=false;$('tabs').hidden=false;$('cta').hidden=false;await firstLoad();loadTop();setInterval(render,1000);setInterval(()=>{if(ME&&shownBank!==null&&Math.abs(shownBank-ME.bank)>=1)render();},120);setInterval(refresh,20000);setInterval(loadTop,60000);
+  $('game').hidden=false;$('tabs').hidden=false;$('cta').hidden=false;await firstLoad();loadTop();setInterval(()=>{if(!document.hidden)render();},1000);setTimeout(liteProbe,4000);setInterval(()=>{if(ME&&shownBank!==null&&Math.abs(shownBank-ME.bank)>=1)render();},120);setInterval(refresh,20000);setInterval(loadTop,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();loadTop();}});}
 boot();
 
