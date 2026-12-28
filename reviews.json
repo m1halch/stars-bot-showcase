@@ -1,8 +1,20 @@
 {
-  "count": 944,
+  "count": 945,
   "avgRating": 4.82,
   "clients": 58,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": "Все четко , звезды залетели за 3 минуты❤️‍🔥",
+      "date": "28.12",
+      "name": "@Sk***18",
+      "bought": {
+        "ton": 0,
+        "stars": 200,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1186,18 +1198,6 @@
       "name": "@ma***ts",
       "bought": {
         "ton": 12.1,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "22.12",
-      "name": "@ma***ts",
-      "bought": {
-        "ton": 9.4,
         "stars": 0,
         "premium": 0,
         "gifts": 0
