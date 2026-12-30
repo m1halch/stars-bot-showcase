@@ -1717,7 +1717,7 @@ async function albumOf(uid,name){const j=await api('album',{uid});if(!j||!j.ok){
    <div class="algrid">${st.items.map(x=>`<div class="alit ${x.got?'got':''}">${giftSVG(x.k)}<small>${x.got?x.n:'???'}</small></div>`).join('')}</div></div>`).join('')}</div>
   <button class="btn sec" id="albX">Закрыть</button>`;$('over').hidden=false;$('albX').onclick=()=>{$('over').hidden=true;};}
 async function loadAlbum(){try{const j=await api('album');if(!j.ok)return;$('alN').textContent=`${j.have}/${j.total}`;
-  $('alList').innerHTML=j.sets.map(st=>`<div class="card alset r-${st.r}"><div class="row"><h2 style="color:${RCOL[st.r]}">${st.t}</h2><span class="md">${st.n}/${st.items.length}</span></div>
+  $('alList').innerHTML=j.sets.map(st=>`<div class="card alset r-${st.r}"><div class="row"><h2 style="color:${RCOL[st.r]||'#8fd0ff'}">${st.t}</h2><span class="md">${st.n}/${st.items.length}</span></div>
    <div class="algrid">${st.items.map(x=>`<div class="alit ${x.got?'got':''}">${giftSVG(x.k)}<small>${x.got?x.n:'???'}</small></div>`).join('')}</div>
    <div class="md">🎁 ${st.bonus} + ${fmt(st.coins)} 🪙 + ${st.gems} 💎</div>
    ${st.claimed?'<div class="md" style="color:var(--up)">✅ Бонус получен</div>':st.n>=st.items.length?`<button class="btn coin" data-alc="${st.r}">Забрать бонус набора</button>`:''}</div>`).join('');
