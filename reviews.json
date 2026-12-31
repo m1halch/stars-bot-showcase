@@ -1,8 +1,56 @@
 {
-  "count": 978,
+  "count": 982,
   "avgRating": 4.8,
-  "clients": 60,
+  "clients": 59,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": "С наступающим",
+      "date": "31.12",
+      "name": "@ch***zz",
+      "bought": {
+        "ton": 0,
+        "stars": 100,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "31.12",
+      "name": "@je***x0",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "31.12",
+      "name": "@zi***34",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "31.12",
+      "name": "@Sy***00",
+      "bought": {
+        "ton": 0,
+        "stars": 50,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1150,54 +1198,6 @@
       "name": "@Sk***18",
       "bought": {
         "ton": 2.6,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "24.12",
-      "name": "@St***th",
-      "bought": {
-        "ton": 22.4,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "24.12",
-      "name": "@ki***ov",
-      "bought": {
-        "ton": 1.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "24.12",
-      "name": "@St***th",
-      "bought": {
-        "ton": 28.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "24.12",
-      "name": "@St***th",
-      "bought": {
-        "ton": 4.6,
         "stars": 0,
         "premium": 0,
         "gifts": 0
