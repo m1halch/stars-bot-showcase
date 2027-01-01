@@ -1,8 +1,20 @@
 {
-  "count": 1002,
+  "count": 1003,
   "avgRating": 4.8,
   "clients": 60,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.01",
+      "name": "@zi***34",
+      "bought": {
+        "ton": 0,
+        "stars": 200,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1186,18 +1198,6 @@
       "name": "@Ch***_X",
       "bought": {
         "ton": 1.4,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "просто спасибо, без лишних слов 🫶🏼",
-      "date": "24.12",
-      "name": "@ma***ts",
-      "bought": {
-        "ton": 1.0,
         "stars": 0,
         "premium": 0,
         "gifts": 0
