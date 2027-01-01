@@ -1,8 +1,20 @@
 {
-  "count": 999,
+  "count": 1000,
   "avgRating": 4.8,
-  "clients": 59,
+  "clients": 60,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "01.01",
+      "name": "@Ir***ei",
+      "bought": {
+        "ton": 11.2,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": "як завжди все супер",
@@ -1186,18 +1198,6 @@
       "name": "@ma***ts",
       "bought": {
         "ton": 25.0,
-        "stars": 0,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": "Красавчик, даже ночью спасает )",
-      "date": "24.12",
-      "name": "@Ch***_X",
-      "bought": {
-        "ton": 2.2,
         "stars": 0,
         "premium": 0,
         "gifts": 0
