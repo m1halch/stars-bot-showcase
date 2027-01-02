@@ -1,8 +1,32 @@
 {
-  "count": 1012,
+  "count": 1014,
   "avgRating": 4.8,
-  "clients": 61,
+  "clients": 63,
   "reviews": [
+    {
+      "rating": 5,
+      "comment": "Не всегда доступен",
+      "date": "02.01",
+      "name": "@to***to",
+      "bought": {
+        "ton": 16.0,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
+    {
+      "rating": 5,
+      "comment": null,
+      "date": "02.01",
+      "name": "@oo***qq",
+      "bought": {
+        "ton": 1.2,
+        "stars": 0,
+        "premium": 0,
+        "gifts": 0
+      }
+    },
     {
       "rating": 5,
       "comment": null,
@@ -1172,30 +1196,6 @@
       "comment": "Звёзди пришли бистро, спасибо",
       "date": "25.12",
       "name": "@Sh***te",
-      "bought": {
-        "ton": 0,
-        "stars": 50,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 4,
-      "comment": null,
-      "date": "25.12",
-      "name": "@DR***67",
-      "bought": {
-        "ton": 0,
-        "stars": 300,
-        "premium": 0,
-        "gifts": 0
-      }
-    },
-    {
-      "rating": 5,
-      "comment": null,
-      "date": "25.12",
-      "name": "@ub***ok",
       "bought": {
         "ton": 0,
         "stars": 50,
